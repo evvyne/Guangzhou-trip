@@ -58,6 +58,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offs
 .mk .lbl small{display:block;font-weight:500;font-size:11px;opacity:.9}
 .mk .lbl::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--c)}
 .ov:not(.zin) .mk .lbl{display:none}
+.mk .lbl.hid{visibility:hidden}
 .ov:not(.zin) .mk .dot{width:18px;height:18px;left:-9px;top:-9px}
 .map.full{position:fixed!important;top:0!important;left:0!important;right:0;bottom:0;height:100dvh!important;width:100vw!important;margin:0!important;border-radius:0;border:0;z-index:3000!important}
 .fsbtn{background:#fff;border:2px solid rgba(0,0,0,.2);border-radius:10px;padding:8px 12px;font:700 15px/1.2 "Noto Sans SC",sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
@@ -201,6 +202,7 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
     <p>逛广州、吃深圳、去佛山和顺德。<span class="en">Guangzhou, Shenzhen, Foshan and Shunde.</span></p>
     <ul class="facts">
       <li>🏨 宜致酒店（北京路步行街店）<span class="en">Yizhi Hotel, Beijing Road</span></li>
+      <li>🏨 波普格酒店 PLOG（惠福东路）<span class="en">PLOG Hotel, Huifu East Road</span></li>
       <li>🚇 地铁和高铁<span class="en">Metro and high-speed rail</span></li>
       <li>🍴 不吃牛肉、不吃内脏<span class="en">No beef, no offal</span></li>
     </ul>
@@ -308,6 +310,7 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
         <h3>交通<span class="en">Getting around</span></h3>
         <ul>
           <li>酒店：<b>宜致酒店（北京路步行街店）</b>，越秀区文明路38号<span class="en">Hotel: Yizhi Hotel (Beijing Road), 38 Wenming Road, Yuexiu</span></li>
+          <li>酒店：<b>波普格酒店 PLOG</b>，越秀区惠福东路455号景腾商业大厦5楼。两间酒店走路大约 5 分钟<span class="en">Hotel: PLOG Hotel, 5F Jingteng Building, 455 Huifu East Road, Yuexiu — about 5 min walk from the other hotel</span></li>
           <li>酒店附近地铁站：<b>公园前</b>（1、2 号线）、<b>北京路</b>（6 号线）<span class="en">Nearest metro: Gongyuanqian (Lines 1, 2) and Beijing Lu (Line 6)</span></li>
           <li>机场 T2 ↔ 酒店：机场北站，3 号线到嘉禾望岗，换 2 号线到公园前<span class="en">Airport T2 ↔ hotel: Airport North, Line 3 to Jiahewanggang, Line 2 to Gongyuanqian</span></li>
           <li>去佛山：1 号线到西朗，换广佛线<span class="en">To Foshan: Line 1 to Xilang, change to the Guangfo Line</span></li>
@@ -376,8 +379,13 @@ chips.onclick=e=>{const b=e.target.closest('button');if(b){renderDay(b.dataset.i
 
 /* ---------- plan ---------- */
 const dayEl=document.getElementById('day');
-function pinIcon(pl,color,showEn){color=color||'#a11d1a';return L.divIcon({className:'',html:`<div class="mk" style="--c:${color}"><i class="dot"></i><div class="lbl">${esc(pl.short||pl.name)}${pl.en?`<small>${esc(pl.en)}</small>`:''}</div></div>`,iconSize:[0,0],iconAnchor:[0,0],popupAnchor:[0,-40]})}
+function pinIcon(pl,color,showEn){color=color||'#a11d1a';return L.divIcon({className:'',html:`<div class="mk${(pl.short||"").startsWith("🏨")?" hot":""}" style="--c:${color}"><i class="dot"></i><div class="lbl">${esc(pl.short||pl.name)}${pl.en?`<small>${esc(pl.en)}</small>`:''}</div></div>`,iconSize:[0,0],iconAnchor:[0,0],popupAnchor:[0,-40]})}
 function popup(pl){return `<b>${esc(pl.name)}</b>${pl.approx?'<br><small>位置大概 approx.</small>':''}<br><a href="${amapUrl(pl.amap,pl.city)}" target="_blank" rel="noopener">📍 在高德打开 Open in Amap</a>`}
+function declutter(m){ // hide labels that overlap an earlier one (dot stays tappable)
+  const run=()=>{const ls=[...m.getContainer().querySelectorAll('.mk:not(.hot) .lbl'),...m.getContainer().querySelectorAll('.mk.hot .lbl')];const kept=[];
+    ls.forEach(l=>{l.classList.remove('hid');const r=l.getBoundingClientRect();if(!r.width)return;
+      if(kept.some(k=>!(r.right<k.left+2||r.left>k.right-2||r.bottom<k.top+2||r.top>k.bottom-2)))l.classList.add('hid');else kept.push(r)})};
+  m.on('zoomend moveend resize',run);setTimeout(run,50)}
 function newMap(overview){ if(map){map.remove();map=null} document.body.classList.remove('mapfull');
   map=L.map('map',{scrollWheelZoom:false,touchZoom:true,doubleClickZoom:true,zoomSnap:.5}); tiles().addTo(map);
   const el=document.getElementById('map'), m=map;
@@ -421,9 +429,12 @@ function renderDay(id){
   if(order.length){
     const m=newMap(), pts=[];
     order.forEach(k=>{const pl=P[k];pts.push([pl.lat,pl.lng]);L.marker([pl.lat,pl.lng],{icon:pinIcon(pl,k==='hotel'?'#333':'#a11d1a'),zIndexOffset:k==='hotel'?-100:0}).addTo(m).bindPopup(popup(pl))});
+    if(order.includes('hotel')&&P.hotel2){const p2=P.hotel2;L.marker([p2.lat,p2.lng],{icon:pinIcon(p2,'#333'),zIndexOffset:-100}).addTo(m).bindPopup(popup(p2))}
     const line=d.items.filter(it=>it.place&&P[it.place]).map(it=>[P[it.place].lat,P[it.place].lng]);
     if(line.length>1)L.polyline(line,{color:'#a11d1a',weight:2,opacity:.45,dashArray:'4 6'}).addTo(m);
-    m._pts=pts;if(pts.length===1)m.setView(pts[0],15);else m.fitBounds(pts,{padding:[30,30],maxZoom:15});
+    const near=order.filter(k=>k!=='airport'&&k!=='gzs').map(k=>[P[k].lat,P[k].lng]);const fitPts=near.length>1?near:pts;
+    m._pts=fitPts;if(fitPts.length===1)m.setView(fitPts[0],15);else m.fitBounds(fitPts,{padding:[40,40],maxZoom:16});
+    declutter(m);
   } else if(map){map.remove();map=null}
 }
 
@@ -441,6 +452,8 @@ function renderAll(){
     g.addTo(m);layers.push(g);
   });
   const h=P.hotel;L.marker([h.lat,h.lng],{icon:pinIcon(h,'#333'),zIndexOffset:-100}).addTo(m).bindPopup(popup(h));
+  if(P.hotel2){const p2=P.hotel2;L.marker([p2.lat,p2.lng],{icon:pinIcon(p2,'#333'),zIndexOffset:-100}).addTo(m).bindPopup(popup(p2))}
+  declutter(m);
   const fitAll=()=>{m._pts=all.concat([[h.lat,h.lng]]);m.fitBounds(m._pts,{padding:[24,24]})};fitAll();
   document.getElementById('legend').onclick=e=>{const li=e.target.closest('li');if(!li)return;const k=li.dataset.k;
     layers.forEach((g,j)=>{const on=k==='all'||+k===j;if(on)g.addTo(m);else m.removeLayer(g)});

@@ -24,7 +24,8 @@
 
 const TRIP = {
   "places": {
-    "hotel":    {"short": "🏨 酒店", "en": "Hotel", "name": "宜致酒店（北京路步行街店）", "lat": 23.1216, "lng": 113.2706, "amap": "宜致酒店(广州北京路步行街店)", "city": "广州", "approx": true},
+    "hotel":    {"short": "🏨 宜致酒店", "en": "Yizhi Hotel", "name": "宜致酒店（北京路步行街店）", "lat": 23.1216, "lng": 113.2706, "amap": "宜致酒店(广州北京路步行街店)", "city": "广州", "approx": true},
+    "hotel2":   {"short": "🏨 波普格酒店", "en": "PLOG Hotel", "name": "波普格酒店 PLOG（惠福东路455号景腾商业大厦5楼）", "lat": 23.121177, "lng": 113.266597, "amap": "波普格酒店 惠福东路", "city": "广州"},
     "airport":  {"short": "白云机场", "en": "Airport", "name": "白云机场 T2", "lat": 23.3921, "lng": 113.3014, "amap": "广州白云国际机场T2航站楼", "city": "广州"},
     "cmh":      {"short": "中山纪念堂", "en": "Sun Yat-sen Hall", "name": "中山纪念堂", "lat": 23.1334886, "lng": 113.2646612, "amap": "中山纪念堂", "city": "广州"},
     "yuexiu":   {"short": "越秀公园", "en": "Yuexiu Park", "name": "越秀公园", "lat": 23.140349, "lng": 113.268062, "amap": "越秀公园", "city": "广州"},
