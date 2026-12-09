@@ -55,14 +55,20 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offs
 .mk{position:relative;width:0;height:0}
 .mk .dot{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--c);border:2.5px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .mk .lbl{position:absolute;left:0;bottom:11px;transform:translateX(-50%);background:var(--c);color:#fff;border-radius:9px;padding:4px 9px 5px;white-space:nowrap;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35);font:700 14px/1.2 "Noto Sans SC",sans-serif;cursor:pointer}
+.mk .lbl .no{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:#fff;color:var(--c);font-size:12px;margin-right:5px;vertical-align:1px}
 .mk .lbl small{display:block;font-weight:500;font-size:11px;opacity:.9}
 .mk .lbl::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--c)}
 .ov:not(.zin) .mk .lbl{display:none}
 .mk .lbl.hid{visibility:hidden}
+.seg{position:relative;width:0;height:0}
+.seg .arr{position:absolute;left:-9px;top:-11px;width:18px;height:22px;font-size:18px;line-height:22px;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.seg .mode{position:absolute;left:10px;top:-13px;background:#fff;border-radius:10px;padding:1px 5px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,.3);white-space:nowrap}
+.rlegend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:6px 0 0;padding:0;list-style:none}
 .ov:not(.zin) .mk .dot{width:18px;height:18px;left:-9px;top:-9px}
-.map.full{position:fixed!important;top:0!important;left:0!important;right:0;bottom:0;height:100dvh!important;width:100vw!important;margin:0!important;border-radius:0;border:0;z-index:3000!important}
+.map{transition:height .25s}
+.map.tall{height:78vh!important}
 .fsbtn{background:#fff;border:2px solid rgba(0,0,0,.2);border-radius:10px;padding:8px 12px;font:700 15px/1.2 "Noto Sans SC",sans-serif;color:var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-body.mapfull{overflow:hidden}
+
 .list{list-style:none;margin:20px 0 0;padding:0}
 .list li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
 .list .t{font-family:"Noto Serif SC",serif;font-weight:700;font-size:22px;color:var(--tred);white-space:nowrap;line-height:1.2}
@@ -379,20 +385,55 @@ chips.onclick=e=>{const b=e.target.closest('button');if(b){renderDay(b.dataset.i
 
 /* ---------- plan ---------- */
 const dayEl=document.getElementById('day');
-function pinIcon(pl,color,showEn){color=color||'#a11d1a';return L.divIcon({className:'',html:`<div class="mk${(pl.short||"").startsWith("🏨")?" hot":""}" style="--c:${color}"><i class="dot"></i><div class="lbl">${esc(pl.short||pl.name)}${pl.en?`<small>${esc(pl.en)}</small>`:''}</div></div>`,iconSize:[0,0],iconAnchor:[0,0],popupAnchor:[0,-40]})}
+function pinIcon(pl,color,no){color=color||'#a11d1a';return L.divIcon({className:'',html:`<div class="mk${(pl.short||"").startsWith("🏨")?" hot":""}" style="--c:${color}"><i class="dot"></i><div class="lbl">${no?`<span class="no">${no}</span>`:''}${esc(pl.short||pl.name)}${pl.en?`<small>${esc(pl.en)}</small>`:''}</div></div>`,iconSize:[0,0],iconAnchor:[0,0],popupAnchor:[0,-40]})}
 function popup(pl){return `<b>${esc(pl.name)}</b>${pl.approx?'<br><small>位置大概 approx.</small>':''}<br><a href="${amapUrl(pl.amap,pl.city)}" target="_blank" rel="noopener">📍 在高德打开 Open in Amap</a>`}
+function segMode(d,a,b,A,B){ // guess how we travel between two stops (item indexes)
+  const txt=d.items.slice(a+1,b+1).map(it=>[it.zh,it.note_zh,...(it.split||[]).map(s=>s.note_zh)].join(' ')).join(' ');
+  const km=distKm(A,B);
+  if(/高铁/.test(txt))return ['🚄','高铁 Train'];
+  if(/叫车/.test(txt+(a>=0?d.items[a].zh:'')))return ['🚗','坐车 Car'];
+  if(/观光车/.test(txt)&&/走路/.test(txt))return ['🚶🚌','走路 / 观光车'];
+  if(/观光车/.test(txt))return ['🚌','观光车 Shuttle'];
+  if(/地铁|APM/.test(txt))return ['🚇','地铁 Metro'];
+  if(km<2)return ['🚶','走路 Walk'];
+  return ['🚇','地铁 Metro'];
+}
+function distKm(A,B){const r=Math.PI/180,x=(B.lat-A.lat)*r,y=(B.lng-A.lng)*r,h=Math.sin(x/2)**2+Math.cos(A.lat*r)*Math.cos(B.lat*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+function routeStops(d){
+  const s=d.items.map((it,i)=>it.place&&P[it.place]?{k:it.place,i}:null).filter(Boolean);
+  if(!s.length)return s;
+  if(s[0].k!=='hotel'&&s[0].k!=='airport')s.unshift({k:'hotel',i:-1});
+  if(s[s.length-1].k!=='hotel'&&s[s.length-1].k!=='airport')s.push({k:'hotel',i:d.items.length-1});
+  return s;
+}
+function drawRoute(m,d){
+  const st=routeStops(d);
+  for(let n=0;n<st.length-1;n++){
+    const a=st[n].i,b=st[n+1].i,A=P[st[n].k],B=P[st[n+1].k];
+    if(st[n].k===st[n+1].k)continue;
+    const [ico]=segMode(d,a,b,A,B),walk=ico==='🚶';
+    const ll=[[A.lat,A.lng],[B.lat,B.lng]];
+    L.polyline(ll,{color:'#fff',weight:8,opacity:.9,interactive:false}).addTo(m);
+    L.polyline(ll,{color:walk?'#1d6b3a':'#1f4fa8',weight:4,opacity:.9,dashArray:walk?'2 8':null,lineCap:'round',interactive:false}).addTo(m);
+    const p1=L.CRS.EPSG3857.project(L.latLng(A.lat,A.lng)),p2=L.CRS.EPSG3857.project(L.latLng(B.lat,B.lng));
+    const ang=Math.atan2(-(p2.y-p1.y),p2.x-p1.x)*180/Math.PI; // screen y grows downward
+    const mid=[(A.lat*0.45+B.lat*0.55),(A.lng*0.45+B.lng*0.55)];
+    L.marker(mid,{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="seg"><span class="arr" style="transform:rotate(${ang}deg);color:${walk?'#1d6b3a':'#1f4fa8'}">➤</span><span class="mode">${ico}</span></div>`})}).addTo(m);
+  }
+}
 function declutter(m){ // hide labels that overlap an earlier one (dot stays tappable)
   const run=()=>{const ls=[...m.getContainer().querySelectorAll('.mk:not(.hot) .lbl'),...m.getContainer().querySelectorAll('.mk.hot .lbl')];const kept=[];
     ls.forEach(l=>{l.classList.remove('hid');const r=l.getBoundingClientRect();if(!r.width)return;
       if(kept.some(k=>!(r.right<k.left+2||r.left>k.right-2||r.bottom<k.top+2||r.top>k.bottom-2)))l.classList.add('hid');else kept.push(r)})};
   m.on('zoomend moveend resize',run);setTimeout(run,50)}
-function newMap(overview){ if(map){map.remove();map=null} document.body.classList.remove('mapfull');
+function newMap(overview){ if(map){map.remove();map=null} 
   map=L.map('map',{scrollWheelZoom:false,touchZoom:true,doubleClickZoom:true,zoomSnap:.5}); tiles().addTo(map);
   const el=document.getElementById('map'), m=map;
   if(overview){el.classList.add('ov');const z=()=>el.classList.toggle('zin',m.getZoom()>=13);m.on('zoomend',z);setTimeout(z,0)}
-  const Fs=L.Control.extend({options:{position:'topright'},onAdd(){const b=L.DomUtil.create('button','fsbtn');b.type='button';b.innerHTML='⛶ 放大 Full screen';
-    L.DomEvent.disableClickPropagation(b);b.onclick=()=>{const on=!el.classList.contains('full');el.classList.toggle('full',on);document.body.classList.toggle('mapfull',on);
-      b.innerHTML=on?'✕ 关闭 Close':'⛶ 放大 Full screen';on?m.scrollWheelZoom.enable():m.scrollWheelZoom.disable();setTimeout(()=>{m.invalidateSize();if(m._pts&&m._pts.length>1)m.fitBounds(m._pts,{padding:[50,50],maxZoom:16})},80)};return b}});
+  const Fs=L.Control.extend({options:{position:'topright'},onAdd(){const b=L.DomUtil.create('button','fsbtn');b.type='button';b.innerHTML='⬆ 放大地图 Bigger';
+    L.DomEvent.disableClickPropagation(b);b.onclick=()=>{const on=!el.classList.contains('tall');el.classList.toggle('tall',on);
+      b.innerHTML=on?'⬇ 缩小地图 Smaller':'⬆ 放大地图 Bigger';
+      setTimeout(()=>{m.invalidateSize();if(m._pts&&m._pts.length>1)m.fitBounds(m._pts,{padding:[50,50],maxZoom:16});if(!on)el.scrollIntoView({block:'nearest',behavior:'smooth'})},120)};return b}});
   new Fs().addTo(m); return m }
 
 function dayPlaces(d){ // ordered unique places with number
@@ -408,30 +449,32 @@ function renderDay(id){
   chips.querySelector(`[data-id="${id}"]`)?.scrollIntoView({inline:'center',block:'nearest'});
   if(id==='all')return renderAll();
   const i=D.findIndex(d=>d.id===id), d=D[i], order=dayPlaces(d);
-  const numOf=k=>order.indexOf(k)+1;
+  routeStops(d).forEach(s=>{if(!order.includes(s.k))order.push(s.k)});
+  const numbered=order.filter(k=>k!=='hotel'&&k!=='hotel2');
+  const numOf=k=>numbered.includes(k)?numbered.indexOf(k)+1:0;
   const items=d.items.map(it=>{
     const pl=it.place&&P[it.place], n=pl?numOf(it.place):0, isHotel=it.place==='hotel';
     const body=it.split?`<div class="split">${it.split.map(s=>`<div><b>${esc(s.zh)}</b>${en(s.en)}<div style="margin-top:4px">${esc(s.note_zh)}${en(s.note_en)}</div></div>`).join('')}</div>`
       :(it.note_zh?`<div class="d">${esc(it.note_zh)}${en(it.note_en)}</div>`:'');
     const m=it.eat&&mealFor(d,it);
     const acts=[pl?amapBtn(pl.amap,pl.city):'', m?`<button class="btn vote" data-meal="${m.id}">🍜 ${m.decided?'看餐厅 See place':'选餐厅 Vote'}</button>`:''].join('');
-    return `<li${it.key?' class="key"':''}><div class="t">${esc(it.time)}</div><div><div class="what">${it.eat?'<span class="food">吃 Eat</span>':''}${esc(it.zh)}${en(it.en)}</div>${body}${acts?`<div class="acts">${acts}</div>`:''}</div></li>`;
+    return `<li${it.key?' class="key"':''}><div class="t">${esc(it.time)}</div><div><div class="what">${n?`<span class="num">${n}</span>`:''}${it.eat?'<span class="food">吃 Eat</span>':''}${esc(it.zh)}${en(it.en)}</div>${body}${acts?`<div class="acts">${acts}</div>`:''}</div></li>`;
   }).join('');
   const dm=MEALS_.filter(m=>m.day===d.id);
   const ms=dm.length?`<div class="mealsum"><h3>🍜 这天吃什么<span class="en">Meals today</span></h3><ul>${dm.map(m=>`<li><b>${esc(m.time)} ${esc(m.zh)}</b> · <span data-lead="${m.id}">${leadText(m)}</span><br><button class="btn vote" style="margin-top:6px" data-meal="${m.id}">${m.decided?'看餐厅 See place':'看选项、投票 Options & vote'}</button></li>`).join('')}</ul></div>`:'';
   dayEl.innerHTML=`<h2>${esc(d.date)} ${esc(d.wd)}　${esc(d.title)}${d.ymd===todayStr?'<span class="today">今天 Today</span>':''}<span class="en">${esc(d.wde)} · ${esc(d.title_en)}</span></h2>
   <p class="sub">${esc(d.sub)}${en(d.sub_en)}</p>
-  ${order.length?`<div id="map" class="map" role="img" aria-label="当天地图 Map of the day"></div><p class="maphint">两只手指可以放大缩小，按「⛶ 放大」看全屏。点地名可以开高德。<br>Pinch to zoom, tap “Full screen” for a bigger map. Tap a place name to open Amap.</p>`:''}
+  ${order.length?`<div id="map" class="map" role="img" aria-label="当天地图 Map of the day"></div><p class="maphint">数字 = 下面行程的顺序。两只手指可以放大缩小，按「放大地图」可以把地图拉大，再按「缩小地图」就变回来。点地名可以开高德。<br>Numbers match the list below. Pinch to zoom, tap “Bigger” / “Smaller” to resize the map. Tap a place name to open Amap.</p><ul class="rlegend"><li>➤ 方向 Direction</li><li><b style="color:#1f4fa8">━</b> 🚇 地铁 / 🚄 高铁 / 🚌🚗 车</li><li><b style="color:#1d6b3a">┅</b> 🚶 走路 Walk</li><li>线是直线，只看大概方向 Lines are straight, not exact streets</li></ul>`:''}
   <ol class="list">${items}</ol>${ms}
   <div class="nav2"><button id="prev" ${i===0?'disabled':''}>← 前一天<br>Previous</button><button id="next" ${i===D.length-1?'disabled':''}>后一天 →<br>Next</button></div>`;
   document.getElementById('prev').onclick=()=>{renderDay(D[i-1].id);setHash();dayEl.scrollIntoView({behavior:'smooth'})};
   document.getElementById('next').onclick=()=>{renderDay(D[i+1].id);setHash();dayEl.scrollIntoView({behavior:'smooth'})};
   if(order.length){
     const m=newMap(), pts=[];
-    order.forEach(k=>{const pl=P[k];pts.push([pl.lat,pl.lng]);L.marker([pl.lat,pl.lng],{icon:pinIcon(pl,k==='hotel'?'#333':'#a11d1a'),zIndexOffset:k==='hotel'?-100:0}).addTo(m).bindPopup(popup(pl))});
+    order.forEach(k=>{const pl=P[k];pts.push([pl.lat,pl.lng]);L.marker([pl.lat,pl.lng],{icon:pinIcon(pl,k==='hotel'?'#333':'#a11d1a',numOf(k)),zIndexOffset:k==='hotel'?-100:0}).addTo(m).bindPopup(popup(pl))});
     if(order.includes('hotel')&&P.hotel2){const p2=P.hotel2;L.marker([p2.lat,p2.lng],{icon:pinIcon(p2,'#333'),zIndexOffset:-100}).addTo(m).bindPopup(popup(p2))}
     const line=d.items.filter(it=>it.place&&P[it.place]).map(it=>[P[it.place].lat,P[it.place].lng]);
-    if(line.length>1)L.polyline(line,{color:'#a11d1a',weight:2,opacity:.45,dashArray:'4 6'}).addTo(m);
+    drawRoute(m,d);
     const near=order.filter(k=>k!=='airport'&&k!=='gzs').map(k=>[P[k].lat,P[k].lng]);const fitPts=near.length>1?near:pts;
     m._pts=fitPts;if(fitPts.length===1)m.setView(fitPts[0],15);else m.fitBounds(fitPts,{padding:[40,40],maxZoom:16});
     declutter(m);
