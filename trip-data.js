@@ -61,6 +61,7 @@ const TRIP = {
       "id": "d15", "date": "12/15", "wd": "周二", "wde": "Tue", "ymd": "2026-12-15",
       "title": "到达广州，北京路一带", "title_en": "Arrival day, around Beijing Road",
       "sub": "早上到，第一天都在酒店附近", "sub_en": "Morning arrival; we stay close to the hotel today",
+      "passport_zh": "今天要带护照：珠江夜游上船要用", "passport_en": "Bring your passport today: needed to board the night cruise",
       "items": [
         {"time": "06:40", "zh": "抵达白云机场 T2", "en": "Land at Baiyun Airport T2", "note_zh": "航班 CZ8072，入境、拿行李", "note_en": "Flight CZ8072; immigration and baggage", "key": true, "place": "airport"},
         {"time": "08:00", "zh": "坐地铁回酒店寄存行李", "en": "Metro to the hotel, leave bags", "note_zh": "T2 的地铁站是「机场北」。3 号线到嘉禾望岗，换 2 号线到公园前，大约 1 小时。酒店 15:00 后才能入住，先把行李寄存在前台", "note_en": "Airport North station: Line 3 to Jiahewanggang, Line 2 to Gongyuanqian, about 1 hour. Check-in is after 15:00, so leave bags at the front desk", "place": "hotel"},
@@ -99,6 +100,7 @@ const TRIP = {
       "id": "d17", "date": "12/17", "wd": "周四", "wde": "Thu", "ymd": "2026-12-17",
       "title": "深圳吃一天", "title_en": "Shenzhen food day",
       "sub": "坐高铁去，来回都在福田站。累了就找咖啡厅坐一下，用「📍 附近 → 喝的 → ☕ 咖啡」找", "sub_en": "High-speed train to and from Futian. If tired, rest at a café — use Near me → Drinks → Coffee",
+      "passport_zh": "今天要带护照：坐高铁要用，护照就是车票", "passport_en": "Bring your passport today: it is your train ticket",
       "items": [
         {"time": "08:00", "zh": "出发去广州南站", "en": "Leave for Guangzhou South", "note_zh": "公园前站坐 2 号线。外国护照要先到人工窗口核验，提早到", "note_en": "Line 2 from Gongyuanqian. Foreign passports must be verified at the staffed counter first — arrive early", "place": "gzs"},
         {"time": "09:00", "zh": "高铁到福田", "en": "Train to Futian", "note_zh": "大约 50 分钟，护照就是车票", "note_en": "About 50 minutes; your passport is your ticket"},
@@ -115,6 +117,7 @@ const TRIP = {
       "id": "d18", "date": "12/18", "wd": "周五", "wde": "Fri", "ymd": "2026-12-18",
       "title": "白云山 + 沙河 + 博物馆", "title_en": "Baiyun Mountain, Shahe + museum",
       "sub": "早上上白云山，中午在沙河会合，下午去珠江新城", "sub_en": "Baiyun Mountain in the morning, meet at Shahe at noon, Zhujiang New Town in the afternoon",
+      "passport_zh": "今天要带护照：省博物馆进场要用", "passport_en": "Bring your passport today: needed to enter Guangdong Museum",
       "items": [
         {"time": "08:15", "zh": "早餐", "en": "Breakfast", "note_zh": "酒店附近吃粥或肠粉", "note_en": "Congee or rice rolls near the hotel", "eat": true},
         {"time": "08:50", "zh": "坐地铁去白云山", "en": "Metro to Baiyun Mountain", "note_zh": "公园前站坐 2 号线到白云文化广场站，大约 20 分钟。山上比较冷，带外套", "note_en": "Line 2 from Gongyuanqian to Baiyun Cultural Square, about 20 min. Cooler on the mountain — bring a jacket"},
@@ -154,6 +157,7 @@ const TRIP = {
       "id": "d20", "date": "12/20", "wd": "周日", "wde": "Sun", "ymd": "2026-12-20",
       "title": "水上茶居 + 老城 + 告别晚餐", "title_en": "River dim sum, old town + farewell dinner",
       "sub": "早上船上吃早茶，晚上早点睡，明天凌晨出发", "sub_en": "Dim sum on the river; early night — we leave before dawn",
+      "passport_zh": "今天要带护照：文化馆预约要用，坐船也可能要看", "passport_en": "Bring your passport today: needed for the Culture Centre and maybe the boat",
       "items": [
         {"time": "08:00", "zh": "走去天字码头", "en": "Walk to Tianzi Pier", "note_zh": "提早 20 分钟取号登船，带护照", "note_en": "Collect boarding numbers 20 minutes early; bring passports", "place": "tianzi"},
         {"time": "08:30", "zh": "水上茶居：船上吃早茶", "en": "Dim sum cruise on the Pearl River", "note_zh": "开到广州塔、猎德大桥再回来，大约 2 小时。要先买团购、提前一天预约", "note_en": "Out to Canton Tower and Liede Bridge and back, about 2 hours. Buy the deal and book a day ahead", "eat": true, "key": true, "place": "tianzi"},
@@ -171,6 +175,7 @@ const TRIP = {
       "id": "d21", "date": "12/21", "wd": "周一", "wde": "Mon", "ymd": "2026-12-21",
       "title": "回家", "title_en": "Flying home",
       "sub": "凌晨出发，地铁还没开，要叫车", "sub_en": "Very early start: the metro is not running yet, so we take a car",
+      "passport_zh": "今天要带护照：坐飞机回家", "passport_en": "Bring your passport today: flying home",
       "items": [
         {"time": "03:45", "zh": "起床", "en": "Wake up", "note_zh": "", "note_en": ""},
         {"time": "04:15", "zh": "叫车离开酒店", "en": "Leave the hotel by car", "note_zh": "去白云机场 T2，大约 1 小时", "note_en": "To Baiyun Airport T2, about 1 hour", "key": true, "place": "hotel"},

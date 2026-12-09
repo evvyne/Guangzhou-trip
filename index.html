@@ -34,14 +34,20 @@ a{color:var(--blue)}
 /* tabs */
 .tabs{position:sticky;top:0;z-index:1001;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabrow{display:flex;gap:2px;padding:8px max(5vw,16px) 0;max-width:1000px;margin:0 auto}
-.tabrow button{flex:1;min-height:52px;border:0;border-bottom:4px solid transparent;background:none;color:var(--mute);font-size:16px;font-weight:700;line-height:1.2;cursor:pointer;padding:6px 4px}
-.tabrow button .en{font-size:12px;font-weight:500}
+.tabrow button{flex:1;min-height:52px;border:0;border-bottom:4px solid transparent;background:none;color:var(--mute);font-size:15px;padding-inline:1px!important;font-weight:700;line-height:1.2;cursor:pointer;padding:6px 4px}
+.tabrow button .en{font-size:11px;font-weight:500}
+.tabrow button .ti2{display:block;font-style:normal;font-size:18px;line-height:1.1}
+.tabrow button>span{white-space:nowrap}
+body.L-en .tabrow button .en{font-size:13px!important}
 .tabrow button[aria-selected=true]{color:var(--red);border-bottom-color:var(--red)}
 .tabrow button[aria-selected=true] .en{color:var(--red)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none;max-width:1000px;margin:0 auto}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:48px;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;line-height:1.25;cursor:pointer;text-align:center}
 .chips button b{display:block;font-size:16px}
+.chips .en{display:inline!important;color:inherit!important;font-size:inherit!important}
+body.L-zh .chips .en{display:none!important}
+body.L-en .chips .zh{display:none!important}
 .chips button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 
@@ -167,6 +173,61 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offs
 .amaps .btn{min-height:46px;font-size:15px}
 .useful{margin-top:28px;border-top:1px solid var(--line);padding-top:4px}
 
+/* language */
+.hero .wrap{position:relative}
+.langrow{display:flex;justify-content:flex-end;margin:-8px 0 12px}
+.lang{display:inline-flex;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;overflow:hidden}
+.lang button{border:0;background:transparent;color:#fff;font-size:15px;font-weight:700;padding:7px 13px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--red)}
+body.L-zh .en{display:none!important}
+body.L-en .zh{display:none!important}
+body.L-en .mk .lbl small.en{font-size:13px!important}
+body.L-en .en{color:inherit!important;font-size:inherit!important;font-weight:inherit!important;margin-top:0!important;opacity:1!important}
+.passport{margin-top:12px;background:#e8eefb;color:#163a7d;border-radius:10px;padding:10px 12px;font-weight:700;font-size:16px}
+.passport .en{font-weight:500}
+/* money */
+.mcard{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--bg)}
+.mcard h3{font-size:20px;color:var(--tred)}
+.mcard h3 .en{font-size:13px;margin-top:2px}
+.mcard label,.mcard .lbl2{display:block;font-weight:700;margin-top:12px}
+.mcard input,.mcard select{display:block;width:100%;margin-top:6px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);padding:8px 12px;font:inherit;font-size:17px;background:#fff}
+.mrow{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+.mrow input{margin-top:0;flex:1}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pchip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:15px;font-weight:700;min-height:40px;cursor:pointer;color:var(--ink)}
+.pchip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pchip .x{border:0;background:none;color:var(--mute);font-size:16px;cursor:pointer;padding:0 2px}
+.per{margin:10px 0 0;color:var(--mute);font-size:15px}
+.wide{width:100%;justify-content:center;min-height:52px;font-size:17px;margin-top:12px}
+.err{color:#a11d1a;font-size:14px;margin-top:6px}
+.tlist{list-style:none;margin:10px 0 0;padding:0}
+.tlist li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;font-size:16px}
+.tlist li:first-child{border-top:0}
+.amt{font-weight:700;white-space:nowrap}
+.amt small{display:block;font-weight:400;color:var(--mute);font-size:12px;text-align:right}
+.pos{color:var(--green)}.neg{color:#a11d1a}
+.exm{font-size:13px;color:var(--mute)}
+.btn.small{min-height:36px;padding:4px 10px;font-size:13px}
+.tot{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tot div{flex:1 1 140px;background:var(--card);border-radius:12px;padding:10px 12px}
+.tot b{display:block;font-size:22px}
+/* emergency + converter */
+.sos{margin-top:20px;background:#fdecea;border:2px solid #a11d1a;border-radius:16px;padding:16px 18px}
+.sos h3{font-size:22px;color:#a11d1a}
+.sos h3 .en{font-size:14px}
+.sosnum{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.sosnum a{flex:1 1 90px;text-align:center;background:#a11d1a;color:#fff;border-radius:12px;padding:10px 6px;text-decoration:none;font-weight:700;font-size:15px}
+.sosnum a b{display:block;font-size:26px}
+.sos p{margin:12px 0 0;font-size:15px}
+.conv{margin-top:16px;background:var(--bg);border:2px solid var(--green);border-radius:16px;padding:16px 18px}
+.conv h3{font-size:22px;color:var(--green)}
+.conv h3 .en{font-size:14px}
+.conv .cg{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end;margin-top:10px}
+.conv label{font-weight:700;font-size:15px}
+.conv input{display:block;width:100%;margin-top:4px;min-height:50px;border-radius:10px;border:1.5px solid var(--line);padding:8px 12px;font:inherit;font-size:20px;font-weight:700}
+.conv .eq{font-size:24px;padding-bottom:10px}
+.conv .rate{margin-top:10px;font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.conv .rate input{display:inline-block;width:90px;min-height:38px;font-size:15px;margin:0}
 /* tips */
 .tips{background:var(--card)}
 .tips h2{font-size:clamp(26px,4vw,34px)}
@@ -204,6 +265,7 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
 
 <header class="band hero">
   <div class="wrap">
+    <div class="langrow"><div class="lang" role="group" aria-label="语言 Language"><button type="button" data-lang="zh" aria-pressed="false">中文</button><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="both" aria-pressed="false">中英</button></div></div>
     <h1>广州行程<br>12月15日至21日<span class="en">Guangzhou Trip · 15–21 December 2026</span></h1>
     <p>逛广州、吃深圳、去佛山和顺德。<span class="en">Guangzhou, Shenzhen, Foshan and Shunde.</span></p>
     <ul class="facts">
@@ -217,10 +279,11 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
 
 <nav class="tabs" aria-label="页面 Pages">
   <div class="tabrow" role="tablist">
-    <button role="tab" data-tab="plan" aria-selected="true">📅 行程<span class="en">Plan</span></button>
-    <button role="tab" data-tab="eat" aria-selected="false">🍜 吃什么<span class="en">Vote on food</span></button>
-    <button role="tab" data-tab="near" aria-selected="false">📍 附近<span class="en">Near me</span></button>
-    <button role="tab" data-tab="tips" aria-selected="false">🎒 出发前<span class="en">Tips</span></button>
+    <button role="tab" data-tab="plan" aria-selected="true"><i class="ti2">📅</i><span>行程</span><span class="en">Plan</span></button>
+    <button role="tab" data-tab="eat" aria-selected="false"><i class="ti2">🍜</i><span>吃什么</span><span class="en">Food</span></button>
+    <button role="tab" data-tab="near" aria-selected="false"><i class="ti2">📍</i><span>附近</span><span class="en">Nearby</span></button>
+    <button role="tab" data-tab="money" aria-selected="false"><i class="ti2">💰</i><span>分账</span><span class="en">Split</span></button>
+    <button role="tab" data-tab="tips" aria-selected="false"><i class="ti2">🎒</i><span>出发前</span><span class="en">Tips</span></button>
   </div>
   <div class="chips" id="chips" role="tablist" aria-label="日期 Days"></div>
 </nav>
@@ -232,7 +295,7 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
     <div class="wrap">
       <div class="mhead">
         <h2>每一餐吃什么？大家来投票<span class="en">Where should we eat? Vote for each meal</span></h2>
-        <p>每餐有 2–3 个选项，大部分是本地人去的老店和米其林必比登小店。多数票的就去那家。可以随时改票。<span class="en">Each meal has 2–3 choices, mostly local favourites and Michelin Bib Gourmand spots. The most votes wins. You can change your vote any time.</span></p>
+        <p>每餐有 2–3 个选项，大部分是本地人去的老店和米其林必比登小店。多数票的就去那家。可以随时改票。<b>请在 12/13 前投完</b>，之后就会按结果订位。<span class="en">Please vote by 13 Dec so bookings can be made. Each meal has 2–3 choices, mostly local favourites and Michelin Bib Gourmand spots. The most votes wins. You can change your vote any time.</span></p>
       </div>
       <div class="who">
         <label for="voter">你的名字（只用来记票）<span class="en">Your name (just for counting votes)</span><input id="voter" autocomplete="nickname" maxlength="20" placeholder="例如 Uncle / Ah Mei"></label>
@@ -263,9 +326,69 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
     </div>
   </section>
 
+  <section class="band" id="p-money" hidden>
+    <div class="wrap">
+      <div class="mhead">
+        <h2>💰 分账<span class="en">Split the bills</span></h2>
+        <p>谁先付了钱就记在这里，网页会自动算好谁要还谁多少。金额都用人民币。<span class="en">Whoever pays, log it here and the page works out who owes whom. Amounts in RMB.</span></p>
+      </div>
+      <div id="mstate"></div>
+      <div class="mcard">
+        <h3>① 一起去的人<span class="en">People on the trip</span></h3>
+        <div class="pchips" id="people"></div>
+        <div class="mrow"><input id="newPerson" maxlength="20" placeholder="名字 Name" aria-label="名字 Name"><button class="btn pick" id="addPerson" type="button">＋ 加 Add</button></div>
+      </div>
+      <div class="mcard">
+        <h3>② 记一笔<span class="en">Add an expense</span></h3>
+        <label>内容<span class="en">What for</span><input id="exTitle" maxlength="40" placeholder="例如：12/16 午餐 向群饭店"></label>
+        <label>金额（人民币 ¥）<span class="en">Amount (RMB ¥)</span><input id="exAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+        <label>谁付的<span class="en">Paid by</span><select id="exPayer"></select></label>
+        <div class="lbl2">分给谁（平分）<span class="en">Split equally between</span></div>
+        <div class="pchips" id="exShares"></div>
+        <div class="mrow"><button class="btn small" id="selAll" type="button">全选 All</button><button class="btn small" id="selNone" type="button">全不选 None</button></div>
+        <p class="per" id="exPer"></p>
+        <button class="btn pick wide" id="exSave" type="button">✓ 记下来 Save</button>
+        <div class="err" id="exErr"></div>
+      </div>
+      <div class="mcard">
+        <h3>③ 谁要还谁<span class="en">Who pays back whom</span></h3>
+        <div id="settle"></div>
+      </div>
+      <div class="mcard">
+        <h3>④ 每个人<span class="en">Each person</span></h3>
+        <div id="balances"></div>
+      </div>
+      <div class="mcard">
+        <h3>⑤ 全部记录<span class="en">All records</span></h3>
+        <div id="exList"></div>
+      </div>
+    </div>
+  </section>
+
   <section class="band tips" id="p-tips" hidden>
     <div class="wrap">
       <h2>出门前看一看<span class="en">Good to know</span></h2>
+      <div class="sos">
+        <h3>🆘 紧急电话<span class="en">Emergency numbers</span></h3>
+        <div class="sosnum">
+          <a href="tel:110"><b>110</b>报警<span class="en">Police</span></a>
+          <a href="tel:120"><b>120</b>救护车<span class="en">Ambulance</span></a>
+          <a href="tel:119"><b>119</b>火警<span class="en">Fire</span></a>
+        </div>
+        <p><b>马来西亚驻广州总领事馆</b>：天河区珠江新城金穗路62号 侨鑫国际（Kingold Century）28楼。办公时间周一至周五 9:00–17:00。<br>
+        总机 <a href="tel:+862085269456">020-8526 9456</a>（护照、紧急旅行证件）；下班后紧急电话 <a href="tel:+8618802087683">+86 188 0208 7683</a>
+        <span class="en">Consulate General of Malaysia, Guangzhou: Level 28, Kingold Century, 62 Jin Sui Road, Zhujiang New Town, Tianhe. Mon–Fri 9am–5pm. General line 020-8526 9456 (passports, emergency certificates); after-hours emergency +86 188 0208 7683.</span></p>
+        <p>护照不见了：先去附近派出所报案拿证明，再联络领事馆。<span class="en">Lost passport: report it at the nearest police station first to get a report, then contact the consulate.</span></p>
+      </div>
+      <div class="conv">
+        <h3>💱 人民币 ↔ 令吉<span class="en">RMB ↔ Ringgit</span></h3>
+        <div class="cg">
+          <label>人民币 ¥<span class="en">RMB</span><input id="cvCny" type="number" inputmode="decimal" min="0" step="0.01" placeholder="100"></label>
+          <div class="eq">=</div>
+          <label>令吉 RM<span class="en">Ringgit</span><input id="cvMyr" type="number" inputmode="decimal" min="0" step="0.01" placeholder="62"></label>
+        </div>
+        <div class="rate">汇率 Rate：¥1 = RM <input id="cvRate" type="number" inputmode="decimal" min="0" step="0.001"> <span>（大约，可以自己改 approx., editable）</span></div>
+      </div>
     <div class="apps">
       <h3>出发前下载好这些 App<span class="en">Download and set up these apps before you fly</span></h3>
       <p class="appnote">图标就是 App 在手机上的样子，下载时对照一下。在马来西亚就先注册、绑好银行卡、完成验证，到了中国才不会卡住。<span class="en">The icons show what each app looks like on your phone. Register, link your bank card and finish verification at home — some steps are hard to do once you land.</span></p>
@@ -371,21 +494,22 @@ let tab='plan', dayId=null, map=null;
 function showTab(t){
   tab=t;
   tabBtns.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  ['plan','eat','near','tips'].forEach(x=>document.getElementById('p-'+x).hidden=x!==t);
+  ['plan','eat','near','money','tips'].forEach(x=>document.getElementById('p-'+x).hidden=x!==t);
   chips.hidden=t!=='plan';
   if(t==='plan'&&map)setTimeout(()=>map.invalidateSize(),50);
   if(t==='eat')loadVotes();
+  if(t==='money')loadMoney();
 }
 tabBtns.forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);setHash()});
 
 /* ---------- day chips ---------- */
 chips.innerHTML=`<button role="tab" data-id="all"><b>🗺️ 全部</b>Overview</button>`+
-  D.map(d=>`<button role="tab" data-id="${d.id}"><b>${esc(d.date)}</b>${esc(d.wd)} ${esc(d.wde)}</button>`).join('');
+  D.map(d=>`<button role="tab" data-id="${d.id}"><b>${esc(d.date)}</b>${esc(d.wd)}<span class="en"> ${esc(d.wde)}</span></button>`).join('');
 chips.onclick=e=>{const b=e.target.closest('button');if(b){renderDay(b.dataset.id);setHash();window.scrollTo({top:document.querySelector('main').offsetTop-chips.parentNode.offsetHeight,behavior:'smooth'})}};
 
 /* ---------- plan ---------- */
 const dayEl=document.getElementById('day');
-function pinIcon(pl,color,no){color=color||'#a11d1a';return L.divIcon({className:'',html:`<div class="mk${(pl.short||"").startsWith("🏨")?" hot":""}" style="--c:${color}"><i class="dot"></i><div class="lbl">${no?`<span class="no">${no}</span>`:''}${esc(pl.short||pl.name)}${pl.en?`<small>${esc(pl.en)}</small>`:''}</div></div>`,iconSize:[0,0],iconAnchor:[0,0],popupAnchor:[0,-40]})}
+function pinIcon(pl,color,no){color=color||'#a11d1a';return L.divIcon({className:'',html:`<div class="mk${(pl.short||"").startsWith("🏨")?" hot":""}" style="--c:${color}"><i class="dot"></i><div class="lbl">${no?`<span class="no">${no}</span>`:''}${esc(pl.short||pl.name)}${pl.en?`<small class="en">${esc(pl.en)}</small>`:''}</div></div>`,iconSize:[0,0],iconAnchor:[0,0],popupAnchor:[0,-40]})}
 function popup(pl){return `<b>${esc(pl.name)}</b>${pl.approx?'<br><small>位置大概 approx.</small>':''}<br><a href="${amapUrl(pl.amap,pl.city)}" target="_blank" rel="noopener">📍 在高德打开 Open in Amap</a>`}
 function segMode(d,a,b,A,B){ // guess how we travel between two stops (item indexes)
   const txt=d.items.slice(a+1,b+1).map(it=>[it.zh,it.note_zh,...(it.split||[]).map(s=>s.note_zh)].join(' ')).join(' ');
@@ -464,6 +588,7 @@ function renderDay(id){
   const ms=dm.length?`<div class="mealsum"><h3>🍜 这天吃什么<span class="en">Meals today</span></h3><ul>${dm.map(m=>`<li><b>${esc(m.time)} ${esc(m.zh)}</b> · <span data-lead="${m.id}">${leadText(m)}</span><br><button class="btn vote" style="margin-top:6px" data-meal="${m.id}">${m.decided?'看餐厅 See place':'看选项、投票 Options & vote'}</button></li>`).join('')}</ul></div>`:'';
   dayEl.innerHTML=`<h2>${esc(d.date)} ${esc(d.wd)}　${esc(d.title)}${d.ymd===todayStr?'<span class="today">今天 Today</span>':''}<span class="en">${esc(d.wde)} · ${esc(d.title_en)}</span></h2>
   <p class="sub">${esc(d.sub)}${en(d.sub_en)}</p>
+  ${d.passport_zh?`<div class="passport">🛂 ${esc(d.passport_zh)}${en(d.passport_en)}</div>`:''}
   ${order.length?`<div id="map" class="map" role="img" aria-label="当天地图 Map of the day"></div><p class="maphint">数字 = 下面行程的顺序。两只手指可以放大缩小，按「放大地图」可以把地图拉大，再按「缩小地图」就变回来。点地名可以开高德。<br>Numbers match the list below. Pinch to zoom, tap “Bigger” / “Smaller” to resize the map. Tap a place name to open Amap.</p><ul class="rlegend"><li>➤ 方向 Direction</li><li><b style="color:#1f4fa8">━</b> 🚇 地铁 / 🚄 高铁 / 🚌🚗 车</li><li><b style="color:#1d6b3a">┅</b> 🚶 走路 Walk</li><li>线是直线，只看大概方向 Lines are straight, not exact streets</li></ul>`:''}
   <ol class="list">${items}</ol>${ms}
   <div class="nav2"><button id="prev" ${i===0?'disabled':''}>← 前一天<br>Previous</button><button id="next" ${i===D.length-1?'disabled':''}>后一天 →<br>Next</button></div>`;
@@ -633,12 +758,135 @@ document.getElementById('locate').onclick=()=>{
 };
 renderNear();
 
+
+/* ---------- language ---------- */
+function biWrap(root){
+  root.querySelectorAll('.en:not([data-bi])').forEach(e=>{
+    e.dataset.bi='1';const p=e.parentNode;if(!p)return;const nodes=[];let n=e.previousSibling;
+    while(n){if(n.nodeType===1&&(n.classList.contains('en')||n.classList.contains('zh')))break;
+      if(n.nodeType===3||(n.nodeType===1&&!n.className&&/^(B|STRONG|I|EM|BR|A|SPAN|SMALL)$/.test(n.tagName)))nodes.unshift(n);
+      n=n.previousSibling}
+    if(!nodes.some(x=>x.textContent.trim()))return;
+    const z=document.createElement('span');z.className='zh';p.insertBefore(z,nodes[0]);nodes.forEach(x=>z.appendChild(x));
+  });
+}
+let biQueued=false;
+new MutationObserver(()=>{if(biQueued)return;biQueued=true;requestAnimationFrame(()=>{biQueued=false;biWrap(document.body)})}).observe(document.body,{childList:true,subtree:true});
+function setLang(l){
+  document.body.classList.remove('L-zh','L-en','L-both');document.body.classList.add('L-'+l);
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  try{localStorage.setItem('gz_lang',l)}catch(e){}
+}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+let lang0='zh';try{lang0=localStorage.getItem('gz_lang')||'zh'}catch(e){}
+biWrap(document.body);setLang(lang0);
+
+/* ---------- RMB <-> RM converter ---------- */
+let RATE=0.62;try{RATE=parseFloat(localStorage.getItem('gz_rate'))||0.62}catch(e){}
+const cvC=document.getElementById('cvCny'),cvM=document.getElementById('cvMyr'),cvR=document.getElementById('cvRate');
+cvR.value=RATE;
+const r2=x=>Math.round(x*100)/100;
+cvC.oninput=()=>{cvM.value=cvC.value===''?'':r2(cvC.value*RATE)};
+cvM.oninput=()=>{cvC.value=cvM.value===''?'':r2(cvM.value/RATE)};
+cvR.oninput=()=>{const v=parseFloat(cvR.value);if(v>0){RATE=v;try{localStorage.setItem('gz_rate',v)}catch(e){};cvC.oninput();renderMoney()}};
+const rm=y=>'RM '+(y*RATE).toFixed(2);
+
+/* ---------- split bills ---------- */
+let people=[],expenses=[],picked=new Set();
+const mstate=document.getElementById('mstate');
+const yuan=c=>'¥'+(c/100).toFixed(2);
+function mmsg(html,ok){mstate.innerHTML=html?`<div class="notice ${ok?'ok':''}">${html}</div>`:''}
+async function loadMoney(){
+  if(!sb){mmsg('分账功能还没开启（要先设定 Supabase）。<br>Bill splitting is not switched on yet.');renderMoney();return}
+  const [a,b]=await Promise.all([sb.from('trip_people').select('name').order('created_at'),sb.from('expenses').select('*').order('created_at',{ascending:false})]);
+  if(a.error||b.error){mmsg('读不到分账资料。如果是第一次用，要先在 Supabase 跑一次新的 SQL。<br>Can’t load the bill data. If this is the first time, run the new SQL in Supabase first.');renderMoney();return}
+  mmsg('');people=a.data.map(x=>x.name);expenses=b.data||[];
+  if(!picked.size)people.forEach(p=>picked.add(p));
+  renderMoney();
+}
+function splitCents(total,names){const n=names.length,base=Math.floor(total/n),r=total-base*n;return names.map((p,i)=>[p,base+(i<r?1:0)])}
+function computeBalances(){
+  const bal={},paid={},owe={};people.forEach(p=>{bal[p]=0;paid[p]=0;owe[p]=0});
+  expenses.forEach(x=>{const c=Math.round(Number(x.amount)*100),sh=Array.isArray(x.shares)?x.shares:[];if(!sh.length||!c)return;
+    [x.payer,...sh].forEach(p=>{if(!(p in bal)){bal[p]=0;paid[p]=0;owe[p]=0}});
+    bal[x.payer]+=c;if(x.kind!=='repay')paid[x.payer]+=c;
+    splitCents(c,sh).forEach(([p,v])=>{bal[p]-=v;if(x.kind!=='repay')owe[p]+=v});});
+  return {bal,paid,owe};
+}
+function settleUp(bal){
+  const cr=[],db=[];Object.entries(bal).forEach(([p,v])=>{if(v>0)cr.push([p,v]);else if(v<0)db.push([p,-v])});
+  cr.sort((a,b)=>b[1]-a[1]);db.sort((a,b)=>b[1]-a[1]);const out=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){const v=Math.min(db[i][1],cr[j][1]);if(v>0)out.push([db[i][0],cr[j][0],v]);db[i][1]-=v;cr[j][1]-=v;if(!db[i][1])i++;if(!cr[j][1])j++}
+  return out;
+}
+function renderMoney(){
+  const pe=document.getElementById('people');
+  pe.innerHTML=people.length?people.map(p=>`<span class="pchip">${esc(p)}<button class="x" data-del="${esc(p)}" aria-label="删除 ${esc(p)}">×</button></span>`).join(''):'<span class="exm">先加大家的名字。<span class="en">Add everyone’s names first.</span></span>';
+  const sel=document.getElementById('exPayer'),cur=sel.value;
+  sel.innerHTML='<option value="">— 选一个 Choose —</option>'+people.map(p=>`<option ${p===cur?'selected':''}>${esc(p)}</option>`).join('');
+  document.getElementById('exShares').innerHTML=people.map(p=>`<button type="button" class="pchip" data-share="${esc(p)}" aria-pressed="${picked.has(p)}">${picked.has(p)?'✓ ':''}${esc(p)}</button>`).join('');
+  updPer();
+  const {bal,paid,owe}=computeBalances();
+  const st=settleUp(bal);
+  document.getElementById('settle').innerHTML=st.length?`<ul class="tlist">${st.map(([a,b,v])=>`<li><span><b>${esc(a)}</b> → <b>${esc(b)}</b></span><span class="amt">${yuan(v)}<small>约 ${rm(v/100)}</small></span><button class="btn small" data-repay="${esc(a)}|${esc(b)}|${v}" type="button">✓ 已还 Paid</button></li>`).join('')}</ul>`
+    :`<p class="exm">${expenses.length?'大家都清了 🎉 <span class="en">All settled</span>':'还没有记录。<span class="en">No records yet.</span>'}</p>`;
+  const names=Object.keys(bal);const total=Object.values(paid).reduce((a,b)=>a+b,0);
+  document.getElementById('balances').innerHTML=names.length?`<div class="tot"><div>一共花了 Total<b>${yuan(total)}</b><span class="exm">约 ${rm(total/100)}</span></div><div>记录 Records<b>${expenses.filter(x=>x.kind!=='repay').length}</b></div></div>
+    <ul class="tlist">${names.map(p=>`<li><span><b>${esc(p)}</b><br><span class="exm">付了 paid ${yuan(paid[p])} · 应分 share ${yuan(owe[p])}</span></span><span class="amt ${bal[p]>0?'pos':bal[p]<0?'neg':''}">${bal[p]>0?'收回 gets back ':bal[p]<0?'要还 owes ':'清了 settled '}${bal[p]?yuan(Math.abs(bal[p])):''}</span></li>`).join('')}</ul>`:'';
+  document.getElementById('exList').innerHTML=expenses.length?`<ul class="tlist">${expenses.map(x=>{const sh=Array.isArray(x.shares)?x.shares:[];const d=new Date(x.created_at);
+    const when=isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    return `<li><span>${x.kind==='repay'?'💸 ':''}<b>${esc(x.title)}</b><br><span class="exm">${esc(x.payer)} 付 paid · ${sh.length===people.length&&x.kind!=='repay'?'全部人平分 everyone':'分给 '+sh.map(esc).join('、')} · ${when}</span></span><span class="amt">¥${Number(x.amount).toFixed(2)}<small>约 ${rm(Number(x.amount))}</small></span><button class="btn small" data-delx="${x.id}" type="button">删除 Delete</button></li>`}).join('')}</ul>`
+    :'<p class="exm">还没有记录。<span class="en">No records yet.</span></p>';
+}
+function updPer(){const a=parseFloat(document.getElementById('exAmt').value),n=[...picked].filter(p=>people.includes(p)).length;
+  document.getElementById('exPer').innerHTML=a>0&&n?`每人大约 ¥${(a/n).toFixed(2)}（约 ${rm(a/n)}）· ${n} 人<span class="en">About ¥${(a/n).toFixed(2)} each · ${n} people</span>`:''}
+document.getElementById('exAmt').oninput=updPer;
+const perr=t=>document.getElementById('exErr').textContent=t;
+document.getElementById('addPerson').onclick=async()=>{
+  const i=document.getElementById('newPerson'),n=i.value.trim();if(!n)return;
+  if(!sb){mmsg('分账功能还没开启。<br>Not switched on yet.');return}
+  if(people.includes(n)){i.value='';return}
+  const {error}=await sb.from('trip_people').insert({name:n});
+  if(error){mmsg('加不到，请再试一次。<br>Couldn’t add, try again.');return}
+  i.value='';picked.add(n);loadMoney();
+};
+document.getElementById('newPerson').onkeydown=e=>{if(e.key==='Enter')document.getElementById('addPerson').click()};
+document.getElementById('selAll').onclick=()=>{people.forEach(p=>picked.add(p));renderMoney()};
+document.getElementById('selNone').onclick=()=>{picked.clear();renderMoney()};
+document.getElementById('p-money').addEventListener('click',async e=>{
+  const s=e.target.closest('[data-share]');if(s){const p=s.dataset.share;picked.has(p)?picked.delete(p):picked.add(p);renderMoney();return}
+  const d=e.target.closest('[data-del]');if(d){const p=d.dataset.del;
+    if(expenses.some(x=>x.payer===p||(x.shares||[]).includes(p))){mmsg(`${esc(p)} 已经有记录，不能删除。先删掉相关的记录。<br>${esc(p)} has records — delete those first.`);return}
+    if(!confirm(`删除 ${p}？ Remove ${p}?`))return;await sb.from('trip_people').delete().eq('name',p);picked.delete(p);loadMoney();return}
+  const x=e.target.closest('[data-delx]');if(x){if(!confirm('删除这笔记录？ Delete this record?'))return;
+    const {error}=await sb.from('expenses').delete().eq('id',x.dataset.delx);if(error)mmsg('删不到，请再试一次。<br>Couldn’t delete.');loadMoney();return}
+  const r=e.target.closest('[data-repay]');if(r){const [a,b,v]=r.dataset.repay.split('|');
+    if(!confirm(`${a} 已经还给 ${b} ¥${(v/100).toFixed(2)}？ Mark as paid back?`))return;
+    const {error}=await sb.from('expenses').insert({title:`还钱 ${a} → ${b}`,amount:(v/100).toFixed(2),payer:a,shares:[b],kind:'repay'});
+    if(error)mmsg('记不到，请再试一次。<br>Couldn’t save.');loadMoney();}
+});
+document.getElementById('exSave').onclick=async()=>{
+  perr('');if(!sb){mmsg('分账功能还没开启。<br>Not switched on yet.');return}
+  const t=document.getElementById('exTitle').value.trim(),a=parseFloat(document.getElementById('exAmt').value),p=document.getElementById('exPayer').value,sh=people.filter(x=>picked.has(x));
+  if(!t)return perr('请写内容。Please say what it was for.');
+  if(!(a>0))return perr('请写金额。Please enter the amount.');
+  if(!p)return perr('请选谁付的。Please choose who paid.');
+  if(!sh.length)return perr('请选要分给谁。Please choose who shares it.');
+  const b=document.getElementById('exSave');b.disabled=true;
+  const {error}=await sb.from('expenses').insert({title:t,amount:a.toFixed(2),payer:p,shares:sh,kind:'expense'});
+  b.disabled=false;
+  if(error)return perr('记不到，请检查网络再试。Couldn’t save — check your connection.');
+  document.getElementById('exTitle').value='';document.getElementById('exAmt').value='';loadMoney();
+};
+if(sb){try{sb.channel('money').on('postgres_changes',{event:'*',schema:'public',table:'expenses'},()=>{if(tab==='money')loadMoney()}).on('postgres_changes',{event:'*',schema:'public',table:'trip_people'},()=>{if(tab==='money')loadMoney()}).subscribe()}catch(e){}}
+renderMoney();
+
 /* ---------- hash ---------- */
 function setHash(){const h=tab==='plan'?(dayId||''):tab;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
 const h=location.hash.slice(1);
 renderMeals();
-renderDay(['eat','near','tips'].includes(h)?'':h);
-if(['eat','near','tips'].includes(h))showTab(h);
+renderDay(['eat','near','money','tips'].includes(h)?'':h);
+if(['eat','near','money','tips'].includes(h))showTab(h);
 if(sb)loadVotes();
 })();
 </script>
