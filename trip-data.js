@@ -98,7 +98,7 @@ const TRIP = {
     {
       "id": "d17", "date": "12/17", "wd": "周四", "wde": "Thu", "ymd": "2026-12-17",
       "title": "深圳吃一天", "title_en": "Shenzhen food day",
-      "sub": "坐高铁去，来回都在福田站", "sub_en": "High-speed train to and from Futian",
+      "sub": "坐高铁去，来回都在福田站。累了就找咖啡厅坐一下，用「📍 附近 → 喝的 → ☕ 咖啡」找", "sub_en": "High-speed train to and from Futian. If tired, rest at a café — use Near me → Drinks → Coffee",
       "items": [
         {"time": "08:00", "zh": "出发去广州南站", "en": "Leave for Guangzhou South", "note_zh": "公园前站坐 2 号线。外国护照要先到人工窗口核验，提早到", "note_en": "Line 2 from Gongyuanqian. Foreign passports must be verified at the staffed counter first — arrive early", "place": "gzs"},
         {"time": "09:00", "zh": "高铁到福田", "en": "Train to Futian", "note_zh": "大约 50 分钟，护照就是车票", "note_en": "About 50 minutes; your passport is your ticket"},
