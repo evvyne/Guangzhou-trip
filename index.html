@@ -179,6 +179,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offs
 .lang{display:inline-flex;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;overflow:hidden}
 .lang button{border:0;background:transparent;color:#fff;font-size:15px;font-weight:700;padding:7px 13px;min-height:40px;cursor:pointer}
 .lang button[aria-pressed=true]{background:#fff;color:var(--red)}
+.en.inl{display:inline}
 body.L-zh .en{display:none!important}
 body.L-en .zh{display:none!important}
 body.L-en .mk .lbl small.en{font-size:13px!important}
@@ -476,8 +477,9 @@ const P=TRIP.places, D=TRIP.days;
 const COLORS=['#a11d1a','#1f4fa8','#1d6b3a','#b8610a','#6a3d9a','#0f7c86','#555'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const en=s=>s?`<span class="en">${esc(s)}</span>`:'';
+const B=(z,e)=>`<span class="zh">${z}</span><span class="en inl"> ${e}</span>`;
 const amapUrl=(kw,city)=>`https://uri.amap.com/search?keyword=${encodeURIComponent(kw)}&city=${encodeURIComponent(city||'广州')}&callnative=1`;
-const amapBtn=(kw,city)=>`<a class="btn amap" href="${amapUrl(kw,city)}" target="_blank" rel="noopener">📍 高德 Map</a>`;
+const amapBtn=(kw,city)=>`<a class="btn amap" href="${amapUrl(kw,city)}" target="_blank" rel="noopener">📍 ${B('高德','Map')}</a>`;
 const now=new Date();
 const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
 const tiles=()=>{ // OpenFreeMap Positron (no key); falls back to standard OSM tiles
@@ -581,11 +583,11 @@ function renderDay(id){
     const body=it.split?`<div class="split">${it.split.map(s=>`<div><b>${esc(s.zh)}</b>${en(s.en)}<div style="margin-top:4px">${esc(s.note_zh)}${en(s.note_en)}</div></div>`).join('')}</div>`
       :(it.note_zh?`<div class="d">${esc(it.note_zh)}${en(it.note_en)}</div>`:'');
     const m=it.eat&&mealFor(d,it);
-    const acts=[pl?amapBtn(pl.amap,pl.city):'', m?`<button class="btn vote" data-meal="${m.id}">🍜 ${m.decided?'看餐厅 See place':'选餐厅 Vote'}</button>`:''].join('');
-    return `<li${it.key?' class="key"':''}><div class="t">${esc(it.time)}</div><div><div class="what">${n?`<span class="num">${n}</span>`:''}${it.eat?'<span class="food">吃 Eat</span>':''}${esc(it.zh)}${en(it.en)}</div>${body}${acts?`<div class="acts">${acts}</div>`:''}</div></li>`;
+    const acts=[pl?amapBtn(pl.amap,pl.city):'', m?`<button class="btn vote" data-meal="${m.id}">🍜 ${m.decided?B('看餐厅','See place'):B('选餐厅','Vote')}</button>`:''].join('');
+    return `<li${it.key?' class="key"':''}><div class="t">${esc(it.time)}</div><div><div class="what">${n?`<span class="num">${n}</span>`:''}${it.eat?`<span class="food">${B('吃','Eat')}</span>`:''}${esc(it.zh)}${en(it.en)}</div>${body}${acts?`<div class="acts">${acts}</div>`:''}</div></li>`;
   }).join('');
   const dm=MEALS_.filter(m=>m.day===d.id);
-  const ms=dm.length?`<div class="mealsum"><h3>🍜 这天吃什么<span class="en">Meals today</span></h3><ul>${dm.map(m=>`<li><b>${esc(m.time)} ${esc(m.zh)}</b> · <span data-lead="${m.id}">${leadText(m)}</span><br><button class="btn vote" style="margin-top:6px" data-meal="${m.id}">${m.decided?'看餐厅 See place':'看选项、投票 Options & vote'}</button></li>`).join('')}</ul></div>`:'';
+  const ms=dm.length?`<div class="mealsum"><h3>🍜 这天吃什么<span class="en">Meals today</span></h3><ul>${dm.map(m=>`<li><b>${esc(m.time)} ${esc(m.zh)}</b> · <span data-lead="${m.id}">${leadText(m)}</span><br><button class="btn vote" style="margin-top:6px" data-meal="${m.id}">${m.decided?B('看餐厅','See place'):B('看选项、投票','Options & vote')}</button></li>`).join('')}</ul></div>`:'';
   dayEl.innerHTML=`<h2>${esc(d.date)} ${esc(d.wd)}　${esc(d.title)}${d.ymd===todayStr?'<span class="today">今天 Today</span>':''}<span class="en">${esc(d.wde)} · ${esc(d.title_en)}</span></h2>
   <p class="sub">${esc(d.sub)}${en(d.sub_en)}</p>
   ${d.passport_zh?`<div class="passport">🛂 ${esc(d.passport_zh)}${en(d.passport_en)}</div>`:''}
@@ -650,10 +652,10 @@ function leader(m){
 }
 function leadText(m){
   const l=leader(m);
-  if(l.done)return `✅ 已决定 Decided：${esc(l.o.name)}`;
-  if(!l.best)return '还没有人投票 No votes yet';
-  if(l.keys.length>1)return `平手 Tie：${l.keys.join(' / ')}（${l.best} 票）`;
-  const o=m.options.find(x=>x.key===l.keys[0]);return `目前领先 Leading：${esc(o.key)}. ${esc(o.name)}（${l.best} 票）`;
+  if(l.done)return `✅ ${B('已决定','Decided')}：${esc(l.o.name)}`;
+  if(!l.best)return B('还没有人投票','No votes yet');
+  if(l.keys.length>1)return `${B('平手','Tie')}：${l.keys.join(' / ')}（${l.best} ${B('票','votes')}）`;
+  const o=m.options.find(x=>x.key===l.keys[0]);return `${B('目前领先','Leading')}：${esc(o.key)}. ${esc(o.name)}（${l.best} ${B('票','votes')}）`;
 }
 
 function renderMeals(){
@@ -668,12 +670,12 @@ function renderMeals(){
         const n=c[o.key].length, pct=total?Math.round(n/total*100):0, isTop=!l.done&&l.best&&l.keys.includes(o.key)&&n>0;
         return `<div class="opt ${mine===o.key?'mine':''} ${isTop?'top':''}">
         <div class="otop"><span class="letter">${esc(o.key)}</span><div class="oname">${esc(o.name)}${en(o.en)}<div><span class="otag ${/必比登|米其林/.test(o.tag)?'bib':''}">${esc(o.tag)}</span></div></div></div>
-        <dl><dt>吃什么 Dishes</dt><dd>${esc(o.dishes)}${en(o.dishes_en)}</dd>
-        <dt>每人大约 Per person</dt><dd>${esc(o.price)}</dd>
-        <dt>地址 Address</dt><dd>${esc(o.addr)}</dd></dl>
+        <dl><dt>${B('吃什么','Dishes')}</dt><dd>${esc(o.dishes)}${en(o.dishes_en)}</dd>
+        <dt>${B('每人大约','Per person')}</dt><dd>${esc(o.price)}</dd>
+        <dt>${B('地址','Address')}</dt><dd>${esc(o.addr)}</dd></dl>
         ${o.note?`<div class="onote">💡 ${esc(o.note)}</div>`:''}
-        ${m.decided?'':`<div class="bar"><i style="width:${pct}%"></i></div><div class="cnt">${n} 票 votes${n?'：'+c[o.key].map(esc).join('、'):''}</div>`}
-        <div class="oacts">${m.decided?'':`<button class="btn pick" data-m="${m.id}" data-o="${o.key}" ${sb?'':'disabled'}>${mine===o.key?'✓ 我投了 My vote':'投这家 Vote'}</button>`}${amapBtn(o.amap,o.city)}</div>
+        ${m.decided?'':`<div class="bar"><i style="width:${pct}%"></i></div><div class="cnt">${n} ${B('票','votes')}${n?'：'+c[o.key].map(esc).join('、'):''}</div>`}
+        <div class="oacts">${m.decided?'':`<button class="btn pick" data-m="${m.id}" data-o="${o.key}" ${sb?'':'disabled'}>${mine===o.key?'✓ '+B('我投了','My vote'):B('投这家','Vote')}</button>`}${amapBtn(o.amap,o.city)}</div>
         </div>`}).join('')}</div></article>`}).join('')}</div>`).join('');
   document.querySelectorAll('[data-lead]').forEach(el=>{const m=MEALS_.find(x=>x.id===el.dataset.lead);if(m)el.innerHTML=leadText(m)});
 }
