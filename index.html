@@ -140,6 +140,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offs
 .oname{font-weight:700;font-size:17px;line-height:1.3}
 .oname .en{font-weight:500;font-size:13px}
 .otag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:#e8eefb;color:var(--blue);margin-top:6px}
+.vleg{font-size:14px;margin:12px 0 0;color:var(--mute)}
+.vibe{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin:6px 0 0 6px}
+.v-local{background:#e3f3e8;color:#145230}.v-mix{background:#f1ede4;color:#5b4a1f}.v-tourist{background:#fdecea;color:#7a1512}
 .otag.bib{background:#fde8e6;color:var(--red)}
 .opt dl{margin:8px 0 0;font-size:15px}
 .opt dt{font-size:12px;color:var(--mute);font-weight:700;margin-top:6px}
@@ -298,6 +301,7 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
         <h2>每一餐吃什么？大家来投票<span class="en">Where should we eat? Vote for each meal</span></h2>
         <p>每餐有 2–3 个选项，大部分是本地人去的老店和米其林必比登小店。多数票的就去那家。可以随时改票。<b>请在 12/13 前投完</b>，之后就会按结果订位。<span class="en">Please vote by 13 Dec so bookings can be made. Each meal has 2–3 choices, mostly local favourites and Michelin Bib Gourmand spots. The most votes wins. You can change your vote any time.</span></p>
       </div>
+      <p class="vleg">🏠 <b>本地人多</b><span class="en inl"> Mostly locals</span>　👥 <b>本地人游客都有</b><span class="en inl"> Both</span>　📸 <b>游客比较多</b><span class="en inl"> Mostly tourists</span></p>
       <div class="who">
         <label for="voter">你的名字（只用来记票）<span class="en">Your name (just for counting votes)</span><input id="voter" autocomplete="nickname" maxlength="20" placeholder="例如 Uncle / Ah Mei"></label>
         <button class="btn pick" id="saveName" type="button">确定 Save</button>
@@ -477,6 +481,8 @@ const P=TRIP.places, D=TRIP.days;
 const COLORS=['#a11d1a','#1f4fa8','#1d6b3a','#b8610a','#6a3d9a','#0f7c86','#555'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const en=s=>s?`<span class="en">${esc(s)}</span>`:'';
+const VIBE={local:['🏠','本地人多','Mostly locals'],mix:['👥','本地人游客都有','Locals and tourists'],tourist:['📸','游客比较多','Mostly tourists']};
+const vibeTag=v=>VIBE[v]?`<span class="vibe v-${v}">${VIBE[v][0]} ${B(VIBE[v][1],VIBE[v][2])}</span>`:'';
 const B=(z,e)=>`<span class="zh">${z}</span><span class="en inl"> ${e}</span>`;
 const amapUrl=(kw,city)=>`https://uri.amap.com/search?keyword=${encodeURIComponent(kw)}&city=${encodeURIComponent(city||'广州')}&callnative=1`;
 const amapBtn=(kw,city)=>`<a class="btn amap" href="${amapUrl(kw,city)}" target="_blank" rel="noopener">📍 ${B('高德','Map')}</a>`;
@@ -669,7 +675,7 @@ function renderMeals(){
       <div class="opts">${m.options.map(o=>{
         const n=c[o.key].length, pct=total?Math.round(n/total*100):0, isTop=!l.done&&l.best&&l.keys.includes(o.key)&&n>0;
         return `<div class="opt ${mine===o.key?'mine':''} ${isTop?'top':''}">
-        <div class="otop"><span class="letter">${esc(o.key)}</span><div class="oname">${esc(o.name)}${en(o.en)}<div><span class="otag ${/必比登|米其林/.test(o.tag)?'bib':''}">${esc(o.tag)}</span></div></div></div>
+        <div class="otop"><span class="letter">${esc(o.key)}</span><div class="oname">${esc(o.name)}${en(o.en)}<div><span class="otag ${/必比登|米其林/.test(o.tag)?'bib':''}">${esc(o.tag)}</span>${vibeTag(o.vibe)}</div></div></div>
         <dl><dt>${B('吃什么','Dishes')}</dt><dd>${esc(o.dishes)}${en(o.dishes_en)}</dd>
         <dt>${B('每人大约','Per person')}</dt><dd>${esc(o.price)}</dd>
         <dt>${B('地址','Address')}</dt><dd>${esc(o.addr)}</dd></dl>
