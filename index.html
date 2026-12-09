@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>广州行程 Guangzhou Trip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#1d1716;--mute:#6b605d;--red:#a11d1a;--tred:#a11d1a;--blue:#1f4fa8;--amber:#f2b134;--line:#ece4e1;--card:#fbf7f6;--green:#1d6b3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif SC","Songti SC",serif;margin:0;line-height:1.15;text-wrap:balance}
+.en{display:block;font-family:"Noto Sans SC",system-ui,sans-serif;font-weight:400;color:var(--mute);font-size:.86em;line-height:1.4}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:0 auto}
+button{font:inherit}
+a{color:var(--blue)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.hero{background:var(--red);color:#fff7f2}
+.hero .en{color:#ffd9d2}
+.hero h1{font-size:clamp(32px,6vw,50px);font-weight:900}
+.hero h1 .en{font-size:.5em;font-weight:500;margin-top:6px}
+.hero p{margin:12px 0 0;font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding:0;list-style:none}
+.facts li{background:rgba(255,255,255,.14);border-radius:12px;padding:6px 14px;font-size:15px;line-height:1.35}
+.facts li .en{font-size:13px}
+
+/* tabs */
+.tabs{position:sticky;top:0;z-index:1001;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabrow{display:flex;gap:2px;padding:8px max(5vw,16px) 0;max-width:1000px;margin:0 auto}
+.tabrow button{flex:1;min-height:52px;border:0;border-bottom:4px solid transparent;background:none;color:var(--mute);font-size:16px;font-weight:700;line-height:1.2;cursor:pointer;padding:6px 4px}
+.tabrow button .en{font-size:12px;font-weight:500}
+.tabrow button[aria-selected=true]{color:var(--red);border-bottom-color:var(--red)}
+.tabrow button[aria-selected=true] .en{color:var(--red)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none;max-width:1000px;margin:0 auto}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:48px;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;line-height:1.25;cursor:pointer;text-align:center}
+.chips button b{display:block;font-size:16px}
+.chips button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+/* day */
+.day h2{font-size:clamp(26px,4.5vw,38px)}
+.day h2 .en{font-size:.55em;margin-top:6px}
+.day .sub{color:var(--mute);margin:8px 0 0}
+.today{display:inline-block;background:var(--amber);color:#1d1716;font-size:14px;font-weight:700;border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:middle;font-family:"Noto Sans SC",sans-serif}
+.map{height:clamp(260px,48vw,420px);border-radius:14px;border:1px solid var(--line);margin-top:18px;z-index:0}
+.maphint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.pin{background:var(--red);color:#fff;border:2px solid #fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font:700 13px/1 "Noto Sans SC",sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.pin.h{background:var(--blue)}
+.list{list-style:none;margin:20px 0 0;padding:0}
+.list li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.list .t{font-family:"Noto Serif SC",serif;font-weight:700;font-size:22px;color:var(--tred);white-space:nowrap;line-height:1.2}
+.list .what{font-weight:700;font-size:18px}
+.list .what .en{font-weight:500;font-size:15px}
+.num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:700;margin-right:6px;vertical-align:2px}
+.num.h{background:var(--blue)}
+.food{display:inline-block;background:#fff3d6;color:#6b4a00;border-radius:6px;font-size:13px;font-weight:700;padding:1px 8px;margin-right:6px;vertical-align:2px}
+.list .d{margin-top:4px;font-size:16px}
+.list .d .en{font-size:14px}
+.list li.key{background:#fff8e6;border-radius:10px;padding-inline:12px;border-top-color:transparent}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;font-weight:700;text-decoration:none;cursor:pointer;line-height:1.2}
+.btn.amap{border-color:#cfe0ff;background:#eef4ff;color:var(--blue)}
+.btn.vote{border-color:#f3d89a;background:#fff6dc;color:#6b4a00}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:8px}
+.split>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px}
+.split b{color:var(--blue)}
+.split .en{font-size:14px}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:24px}
+.nav2 button{min-height:48px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:15px;line-height:1.3;cursor:pointer}
+.nav2 button:disabled{opacity:.35;cursor:default}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:14px;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px;cursor:pointer}
+.legend i{width:14px;height:14px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.ovdays{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px;margin-top:20px}
+.ovdays button{text-align:left;background:var(--card);border:1px solid var(--line);border-left:6px solid;border-radius:12px;padding:12px 14px;cursor:pointer;color:var(--ink)}
+.ovdays b{font-size:17px}
+.mealsum{margin-top:24px;background:#fffaf0;border:1.5px solid #f3d89a;border-radius:14px;padding:14px 16px}
+.mealsum h3{font-size:20px}
+.mealsum h3 .en{font-size:14px;margin-top:2px}
+.mealsum ul{list-style:none;margin:10px 0 0;padding:0}
+.mealsum li{padding:8px 0;border-top:1px solid #f3e4bd;font-size:15px}
+@media(max-width:480px){.list li{grid-template-columns:4.4em minmax(0,1fr);gap:10px}.list .t{font-size:19px}}
+
+/* meals */
+.mhead h2{font-size:clamp(26px,4.5vw,38px)}
+.mhead h2 .en{font-size:.55em;margin-top:6px}
+.mhead p{margin:10px 0 0}
+.who{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.who label{flex:1 1 220px;font-weight:700}
+.who input{display:block;width:100%;margin-top:6px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);padding:8px 12px;font:inherit;font-size:17px}
+.who .btn{min-height:46px}
+.notice{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:15px;background:#fdecea;color:#7a1512}
+.notice.ok{background:#e8f5ec;color:#145230}
+.mday{margin-top:30px}
+.mday>h3{font-size:24px;color:var(--tred);padding-bottom:6px;border-bottom:2px solid var(--line)}
+.mday>h3 .en{font-size:14px;margin-top:2px}
+.meal{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--bg);scroll-margin-top:140px}
+.meal.flash{box-shadow:0 0 0 3px var(--amber)}
+.meal h4{margin:0;font-size:19px;font-family:"Noto Serif SC",serif}
+.meal h4 .en{font-size:14px;margin-top:2px}
+.meal .area{font-size:14px;color:var(--mute);margin-top:2px}
+.status{display:inline-block;margin-top:8px;font-size:14px;font-weight:700;border-radius:8px;padding:3px 10px;background:var(--card);color:var(--mute)}
+.status.lead{background:#e8f5ec;color:var(--green)}
+.status.done{background:var(--blue);color:#fff}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-top:12px}
+.opt{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);display:flex;flex-direction:column}
+.opt.mine{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.opt.top{background:#f1faf4}
+.otop{display:flex;gap:10px;align-items:flex-start}
+.letter{flex:none;width:30px;height:30px;border-radius:8px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700}
+.oname{font-weight:700;font-size:17px;line-height:1.3}
+.oname .en{font-weight:500;font-size:13px}
+.otag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:#e8eefb;color:var(--blue);margin-top:6px}
+.otag.bib{background:#fde8e6;color:var(--red)}
+.opt dl{margin:8px 0 0;font-size:15px}
+.opt dt{font-size:12px;color:var(--mute);font-weight:700;margin-top:6px}
+.opt dd{margin:0}
+.opt dd .en{font-size:13px}
+.onote{font-size:13px;color:#6b4a00;background:#fff6dc;border-radius:8px;padding:4px 8px;margin-top:8px}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:4px;transition:width .3s}
+.cnt{font-size:13px;color:var(--mute);margin-top:4px}
+.oacts{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+.oacts .btn{flex:1;justify-content:center}
+.btn.pick{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pick[disabled]{opacity:.45;cursor:default}
+.opt.mine .btn.pick{background:var(--green);border-color:var(--green)}
+
+/* near */
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.cats button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer;line-height:1.2}
+.cats button .en{font-size:13px;font-weight:500}
+.cats button[aria-checked=true]{border-color:var(--red);background:#fdecea;color:var(--red)}
+.locate{width:100%;justify-content:center;min-height:54px;font-size:17px;margin-top:12px}
+.nres{margin-top:16px}
+.nres h3,.useful h3{font-size:20px;margin-top:20px}
+.nres h3 .en,.useful h3 .en{font-size:13px;margin-top:2px}
+.nlist{list-style:none;margin:10px 0 0;padding:0}
+.nlist li{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--card)}
+.nlist .dist{float:right;font-weight:700;color:var(--green);font-size:15px;margin-left:8px;text-align:right}
+.nlist .dist .en{font-size:12px;color:var(--mute)}
+.nlist .for{font-size:13px;color:var(--mute);margin-top:4px}
+.amaps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.amaps .btn{min-height:46px;font-size:15px}
+.useful{margin-top:28px;border-top:1px solid var(--line);padding-top:4px}
+
+/* tips */
+.tips{background:var(--card)}
+.tips h2{font-size:clamp(26px,4vw,34px)}
+.tips h2 .en{font-size:.55em;margin-top:4px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:20px}
+.tgrid section{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.tgrid h3{font-size:20px;color:var(--tred);margin-bottom:8px}
+.tgrid h3 .en{font-size:14px;margin-top:2px}
+.tgrid ul{margin:0;padding-left:1.2em}
+.tgrid li{margin:8px 0}
+.tgrid .en{font-size:14px}
+.ok{color:var(--green);font-weight:700}
+.no{color:var(--tred);font-weight:700}
+.apps{margin-top:20px;background:var(--bg);border:2px solid var(--blue);border-radius:16px;padding:20px}
+.apps h3{font-size:22px;color:var(--blue)}
+.apps h3 .en{font-size:14px;margin-top:2px}
+.appnote{margin:8px 0 14px;font-size:16px}
+.appnote .en{font-size:14px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.app{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.app b{font-size:17px}
+.ahead{display:flex;gap:10px;align-items:center}
+.ico{flex:none;width:48px;height:48px;border-radius:22%;box-shadow:0 1px 3px rgba(0,0,0,.18);display:block}
+.app p{margin:6px 0 0;font-size:15px}
+.app p .en{font-size:13px}
+.tag{display:inline-block;margin-left:8px;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:#e8eefb;color:var(--blue);vertical-align:2px}
+.tag.must{background:var(--amber);color:#1d1716}
+.pay{margin:14px 0 0;padding-left:1.2em;font-size:16px}
+.pay li{margin:8px 0}
+.pay .en{font-size:14px}
+footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <h1>广州行程<br>12月15日至21日<span class="en">Guangzhou Trip · 15–21 December 2026</span></h1>
+    <p>逛广州、吃深圳、去佛山和顺德。<span class="en">Guangzhou, Shenzhen, Foshan and Shunde.</span></p>
+    <ul class="facts">
+      <li>🏨 宜致酒店（北京路步行街店）<span class="en">Yizhi Hotel, Beijing Road</span></li>
+      <li>🚇 地铁和高铁<span class="en">Metro and high-speed rail</span></li>
+      <li>🍴 不吃牛肉、不吃内脏<span class="en">No beef, no offal</span></li>
+    </ul>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="页面 Pages">
+  <div class="tabrow" role="tablist">
+    <button role="tab" data-tab="plan" aria-selected="true">📅 行程<span class="en">Plan</span></button>
+    <button role="tab" data-tab="eat" aria-selected="false">🍜 吃什么<span class="en">Vote on food</span></button>
+    <button role="tab" data-tab="near" aria-selected="false">📍 附近<span class="en">Near me</span></button>
+    <button role="tab" data-tab="tips" aria-selected="false">🎒 出发前<span class="en">Tips</span></button>
+  </div>
+  <div class="chips" id="chips" role="tablist" aria-label="日期 Days"></div>
+</nav>
+
+<main>
+  <section class="band" id="p-plan"><div class="wrap day" id="day" aria-live="polite"></div></section>
+
+  <section class="band" id="p-eat" hidden>
+    <div class="wrap">
+      <div class="mhead">
+        <h2>每一餐吃什么？大家来投票<span class="en">Where should we eat? Vote for each meal</span></h2>
+        <p>每餐有 2–3 个选项，大部分是本地人去的老店和米其林必比登小店。多数票的就去那家。可以随时改票。<span class="en">Each meal has 2–3 choices, mostly local favourites and Michelin Bib Gourmand spots. The most votes wins. You can change your vote any time.</span></p>
+      </div>
+      <div class="who">
+        <label for="voter">你的名字（只用来记票）<span class="en">Your name (just for counting votes)</span><input id="voter" autocomplete="nickname" maxlength="20" placeholder="例如 Uncle / Ah Mei"></label>
+        <button class="btn pick" id="saveName" type="button">确定 Save</button>
+      </div>
+      <div id="vstate"></div>
+      <div id="meals"></div>
+    </div>
+  </section>
+
+  <section class="band" id="p-near" hidden>
+    <div class="wrap">
+      <div class="mhead">
+        <h2>我附近有什么？<span class="en">What’s near me?</span></h2>
+        <p>先选想要什么，再按「用我的位置」。会先列出我们挑过的店，再可以开高德看附近更多。<span class="en">Pick what you want, then tap “Use my location”. You’ll see our picked places first, then you can open Amap for more nearby.</span></p>
+      </div>
+      <div class="cats" role="radiogroup" aria-label="类别 Category">
+        <button role="radio" data-cat="eat" aria-checked="true">🍜 吃的<span class="en">Food</span></button>
+        <button role="radio" data-cat="drink" aria-checked="false">🧋 喝的<span class="en">Drinks</span></button>
+        <button role="radio" data-cat="dessert" aria-checked="false">🍧 甜品<span class="en">Dessert</span></button>
+      </div>
+      <button class="btn pick locate" id="locate" type="button">📍 用我的位置 Use my location</button>
+      <div id="nearOut"></div>
+      <div class="useful">
+        <h3>其他实用的<span class="en">Other useful things nearby</span></h3>
+        <div class="acts" id="useful"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band tips" id="p-tips" hidden>
+    <div class="wrap">
+      <h2>出门前看一看<span class="en">Good to know</span></h2>
+    <div class="apps">
+      <h3>出发前下载好这些 App<span class="en">Download and set up these apps before you fly</span></h3>
+      <p class="appnote">图标就是 App 在手机上的样子，下载时对照一下。在马来西亚就先注册、绑好银行卡、完成验证，到了中国才不会卡住。<span class="en">The icons show what each app looks like on your phone. Register, link your bank card and finish verification at home — some steps are hard to do once you land.</span></p>
+      <div class="agrid">
+        <div class="app"><div class="ahead"><img class="ico" src="img/alipay.png" alt="支付宝 Alipay 图标" width="48" height="48"><span><b>支付宝 Alipay</b><span class="tag must">最重要 Most important</span></span></div><p>每个人都要有。坐地铁用里面的「乘车码」，吃饭、买东西、租充电宝、叫车都用它。先绑 Visa / Mastercard。<span class="en">Everyone needs this. Use its metro QR code (乘车码) for the subway, and pay for food, shopping, power banks and rides. Link your Visa/Mastercard first.</span></p></div>
+        <div class="app"><div class="ahead"><img class="ico" src="img/didi.png" alt="滴滴 DiDi 图标" width="48" height="48"><span><b>滴滴 DiDi</b><span class="tag must">必须 Must</span></span></div><p>中国的 Grab，有英文版。要先用电话号码验证、绑卡。也可以直接在支付宝里叫滴滴。12/21 凌晨去机场就靠它。<span class="en">China’s Grab, English available. Verify your phone and link a card first, or call DiDi inside Alipay. We need it for the 21 Dec early ride.</span></p></div>
+        <div class="app"><div class="ahead"><img class="ico" src="img/amap.png" alt="高德地图 Amap 图标" width="48" height="48"><span><b>高德地图 Amap</b><span class="tag must">必须 Must</span></span></div><p>查地铁路线、走路导航、找餐厅。<span class="en">Metro routes, walking directions, finding places.</span></p></div>
+        <div class="app"><div class="ahead"><img class="ico" src="img/12306.png" alt="铁路 12306 图标" width="48" height="48"><span><b>铁路 12306</b><span class="tag">深圳高铁 Train</span></span></div><p>买高铁票，用护照注册，有英文版。可以由一个人帮全家一起买，只要把大家的护照资料加进去。<span class="en">High-speed train tickets, register with passport, English available. One person can book for everyone by adding each passport.</span></p></div>
+        <div class="app"><div class="ahead"><img class="ico" src="img/dianping.png" alt="大众点评 Dianping 图标" width="48" height="48"><span><b>大众点评 Dianping</b><span class="tag">可选 Optional</span></span></div><p>看餐厅评价、营业时间。<span class="en">Restaurant reviews and opening hours.</span></p></div>
+        <div class="app"><div class="ahead"><img class="ico" src="img/meituan.png" alt="美团 Meituan 图标" width="48" height="48"><span><b>美团 Meituan</b><span class="tag">可选 Optional</span></span></div><p>点外卖、买餐厅优惠套餐、景点门票。<span class="en">Food delivery, restaurant deals and attraction tickets.</span></p></div>
+        <div class="app"><div class="ahead"><img class="ico" src="img/trip.png" alt="携程 Trip.com 图标" width="48" height="48"><span><b>携程 Trip.com</b><span class="tag">可选 Optional</span></span></div><p>英文最方便，也可以买高铁票和景点门票。<span class="en">Easiest in English; also sells train and attraction tickets.</span></p></div>
+      </div>
+      <ul class="pay">
+        <li><b>坐地铁：</b>打开支付宝「乘车码」扫闸机。如果手机有问题，广州和深圳地铁也可以直接用有 contactless 标志的 Visa / Mastercard 拍卡进出。<span class="en">Metro: scan the Alipay metro QR code at the gate. Backup: in Guangzhou and Shenzhen you can tap a contactless Visa/Mastercard.</span></li>
+        <li><b>佛山：</b>如果拍卡不行，就用支付宝乘车码，或在售票机买单程票。<span class="en">Foshan: if card tap doesn’t work, use the Alipay metro QR code or buy a single ticket at the machine.</span></li>
+        <li><b>Touch ’n Go eWallet</b> 在中国很多店也能扫码付款，可以当备用。<span class="en">Touch ’n Go eWallet works at many shops in China as a backup.</span></li>
+        <li>出发前打电话给银行，<b>开通海外消费</b>；带一些<b>人民币现金</b>以防万一（大约 ¥300–500）。<span class="en">Ask your bank to enable overseas spending, and carry about ¥300–500 cash just in case.</span></li>
+      </ul>
+      <h3 style="margin-top:20px">实用小贴士<span class="en">Practical tips</span></h3>
+      <ul class="pay">
+        <li><b>手机没电可以租充电宝：</b>餐厅、商场、地铁站都有共享充电宝（怪兽、美团、街电等），用支付宝扫码就能租，用完可以还到同品牌的其他机器。大约每小时 ¥3–5，超过一分钟会算多一小时。<span class="en">Phone dying? Rent a shared power bank (Monster, Meituan, Jiedian…) in restaurants, malls and stations by scanning with Alipay. Return it to any machine of the same brand. About ¥3–5 an hour; going 1 minute over is charged as a full hour.</span></li>
+        <li><b>押金要检查：</b>有些会先收押金（例如 ¥99），还了之后看钱有没有退回支付宝，有时候会停在小程序余额里，要自己按「提现」。<span class="en">Deposits: some charge a deposit (e.g. ¥99). After returning, check it came back — sometimes it sits in the mini-app balance and you must tap “withdraw”.</span></li>
+        <li><b>自己的充电宝：</b>只能随身带，不能放托运行李。<span class="en">Your own power bank: carry-on only, never in checked bags.</span></li>
+        <li><b>护照随身带：</b>坐高铁用护照进站，酒店入住、部分景点也要看护照。<span class="en">Always carry your passport: it is your train ticket, and hotels and some attractions check it.</span></li>
+        <li><b>景点预约：</b>广东省博物馆、广州市文化馆、粤剧艺术博物馆要先预约，进场时带护照。会提前帮大家订好。<span class="en">Guangdong Museum, Guangzhou Culture Centre and the Cantonese Opera Art Museum need booking; bring your passport. These will be booked for everyone.</span></li>
+        <li><b>扫码点餐：</b>很多餐厅桌上有二维码，用支付宝扫来点菜付款。<span class="en">Many restaurants use a table QR code: scan with Alipay to order and pay.</span></li>
+        <li><b>其他：</b>公厕不一定有纸，带包纸巾；自来水不要直接喝；中国吃饭不用给小费。<span class="en">Bring tissues (toilets may have no paper), don’t drink tap water, no tipping needed.</span></li>
+      </ul>
+    </div>
+    <div class="tgrid">
+      <section>
+        <h3>航班<span class="en">Flights</span></h3>
+        <ul>
+          <li><b>去程 CZ8072</b>　12/15 02:20 吉隆坡 KLIA T1 → 06:40 广州白云 T2<span class="en">Outbound: 15 Dec, 02:20 KLIA T1 → 06:40 Guangzhou Baiyun T2</span></li>
+          <li><b>回程 CZ349</b>　12/21 08:05 广州白云 T2 → 12:20 吉隆坡 KLIA T1<span class="en">Return: 21 Dec, 08:05 Guangzhou Baiyun T2 → 12:20 KLIA T1</span></li>
+        </ul>
+      </section>
+      <section>
+        <h3>点菜小贴士<span class="en">Ordering food</span></h3>
+        <p style="margin:0 0 8px">点菜时说：<b>“不要牛肉、不要内脏。”</b><span class="en">Say “bú yào niú ròu, bú yào nèi zàng” — no beef, no offal.</span></p>
+        <ul>
+          <li><span class="ok">可以点：</span>虾饺、烧卖、叉烧包、肠粉、马拉糕、叉烧、烧鹅、白切鸡、鱼片粥、皮蛋瘦肉粥<span class="en">OK: har gow, siu mai, char siu bao, rice rolls, ma lai go, char siu, roast goose, white-cut chicken, fish or century-egg congee</span></li>
+          <li><span class="no">避开：</span>凤爪、牛百叶、猪肚、及第粥、猪杂粿条、卤水拼盘<span class="en">Avoid: chicken feet, beef tripe, pork stomach, “kap dai” congee, pork-offal noodles, braised platters</span></li>
+          <li>潮汕卤鹅：说“只要鹅肉，不要拼盘”<span class="en">Teochew braised goose: ask for goose meat only, not the mixed platter</span></li>
+        </ul>
+      </section>
+      <section>
+        <h3>交通<span class="en">Getting around</span></h3>
+        <ul>
+          <li>酒店：<b>宜致酒店（北京路步行街店）</b>，越秀区文明路38号<span class="en">Hotel: Yizhi Hotel (Beijing Road), 38 Wenming Road, Yuexiu</span></li>
+          <li>酒店附近地铁站：<b>公园前</b>（1、2 号线）、<b>北京路</b>（6 号线）<span class="en">Nearest metro: Gongyuanqian (Lines 1, 2) and Beijing Lu (Line 6)</span></li>
+          <li>机场 T2 ↔ 酒店：机场北站，3 号线到嘉禾望岗，换 2 号线到公园前<span class="en">Airport T2 ↔ hotel: Airport North, Line 3 to Jiahewanggang, Line 2 to Gongyuanqian</span></li>
+          <li>去佛山：1 号线到西朗，换广佛线<span class="en">To Foshan: Line 1 to Xilang, change to the Guangfo Line</span></li>
+          <li>去深圳：2 号线到广州南站，坐高铁到福田<span class="en">To Shenzhen: Line 2 to Guangzhou South, high-speed train to Futian</span></li>
+          <li>高铁票用护照在 12306 买<span class="en">Buy train tickets on 12306 with your passport</span></li>
+        </ul>
+      </section>
+      <section>
+        <h3>天气和准备<span class="en">Weather and packing</span></h3>
+        <ul>
+          <li>12 月中早晚比较凉，带薄外套<span class="en">Cool mornings and evenings in mid-December: bring a light jacket</span></li>
+          <li>每天走路多，穿好走的鞋<span class="en">Lots of walking: wear comfortable shoes</span></li>
+          <li>手机装好高德地图，随时查路线<span class="en">Install Amap (高德地图) to check routes</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+    </div>
+  </section>
+</main>
+<footer>行程会随时更新，打开链接看到的就是最新版本。<br>This plan may change. The link always shows the latest version.<br><small>地图 Map © OpenStreetMap contributors © CARTO</small></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="trip-data.js"></script>
+<script src="meals-data.js"></script>
+<script>
+(function(){
+const P=TRIP.places, D=TRIP.days;
+const COLORS=['#a11d1a','#1f4fa8','#1d6b3a','#b8610a','#6a3d9a','#0f7c86','#555'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const en=s=>s?`<span class="en">${esc(s)}</span>`:'';
+const amapUrl=(kw,city)=>`https://uri.amap.com/search?keyword=${encodeURIComponent(kw)}&city=${encodeURIComponent(city||'广州')}&callnative=1`;
+const amapBtn=(kw,city)=>`<a class="btn amap" href="${amapUrl(kw,city)}" target="_blank" rel="noopener">📍 高德 Map</a>`;
+const now=new Date();
+const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+const tiles=()=>L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap contributors © CARTO'});
+const MEALS_=typeof MEALS!=='undefined'?MEALS:[];
+
+/* ---------- tabs ---------- */
+const tabBtns=[...document.querySelectorAll('.tabrow button')];
+const chips=document.getElementById('chips');
+let tab='plan', dayId=null, map=null;
+function showTab(t){
+  tab=t;
+  tabBtns.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  ['plan','eat','near','tips'].forEach(x=>document.getElementById('p-'+x).hidden=x!==t);
+  chips.hidden=t!=='plan';
+  if(t==='plan'&&map)setTimeout(()=>map.invalidateSize(),50);
+  if(t==='eat')loadVotes();
+}
+tabBtns.forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);setHash()});
+
+/* ---------- day chips ---------- */
+chips.innerHTML=`<button role="tab" data-id="all"><b>🗺️ 全部</b>Overview</button>`+
+  D.map(d=>`<button role="tab" data-id="${d.id}"><b>${esc(d.date)}</b>${esc(d.wd)} ${esc(d.wde)}</button>`).join('');
+chips.onclick=e=>{const b=e.target.closest('button');if(b){renderDay(b.dataset.id);setHash();window.scrollTo({top:document.querySelector('main').offsetTop-chips.parentNode.offsetHeight,behavior:'smooth'})}};
+
+/* ---------- plan ---------- */
+const dayEl=document.getElementById('day');
+function pinIcon(n,cls,color){return L.divIcon({className:'',html:`<div class="pin ${cls||''}" style="${color?'background:'+color:''}">${n}</div>`,iconSize:[28,28],iconAnchor:[14,14],popupAnchor:[0,-12]})}
+function popup(pl){return `<b>${esc(pl.name)}</b>${pl.approx?'<br><small>位置大概 approx.</small>':''}<br><a href="${amapUrl(pl.amap,pl.city)}" target="_blank" rel="noopener">📍 在高德打开 Open in Amap</a>`}
+function newMap(){ if(map){map.remove();map=null} map=L.map('map',{scrollWheelZoom:false,tap:true}); tiles().addTo(map); return map }
+
+function dayPlaces(d){ // ordered unique places with number
+  const order=[];d.items.forEach(it=>{const keys=[it.place,...(it.places||[])].filter(Boolean);keys.forEach(k=>{if(P[k]&&!order.includes(k))order.push(k)})});
+  return order;
+}
+function mealFor(d,it){return MEALS_.find(m=>m.day===d.id&&m.time===it.time)}
+
+function renderDay(id){
+  if(id!=='all'&&!D.some(d=>d.id===id))id=(D.find(d=>d.ymd===todayStr)||D[0]).id;
+  dayId=id;
+  chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===id));
+  chips.querySelector(`[data-id="${id}"]`)?.scrollIntoView({inline:'center',block:'nearest'});
+  if(id==='all')return renderAll();
+  const i=D.findIndex(d=>d.id===id), d=D[i], order=dayPlaces(d);
+  const numOf=k=>order.indexOf(k)+1;
+  const items=d.items.map(it=>{
+    const pl=it.place&&P[it.place], n=pl?numOf(it.place):0, isHotel=it.place==='hotel';
+    const body=it.split?`<div class="split">${it.split.map(s=>`<div><b>${esc(s.zh)}</b>${en(s.en)}<div style="margin-top:4px">${esc(s.note_zh)}${en(s.note_en)}</div></div>`).join('')}</div>`
+      :(it.note_zh?`<div class="d">${esc(it.note_zh)}${en(it.note_en)}</div>`:'');
+    const m=it.eat&&mealFor(d,it);
+    const acts=[pl?amapBtn(pl.amap,pl.city):'', m?`<button class="btn vote" data-meal="${m.id}">🍜 ${m.decided?'看餐厅 See place':'选餐厅 Vote'}</button>`:''].join('');
+    return `<li${it.key?' class="key"':''}><div class="t">${esc(it.time)}</div><div><div class="what">${n?`<span class="num ${isHotel?'h':''}">${isHotel?'H':n}</span>`:''}${it.eat?'<span class="food">吃 Eat</span>':''}${esc(it.zh)}${en(it.en)}</div>${body}${acts?`<div class="acts">${acts}</div>`:''}</div></li>`;
+  }).join('');
+  const dm=MEALS_.filter(m=>m.day===d.id);
+  const ms=dm.length?`<div class="mealsum"><h3>🍜 这天吃什么<span class="en">Meals today</span></h3><ul>${dm.map(m=>`<li><b>${esc(m.time)} ${esc(m.zh)}</b> · <span data-lead="${m.id}">${leadText(m)}</span><br><button class="btn vote" style="margin-top:6px" data-meal="${m.id}">${m.decided?'看餐厅 See place':'看选项、投票 Options & vote'}</button></li>`).join('')}</ul></div>`:'';
+  dayEl.innerHTML=`<h2>${esc(d.date)} ${esc(d.wd)}　${esc(d.title)}${d.ymd===todayStr?'<span class="today">今天 Today</span>':''}<span class="en">${esc(d.wde)} · ${esc(d.title_en)}</span></h2>
+  <p class="sub">${esc(d.sub)}${en(d.sub_en)}</p>
+  ${order.length?`<div id="map" class="map" role="img" aria-label="当天地图 Map of the day"></div><p class="maphint">数字 = 下面行程的顺序，H = 酒店。点一下点可以开高德。<br>Numbers follow the list below; H = hotel. Tap a pin to open Amap.</p>`:''}
+  <ol class="list">${items}</ol>${ms}
+  <div class="nav2"><button id="prev" ${i===0?'disabled':''}>← 前一天<br>Previous</button><button id="next" ${i===D.length-1?'disabled':''}>后一天 →<br>Next</button></div>`;
+  document.getElementById('prev').onclick=()=>{renderDay(D[i-1].id);setHash();dayEl.scrollIntoView({behavior:'smooth'})};
+  document.getElementById('next').onclick=()=>{renderDay(D[i+1].id);setHash();dayEl.scrollIntoView({behavior:'smooth'})};
+  if(order.length){
+    const m=newMap(), pts=[];
+    order.forEach((k,j)=>{const pl=P[k];pts.push([pl.lat,pl.lng]);L.marker([pl.lat,pl.lng],{icon:pinIcon(k==='hotel'?'H':j+1,k==='hotel'?'h':'')}).addTo(m).bindPopup(popup(pl))});
+    const line=d.items.filter(it=>it.place&&P[it.place]).map(it=>[P[it.place].lat,P[it.place].lng]);
+    if(line.length>1)L.polyline(line,{color:'#a11d1a',weight:2,opacity:.45,dashArray:'4 6'}).addTo(m);
+    if(pts.length===1)m.setView(pts[0],15);else m.fitBounds(pts,{padding:[30,30],maxZoom:15});
+  } else if(map){map.remove();map=null}
+}
+
+function renderAll(){
+  dayEl.innerHTML=`<h2>全部行程地图<span class="en">All days on one map</span></h2>
+  <p class="sub">每种颜色是一天。点颜色可以只看那天。<span class="en">Each colour is one day. Tap a colour to show only that day.</span></p>
+  <div id="map" class="map" style="height:clamp(320px,60vw,520px)" role="img" aria-label="全部地图 Overview map"></div>
+  <ul class="legend" id="legend"><li data-k="all"><i style="background:#999"></i>全部 All</li>${D.map((d,j)=>`<li data-k="${j}"><i style="background:${COLORS[j]}"></i>${esc(d.date)}</li>`).join('')}</ul>
+  <div class="ovdays">${D.map((d,j)=>`<button data-id="${d.id}" style="border-left-color:${COLORS[j]}"><b>${esc(d.date)} ${esc(d.wd)}　${esc(d.title)}</b>${en(d.title_en)}</button>`).join('')}</div>`;
+  const m=newMap(), layers=[], all=[];
+  D.forEach((d,j)=>{
+    const g=L.layerGroup();
+    dayPlaces(d).forEach((k,n)=>{if(k==='hotel'||k==='airport')return;const pl=P[k];all.push([pl.lat,pl.lng]);
+      L.marker([pl.lat,pl.lng],{icon:pinIcon(n+1,'',COLORS[j])}).bindPopup(`<small>${esc(d.date)}</small><br>`+popup(pl)).addTo(g)});
+    g.addTo(m);layers.push(g);
+  });
+  const h=P.hotel;L.marker([h.lat,h.lng],{icon:pinIcon('H','h')}).addTo(m).bindPopup(popup(h));
+  const fitAll=()=>m.fitBounds(all.concat([[h.lat,h.lng]]),{padding:[24,24]});fitAll();
+  document.getElementById('legend').onclick=e=>{const li=e.target.closest('li');if(!li)return;const k=li.dataset.k;
+    layers.forEach((g,j)=>{const on=k==='all'||+k===j;if(on)g.addTo(m);else m.removeLayer(g)});
+    if(k==='all')fitAll();else{const pts=dayPlaces(D[+k]).map(x=>[P[x].lat,P[x].lng]);if(pts.length)m.fitBounds(pts,{padding:[30,30],maxZoom:15})}};
+  dayEl.querySelector('.ovdays').onclick=e=>{const b=e.target.closest('button');if(b){renderDay(b.dataset.id);setHash();dayEl.scrollIntoView({behavior:'smooth'})}};
+}
+
+dayEl.addEventListener('click',e=>{const b=e.target.closest('[data-meal]');if(b)openMeal(b.dataset.meal)});
+
+/* ---------- voting ---------- */
+const CFG=window.TRIP_CONFIG||{};
+const sb=(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+let votes=[]; // {meal_id, option, voter}
+const voterIn=document.getElementById('voter'), vstate=document.getElementById('vstate');
+let voter='';try{voter=localStorage.getItem('gz_voter')||''}catch(e){}
+voterIn.value=voter;
+document.getElementById('saveName').onclick=()=>{voter=voterIn.value.trim();try{localStorage.setItem('gz_voter',voter)}catch(e){};renderMeals();state(voter?`✅ 好了，${voter}，现在可以投票。<br>Saved. You can vote now.`:'',true)};
+voterIn.onkeydown=e=>{if(e.key==='Enter')document.getElementById('saveName').click()};
+function state(html,ok){vstate.innerHTML=html?`<div class="notice ${ok?'ok':''}">${html}</div>`:''}
+
+function tally(m){const c={};m.options.forEach(o=>c[o.key]=[]);votes.filter(v=>v.meal_id===m.id).forEach(v=>{if(c[v.option])c[v.option].push(v.voter)});return c}
+function leader(m){
+  if(m.decided)return {done:true,o:m.options.find(o=>o.key===m.decided)};
+  const c=tally(m);let best=0,keys=[];for(const k in c){const n=c[k].length;if(n>best){best=n;keys=[k]}else if(n===best&&n>0)keys.push(k)}
+  return {best,keys};
+}
+function leadText(m){
+  const l=leader(m);
+  if(l.done)return `✅ 已决定 Decided：${esc(l.o.name)}`;
+  if(!l.best)return '还没有人投票 No votes yet';
+  if(l.keys.length>1)return `平手 Tie：${l.keys.join(' / ')}（${l.best} 票）`;
+  const o=m.options.find(x=>x.key===l.keys[0]);return `目前领先 Leading：${esc(o.key)}. ${esc(o.name)}（${l.best} 票）`;
+}
+
+function renderMeals(){
+  const box=document.getElementById('meals');
+  box.innerHTML=D.filter(d=>MEALS_.some(m=>m.day===d.id)).map(d=>`<div class="mday"><h3>${esc(d.date)} ${esc(d.wd)}　${esc(d.title)}<span class="en">${esc(d.wde)} · ${esc(d.title_en)}</span></h3>${
+    MEALS_.filter(m=>m.day===d.id).map(m=>{
+      const c=tally(m), total=Object.values(c).reduce((a,b)=>a+b.length,0), l=leader(m);
+      const mine=(votes.find(v=>v.meal_id===m.id&&v.voter===voter)||{}).option;
+      return `<article class="meal" id="meal-${m.id}"><h4>${esc(m.time)}　${esc(m.zh)}${en(m.en)}</h4><div class="area">📍 ${esc(m.area)}</div>
+      <span class="status ${l.done?'done':(l.best&&l.keys.length===1?'lead':'')}">${leadText(m)}</span>
+      <div class="opts">${m.options.map(o=>{
+        const n=c[o.key].length, pct=total?Math.round(n/total*100):0, isTop=!l.done&&l.best&&l.keys.includes(o.key)&&n>0;
+        return `<div class="opt ${mine===o.key?'mine':''} ${isTop?'top':''}">
+        <div class="otop"><span class="letter">${esc(o.key)}</span><div class="oname">${esc(o.name)}${en(o.en)}<div><span class="otag ${/必比登|米其林/.test(o.tag)?'bib':''}">${esc(o.tag)}</span></div></div></div>
+        <dl><dt>吃什么 Dishes</dt><dd>${esc(o.dishes)}${en(o.dishes_en)}</dd>
+        <dt>每人大约 Per person</dt><dd>${esc(o.price)}</dd>
+        <dt>地址 Address</dt><dd>${esc(o.addr)}</dd></dl>
+        ${o.note?`<div class="onote">💡 ${esc(o.note)}</div>`:''}
+        ${m.decided?'':`<div class="bar"><i style="width:${pct}%"></i></div><div class="cnt">${n} 票 votes${n?'：'+c[o.key].map(esc).join('、'):''}</div>`}
+        <div class="oacts">${m.decided?'':`<button class="btn pick" data-m="${m.id}" data-o="${o.key}" ${sb?'':'disabled'}>${mine===o.key?'✓ 我投了 My vote':'投这家 Vote'}</button>`}${amapBtn(o.amap,o.city)}</div>
+        </div>`}).join('')}</div></article>`}).join('')}</div>`).join('');
+  document.querySelectorAll('[data-lead]').forEach(el=>{const m=MEALS_.find(x=>x.id===el.dataset.lead);if(m)el.innerHTML=leadText(m)});
+}
+document.getElementById('meals').addEventListener('click',async e=>{
+  const b=e.target.closest('.pick');if(!b||b.disabled)return;
+  if(!voter){state('请先在上面写你的名字，按「确定」。<br>Please type your name above and tap Save first.');voterIn.focus();voterIn.scrollIntoView({behavior:'smooth',block:'center'});return}
+  const m=b.dataset.m,o=b.dataset.o;
+  const prev=votes.slice();
+  votes=votes.filter(v=>!(v.meal_id===m&&v.voter===voter)).concat([{meal_id:m,option:o,voter}]);renderMeals();
+  const {error}=await sb.from('votes').upsert({meal_id:m,option:o,voter},{onConflict:'meal_id,voter'});
+  if(error){votes=prev;renderMeals();state('投票没成功，请检查网络再试一次。<br>Vote failed. Check your connection and try again.')}
+});
+let loading=false;
+async function loadVotes(){
+  if(!sb){state('投票功能还没开启，现在只能看选项。<br>Voting is not switched on yet — you can still look at the options.');renderMeals();return}
+  if(!voter)state('👆 先写你的名字，再按每一餐你想去的那家。<br>Type your name first, then tap the place you like for each meal.');
+  if(loading)return;loading=true;
+  const {data,error}=await sb.from('votes').select('meal_id,option,voter');loading=false;
+  if(error){state('暂时读不到票数，等一下再试。<br>Can’t load votes right now, try again later.')}else votes=data||[];
+  renderMeals(); if(tab==='plan'&&dayId)renderDayLeadOnly();
+}
+function renderDayLeadOnly(){document.querySelectorAll('[data-lead]').forEach(el=>{const m=MEALS_.find(x=>x.id===el.dataset.lead);if(m)el.innerHTML=leadText(m)})}
+if(sb){try{sb.channel('votes').on('postgres_changes',{event:'*',schema:'public',table:'votes'},()=>loadVotes()).subscribe()}catch(e){}}
+
+function openMeal(id){
+  showTab('eat');setHash();
+  setTimeout(()=>{const el=document.getElementById('meal-'+id);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2000)}},120);
+}
+
+
+/* ---------- near me ---------- */
+const NEAR_KW={eat:[['🍜 附近美食','美食'],['🥟 早茶','早茶'],['🍚 煲仔饭','煲仔饭'],['🍥 肠粉','肠粉']],
+  drink:[['🧋 奶茶','奶茶'],['☕ 咖啡','咖啡'],['🍵 凉茶','凉茶'],['🥤 果汁','果汁']],
+  dessert:[['🍮 糖水','糖水'],['🍧 甜品','甜品'],['🥛 双皮奶','双皮奶'],['🍦 雪糕','雪糕']]};
+const USEFUL=[['🚻 厕所 Toilet','公共厕所'],['🔋 充电宝 Power bank','充电宝'],['🏪 便利店 Store','便利店'],['💊 药房 Pharmacy','药店'],['🚇 地铁站 Metro','地铁站'],['🏧 ATM','ATM']];
+let cat='eat', here=null;
+function outOfChina(lat,lng){return lng<72.004||lng>137.8347||lat<0.8293||lat>55.8271}
+function tLat(x,y){let r=-100+2*x+3*y+.2*y*y+.1*x*y+.2*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(y*Math.PI)+40*Math.sin(y/3*Math.PI))*2/3;r+=(160*Math.sin(y/12*Math.PI)+320*Math.sin(y*Math.PI/30))*2/3;return r}
+function tLng(x,y){let r=300+x+2*y+.1*x*x+.1*x*y+.1*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(x*Math.PI)+40*Math.sin(x/3*Math.PI))*2/3;r+=(150*Math.sin(x/12*Math.PI)+300*Math.sin(x/30*Math.PI))*2/3;return r}
+function toGcj(lat,lng){ // WGS-84 (phone GPS) -> GCJ-02 (Amap)
+  if(outOfChina(lat,lng))return [lat,lng];
+  const a=6378245,ee=.00669342162296594323;let dLat=tLat(lng-105,lat-35),dLng=tLng(lng-105,lat-35);
+  const rad=lat/180*Math.PI;let m=Math.sin(rad);m=1-ee*m*m;const sm=Math.sqrt(m);
+  dLat=dLat*180/((a*(1-ee))/(m*sm)*Math.PI);dLng=dLng*180/(a/sm*Math.cos(rad)*Math.PI);return [lat+dLat,lng+dLng]}
+function distM(a,b,c,d){const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function nearAmap(kw){
+  if(!here)return amapUrl(kw,'');
+  const [la,ln]=toGcj(here.lat,here.lng);
+  return `https://uri.amap.com/search?keyword=${encodeURIComponent(kw)}&center=${ln.toFixed(6)},${la.toFixed(6)}&view=list&src=gztrip&callnative=1`;
+}
+const amapChips=list=>list.map(([t,kw])=>`<a class="btn amap" href="${nearAmap(kw)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('');
+function distText(m){if(m<1500)return `走路 ${Math.max(1,Math.round(m/75))} 分钟<span class="en">${Math.max(1,Math.round(m/75))} min walk</span>`;return `${(m/1000).toFixed(1)} 公里<span class="en">${(m/1000).toFixed(1)} km</span>`}
+function renderNear(){
+  document.querySelectorAll('.cats button').forEach(b=>b.setAttribute('aria-checked',b.dataset.cat===cat));
+  document.getElementById('useful').innerHTML=amapChips(USEFUL);
+  const out=document.getElementById('nearOut');
+  const catName={eat:'吃的 food',drink:'喝的 drinks',dessert:'甜品 dessert'}[cat];
+  const more=`<h3>在高德看附近更多<span class="en">More nearby in Amap${here?'':' (tap “Use my location” first for best results)'}</span></h3><div class="amaps">${amapChips(NEAR_KW[cat])}</div>`;
+  if(!here){out.innerHTML=`<div class="nres">${more}</div>`;return}
+  const seen=new Set(),rows=[];
+  MEALS_.forEach(m=>m.options.forEach(o=>{if((o.cat||'eat')!==cat||!o.lat||o.nonear||seen.has(o.amap))return;seen.add(o.amap);
+    const d=distM(here.lat,here.lng,o.lat,o.lng);const day=D.find(x=>x.id===m.day);rows.push({o,m,d,day})}));
+  rows.sort((a,b)=>a.d-b.d);
+  const close=rows.filter(r=>r.d<5000).slice(0,6);
+  const list=close.length?`<ul class="nlist">${close.map(({o,m,d,day})=>`<li><span class="dist">${distText(d)}${o.approx?'<span class="en">约 approx.</span>':''}</span><div class="oname">${esc(o.name)}${en(o.en)}</div>
+     <div class="d" style="margin-top:6px;font-size:15px">${esc(o.dishes)}${en(o.dishes_en)}</div>
+     <div class="for">📅 ${esc(day?day.date:'')} ${esc(m.zh)} 的选项 ${esc(o.key)} · ${esc(o.price)}</div>
+     <div class="acts">${amapBtn(o.amap,o.city)}${m.decided?'':`<button class="btn vote" data-meal="${m.id}">🍜 去投票 Vote</button>`}</div></li>`).join('')}</ul>`
+    :`<p class="sub" style="color:var(--mute)">5 公里内没有我们清单里的${esc(catName.split(' ')[0])}，用下面高德找附近的。<span class="en">None of our picked places within 5 km — use Amap below.</span></p>`;
+  out.innerHTML=`<div class="nres"><h3>我们挑过的，离你最近<span class="en">Our picks closest to you</span></h3>${list}${more}</div>`;
+}
+document.querySelector('.cats').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.cat;renderNear()}};
+document.getElementById('nearOut').addEventListener('click',e=>{const b=e.target.closest('[data-meal]');if(b)openMeal(b.dataset.meal)});
+document.getElementById('locate').onclick=()=>{
+  const btn=document.getElementById('locate'),out=document.getElementById('nearOut');
+  if(!navigator.geolocation){out.innerHTML='<div class="notice">这个浏览器不能定位，直接用下面的高德按钮。<br>Location not supported — use the Amap buttons.</div>';return}
+  btn.textContent='⏳ 正在找你的位置… Locating…';
+  navigator.geolocation.getCurrentPosition(p=>{here={lat:p.coords.latitude,lng:p.coords.longitude};btn.textContent='🔄 重新定位 Update my location';renderNear()},
+    err=>{btn.textContent='📍 用我的位置 Use my location';renderNear();
+      out.insertAdjacentHTML('afterbegin',`<div class="notice">${err.code===1?'没有允许位置权限。请在手机设定里允许浏览器使用位置，或直接按下面的高德按钮。<br>Location permission was denied. Allow it in your phone settings, or just use the Amap buttons.':'暂时找不到位置，到空旷一点的地方再试，或直接用高德。<br>Couldn’t get your location — try again outdoors, or use Amap.'}</div>`)},
+    {enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+};
+renderNear();
+
+/* ---------- hash ---------- */
+function setHash(){const h=tab==='plan'?(dayId||''):tab;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
+const h=location.hash.slice(1);
+renderMeals();
+renderDay(['eat','near','tips'].includes(h)?'':h);
+if(['eat','near','tips'].includes(h))showTab(h);
+if(sb)loadVotes();
+})();
+</script>
+</body>
+</html>
