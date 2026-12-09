@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
 :root{color-scheme:light;--bg:#ffffff;--ink:#1d1716;--mute:#6b605d;--red:#a11d1a;--tred:#a11d1a;--blue:#1f4fa8;--amber:#f2b134;--line:#ece4e1;--card:#fbf7f6;--green:#1d6b3a}
 *{box-sizing:border-box;min-width:0}
@@ -320,9 +321,11 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
     </div>
   </section>
 </main>
-<footer>行程会随时更新，打开链接看到的就是最新版本。<br>This plan may change. The link always shows the latest version.<br><small>地图 Map © OpenStreetMap contributors © CARTO</small></footer>
+<footer>行程会随时更新，打开链接看到的就是最新版本。<br>This plan may change. The link always shows the latest version.<br><small>地图 Map: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors</small></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="trip-data.js"></script>
@@ -337,7 +340,11 @@ const amapUrl=(kw,city)=>`https://uri.amap.com/search?keyword=${encodeURICompone
 const amapBtn=(kw,city)=>`<a class="btn amap" href="${amapUrl(kw,city)}" target="_blank" rel="noopener">📍 高德 Map</a>`;
 const now=new Date();
 const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-const tiles=()=>L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap contributors © CARTO'});
+const tiles=()=>{ // OpenFreeMap Positron (no key); falls back to standard OSM tiles
+  try{ if(window.maplibregl&&L.maplibreGL&&maplibregl.supported!==false)
+    return L.maplibreGL({style:'https://tiles.openfreemap.org/styles/positron',attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © OpenStreetMap contributors'}); }catch(e){}
+  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
+};
 const MEALS_=typeof MEALS!=='undefined'?MEALS:[];
 
 /* ---------- tabs ---------- */
