@@ -500,6 +500,13 @@ html.guest [data-tab=money]{display:none!important}
 .instbar button{flex:1;min-height:46px;border-radius:12px;border:0;font-size:15px;font-weight:800;cursor:pointer}
 .instbar .go{background:#5fcf6e;color:#fff}.instbar .later{background:#3a3230;color:#fff}
 :root[data-theme=night] .instbar{background:#ece6e2;color:#15171d}:root[data-theme=night] .instbar p{color:#4a423f}:root[data-theme=night] .instbar .later{background:#cfc6c1;color:#15171d}
+
+/* 每段怎么去 legs */
+.list li.leg{border:0;background:transparent;padding:2px 0 2px;margin:0}
+.list li.leg .legh{font-size:14px;font-weight:700;color:var(--blue);display:flex;align-items:center;gap:6px}
+.list li.leg .legh::before{content:'';width:2px;height:22px;background:var(--line);margin:0 6px 0 2px}
+.list li.leg .legb{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin:6px 0 4px 10px}
+.list li.leg .legb .btn{min-height:42px;font-size:13px;padding:4px 6px;justify-content:center;text-align:center;line-height:1.2}
 </style>
 </head>
 <body>
@@ -834,6 +841,28 @@ function segMode(d,a,b,A,B){ // guess how we travel between two stops (item inde
   if(km<2)return ['🚶','走路 Walk'];
   return ['🚇','地铁 Metro'];
 }
+/* 每两站之间：怎么去 + 导航按钮 */
+function legHtml(d,a,b,ka,kb){
+  const A=P[ka],Bp=P[kb];if(!A||!Bp)return '';
+  const [ico,lab]=segMode(d,a,b,A,Bp),km=distKm(A,Bp);
+  const walk=/🚶/.test(ico)&&km<2.5,car=ico==='🚗';
+  const mins=walk?Math.max(5,Math.round(km*1.3/4.2*60/5)*5):0,far=walk&&mins>20;
+  const mode=walk&&!far?'walk':car?'car':'bus',dir=walk&&!far?'w':car?'d':'r';
+  const [ga,gn]=toGcj(A.lat,A.lng),[gb,gm]=toGcj(Bp.lat,Bp.lng);
+  const nmA=encodeURIComponent(A.amap||A.name),nmB=encodeURIComponent(Bp.amap||Bp.name);
+  const here=`https://uri.amap.com/navigation?to=${gm.toFixed(6)},${gb.toFixed(6)},${nmB}&mode=${mode}&policy=1&coordinate=gaode&callnative=1`;
+  const from=`https://uri.amap.com/navigation?from=${gn.toFixed(6)},${ga.toFixed(6)},${nmA}&to=${gm.toFixed(6)},${gb.toFixed(6)},${nmB}&mode=${mode}&policy=1&coordinate=gaode&callnative=1`;
+  const apple=`https://maps.apple.com/?daddr=${Bp.lat.toFixed(6)},${Bp.lng.toFixed(6)}&dirflg=${dir}`;
+  const appleFrom=`https://maps.apple.com/?saddr=${A.lat.toFixed(6)},${A.lng.toFixed(6)}&daddr=${Bp.lat.toFixed(6)},${Bp.lng.toFixed(6)}&dirflg=${dir}`;
+  const to=Bp.short||Bp.name,toEn=Bp.en||'';
+  const head=walk?`🚶 ${B(`走路约 ${mins} 分钟去「${esc(to)}」${far?'，走不动可以坐地铁或打车':''}`,`Walk about ${mins} min to ${esc(toEn)}${far?' — or take the metro / a taxi':''}`)}`
+    :`${ico} ${B(`${esc(lab.split(' ')[0])}去「${esc(to)}」`,`${esc(lab.split(' ').slice(1).join(' ')||'')} to ${esc(toEn)}`)}`;
+  return `<li class="leg"><div class="t"></div><div><div class="legh">${head}</div><div class="legb">
+    <a class="btn pick" href="${here}" target="_blank" rel="noopener">🧭 ${B('从我这里去','From here')}</a>
+    <a class="btn" href="${from}" target="_blank" rel="noopener">👀 ${B('上一站路线','From last stop')}</a>
+    <a class="btn" href="${apple}" target="_blank" rel="noopener" title="Apple Maps — from where you are"> ${B('苹果地图','Apple Maps')}</a>
+    </div></div></li>`;
+}
 function distKm(A,B){const r=Math.PI/180,x=(B.lat-A.lat)*r,y=(B.lng-A.lng)*r,h=Math.sin(x/2)**2+Math.cos(A.lat*r)*Math.cos(B.lat*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 function routeStops(d){
   const s=d.items.map((it,i)=>it.place&&P[it.place]?{k:it.place,i}:null).filter(Boolean);
@@ -888,13 +917,16 @@ function renderDay(id){
   routeStops(d).forEach(s=>{if(!order.includes(s.k))order.push(s.k)});
   const numbered=order.filter(k=>k!=='hotel'&&k!=='hotel2');
   const numOf=k=>numbered.includes(k)?numbered.indexOf(k)+1:0;
-  const items=d.items.map(it=>{
+  let prevK=(d.items.find(it=>it.place&&P[it.place])||{}).place==='airport'?null:'hotel',prevI=-1;
+  const items=d.items.map((it,idx)=>{
     const pl=it.place&&P[it.place], n=pl?numOf(it.place):0, isHotel=it.place==='hotel';
+    let leg='';
+    if(pl){if(prevK&&prevK!==it.place)leg=legHtml(d,prevI,idx,prevK,it.place);prevK=it.place;prevI=idx}
     const body=it.split?`<div class="split">${it.split.map(s=>`<div><b>${esc(s.zh)}</b>${en(s.en)}<div style="margin-top:4px">${esc(s.note_zh)}${en(s.note_en)}</div></div>`).join('')}</div>`
       :(it.note_zh?`<div class="d">${esc(it.note_zh)}${en(it.note_en)}</div>`:'');
     const m=it.eat&&mealFor(d,it);
     const acts=[pl?amapBtn(pl.amap,pl.city):'', m?`<button class="btn vote" data-meal="${m.id}">🍜 ${m.decided?B('看餐厅','See place'):B('选餐厅','Vote')}</button>`:''].join('');
-    return `<li${it.key?' class="key"':''}><div class="t">${esc(it.time)}</div><div><div class="what">${n?`<span class="num">${n}</span>`:''}${it.eat?`<span class="food">${B('吃','Eat')}</span>`:''}${esc(it.zh)}${en(it.en)}</div>${body}${acts?`<div class="acts">${acts}</div>`:''}</div></li>`;
+    return leg+`<li${it.key?' class="key"':''}><div class="t">${esc(it.time)}</div><div><div class="what">${n?`<span class="num">${n}</span>`:''}${it.eat?`<span class="food">${B('吃','Eat')}</span>`:''}${esc(it.zh)}${en(it.en)}</div>${body}${acts?`<div class="acts">${acts}</div>`:''}</div></li>`;
   }).join('');
   const dm=MEALS_.filter(m=>m.day===d.id);
   const ms=dm.length?`<div class="mealsum"><h3>🍜 这天吃什么<span class="en">Meals today</span></h3><ul>${dm.map(m=>`<li><b>${esc(m.time)} ${esc(m.zh)}</b> · <span data-lead="${m.id}">${leadText(m)}</span><br><button class="btn vote" style="margin-top:6px" data-meal="${m.id}">${m.decided?B('看餐厅','See place'):B('看选项、投票','Options & vote')}</button></li>`).join('')}</ul></div>`:'';

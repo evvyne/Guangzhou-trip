@@ -34,6 +34,7 @@ const TRIP = {
     "tianzi":   {"short": "天字码头", "en": "Tianzi Pier", "name": "天字码头", "lat": 23.1147692, "lng": 113.2710021, "amap": "天字码头", "city": "广州"},
     "chenjia":  {"short": "陈家祠", "en": "Chen Clan Academy", "name": "陈家祠", "lat": 23.1298714, "lng": 113.2401119, "amap": "陈家祠", "city": "广州"},
     "sxj":      {"short": "上下九", "en": "Shangxiajiu", "name": "上下九步行街", "lat": 23.11395, "lng": 113.24668, "amap": "上下九步行街", "city": "广州"},
+    "ssh":      {"short": "十三行", "en": "Shisanhang", "name": "十三行服装批发（新中国大厦一带）", "lat": 23.1112, "lng": 113.2515, "amap": "十三行新中国大厦", "city": "广州", "approx": true},
     "shamian":  {"short": "沙面", "en": "Shamian Island", "name": "沙面", "lat": 23.1067982, "lng": 113.2447706, "amap": "沙面岛", "city": "广州"},
     "yqf":      {"short": "永庆坊", "en": "Yongqingfang", "name": "永庆坊", "lat": 23.11481, "lng": 113.23737, "amap": "永庆坊", "city": "广州"},
     "gzs":      {"short": "广州南站", "en": "Guangzhou South Stn", "name": "广州南站", "lat": 22.989053, "lng": 113.269698, "amap": "广州南站", "city": "广州"},
@@ -87,7 +88,8 @@ const TRIP = {
         {"time": "08:30", "zh": "早茶：荔湾", "en": "Dim sum in Liwan", "note_zh": "坐 1 号线过去，例如陶陶居第十甫路总店", "note_en": "Take Line 1; e.g. Tao Tao Ju on Dishifu Road", "eat": true},
         {"time": "10:30", "zh": "陈家祠", "en": "Chen Clan Academy", "note_zh": "周二休息，周三开", "note_en": "Closed Tuesdays, open today", "place": "chenjia"},
         {"time": "12:30", "zh": "午餐：西关小吃", "en": "Lunch: Xiguan street food", "note_zh": "上下九、宝华路一带，艇仔粥、肠粉、云吞", "note_en": "Around Shangxiajiu and Baohua Road: congee, rice rolls, wonton", "eat": true, "place": "sxj"},
-        {"time": "13:30", "zh": "沙面", "en": "Shamian Island", "note_zh": "散步、拍照，路很平好走", "note_en": "Easy flat walk, photos", "place": "shamian"},
+        {"time": "13:15", "zh": "十三行（服装批发）", "en": "Shisanhang clothing wholesale", "note_zh": "从上下九走路约 15 分钟。想买衣服的人逛，其他人可以先慢慢走去沙面。批发下午 3 点左右开始收，14:30 前逛完。一定要砍价：开价 100 可以砍到 30 左右，不满意就假装要走。有些档口不卖一件，一般不能试穿、不能退。12 月夏装比较少，多数是尾货。女装为主，男装去沙河。人多、手推车多，看好包包", "note_en": "15-minute walk from Shangxiajiu. Shoppers browse; others can stroll on to Shamian. Stalls start closing around 3pm, so finish by 2:30. Bargain hard: an asking price of ¥100 can go down to about ¥30, and pretend to walk away if it's too high. Some stalls won't sell single pieces; usually no fitting and no returns. Few summer clothes in December, mostly leftovers. Mostly womenswear. Crowded with carts, watch your bag", "key": true, "place": "ssh"},
+        {"time": "14:30", "zh": "沙面", "en": "Shamian Island", "note_zh": "就在十三行南边，过桥就到。散步、拍照，路很平好走", "note_en": "Just south of Shisanhang across the bridge. Easy flat walk, photos", "place": "shamian"},
         {"time": "15:30", "zh": "分两组", "en": "Split into two groups", "note_zh": "", "note_en": "", "place": "yqf", "split": [
           {"zh": "拍照组", "en": "Photo group", "note_zh": "去旅拍店换装妆造，拍黄昏和永庆坊夜景", "note_en": "Costume, make-up and an evening photo shoot at Yongqingfang"},
           {"zh": "其他人", "en": "Everyone else", "note_zh": "吃双皮奶、姜撞奶当下午茶，之后回酒店休息或继续逛", "note_en": "Dessert break (double-skin milk, ginger milk curd), then rest or keep exploring"}
