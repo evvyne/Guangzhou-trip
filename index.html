@@ -311,6 +311,9 @@ body.L-en .en{color:inherit!important;font-size:inherit!important;font-weight:in
 [data-theme=night] .qtag.app{background:#33240f;color:#f3cf9c;border-color:#6b4a22}
 .runhint{margin:8px 0 0;font-size:14px;line-height:1.5;background:#eef7f0;color:#1d5a32;border-radius:10px;padding:6px 10px}
 [data-theme=night] .runhint{background:#16301f;color:#9fd8b0}
+.meal.mk-g{background:#fff4e8;border-color:#e08a2e}.meal.mk-g .mkind{background:#e08a2e;color:#fff}
+.goprice{font-size:18px;color:var(--red)}
+:root[data-theme=night] .meal.mk-g{background:#2b1d0e;border-color:#b8702a}
 .passport{margin-top:12px;background:#e8eefb;color:#163a7d;border-radius:10px;padding:10px 12px;font-weight:700;font-size:16px}
 .passport .en{font-weight:500}
 /* money */
@@ -563,7 +566,7 @@ html.guest [data-tab=money]{display:none!important}
     <ul class="facts">
       <li>🏨 宜致酒店（北京路步行街店）<span class="en">Yizhi Hotel, Beijing Road</span></li>
       <li>🏨 波普格酒店 PLOG（惠福东路）<span class="en">PLOG Hotel, Huifu East Road</span></li>
-      <li>🚇 地铁和高铁<span class="en">Metro and high-speed rail</span></li>
+      <li>🚇 地铁，去深圳叫车<span class="en">Metro; ride-hail cars to Shenzhen</span></li>
       <li>🍴 不吃牛肉、不吃内脏<span class="en">No beef, no offal</span></li>
     </ul>
   </div>
@@ -732,7 +735,7 @@ html.guest [data-tab=money]{display:none!important}
         <li><b>手机没电可以租充电宝：</b>餐厅、商场、地铁站都有共享充电宝（怪兽、美团、街电等），用支付宝扫码就能租，用完可以还到同品牌的其他机器。大约每小时 ¥3–5，超过一分钟会算多一小时。<span class="en">Phone dying? Rent a shared power bank (Monster, Meituan, Jiedian…) in restaurants, malls and stations by scanning with Alipay. Return it to any machine of the same brand. About ¥3–5 an hour; going 1 minute over is charged as a full hour.</span></li>
         <li><b>押金要检查：</b>有些会先收押金（例如 ¥99），还了之后看钱有没有退回支付宝，有时候会停在小程序余额里，要自己按「提现」。<span class="en">Deposits: some charge a deposit (e.g. ¥99). After returning, check it came back — sometimes it sits in the mini-app balance and you must tap “withdraw”.</span></li>
         <li><b>自己的充电宝：</b>只能随身带，不能放托运行李。<span class="en">Your own power bank: carry-on only, never in checked bags.</span></li>
-        <li><b>护照随身带：</b>坐高铁用护照进站，酒店入住、部分景点也要看护照。<span class="en">Always carry your passport: it is your train ticket, and hotels and some attractions check it.</span></li>
+        <li><b>护照随身带：</b>酒店入住、珠江夜游、部分景点都要看护照。<span class="en">Always carry your passport: hotels, the night cruise and some attractions check it.</span></li>
         <li><b>景点预约：</b>广东省博物馆、广州市文化馆、粤剧艺术博物馆要先预约，进场时带护照。会提前帮大家订好。<span class="en">Guangdong Museum, Guangzhou Culture Centre and the Cantonese Opera Art Museum need booking; bring your passport. These will be booked for everyone.</span></li>
         <li><b>扫码点餐：</b>很多餐厅桌上有二维码，用支付宝扫来点菜付款。<span class="en">Many restaurants use a table QR code: scan with Alipay to order and pay.</span></li>
         <li><b>其他：</b>公厕不一定有纸，带包纸巾；自来水不要直接喝；中国吃饭不用给小费。<span class="en">Bring tissues (toilets may have no paper), don’t drink tap water, no tipping needed.</span></li>
@@ -763,8 +766,7 @@ html.guest [data-tab=money]{display:none!important}
           <li>酒店附近地铁站：<b>公园前</b>（1、2 号线）、<b>北京路</b>（6 号线）<span class="en">Nearest metro: Gongyuanqian (Lines 1, 2) and Beijing Lu (Line 6)</span></li>
           <li>机场 T2 ↔ 酒店：机场北站，3 号线到嘉禾望岗，换 2 号线到公园前<span class="en">Airport T2 ↔ hotel: Airport North, Line 3 to Jiahewanggang, Line 2 to Gongyuanqian</span></li>
           <li>去佛山：1 号线到西朗，换广佛线<span class="en">To Foshan: Line 1 to Xilang, change to the Guangfo Line</span></li>
-          <li>去深圳：2 号线到广州南站，坐高铁到福田<span class="en">To Shenzhen: Line 2 to Guangzhou South, high-speed train to Futian</span></li>
-          <li>高铁票用护照在 12306 买<span class="en">Buy train tickets on 12306 with your passport</span></li>
+          <li>去深圳：酒店门口叫两辆滴滴（花小猪或特惠快车），一辆约 ¥255–275，已经算上另付的过路费。约 2 小时<span class="en">To Shenzhen: two DiDi cars from the hotel (Huaxiaozhu or Special Express), about ¥255–275 each including tolls paid separately. About 2 hours</span></li>
         </ul>
       </section>
       <section>
@@ -868,7 +870,7 @@ function segMode(d,a,b,A,B){ // guess how we travel between two stops (item inde
   const km=distKm(A,B);
   if(A.city==='汕头'&&B.city==='汕头')return km<1.5?['🚶','走路 Walk']:['🚕','打车 Taxi'];
   if(/高铁/.test(txt))return ['🚄','高铁 Train'];
-  if(/叫车|接驳车/.test(txt+(a>=0?d.items[a].zh:'')))return ['🚗','坐车 Car'];
+  if(/叫[^，。]{0,3}车|接驳车|滴滴/.test(txt+(a>=0?d.items[a].zh:'')))return ['🚗','坐车 Car'];
   if(/观光车/.test(txt)&&/走路/.test(txt))return ['🚶🚌','走路 / 观光车'];
   if(/观光车/.test(txt))return ['🚌','观光车 Shuttle'];
   if(/地铁|APM/.test(txt))return ['🚇','地铁 Metro'];
@@ -961,8 +963,8 @@ function renderDay(id){
     const body=it.split?`<div class="split">${it.split.map(s=>`<div><b>${esc(s.zh)}</b>${en(s.en)}<div style="margin-top:4px">${esc(s.note_zh)}${en(s.note_en)}</div></div>`).join('')}</div>`
       :(it.note_zh?`<div class="d">${esc(it.note_zh)}${en(it.note_en)}</div>`:'');
     const opts=Array.isArray(it.opts)&&it.opts.length?`<div class="popts">${it.opts.map((o,j)=>`<div class="popt${o.beef?' beef':''}"><div class="pn"><span class="pk">${j+1}</span><b>${esc(o.name)}</b>${o.beef?`<span class="pb">🐮 ${B('牛','Beef')}</span>`:''}${en(o.en)}</div>${o.note?`<div class="d">${esc(o.note)}${en(o.note_en)}</div>`:''}<div class="acts">${o.amap?amapBtn(o.amap,o.city||'广州'):''}<a class="btn xhs" href="${xhsUrl((o.amap||o.name).split(' ')[0]+' '+(o.city||'广州'))}" target="_blank" rel="noopener">📕 ${B('看照片','Photos')}</a></div></div>`).join('')}</div>`:'';
-    const m=it.eat&&mealFor(d,it);
-    const acts=[pl&&!opts?amapBtn(pl.amap,pl.city):'', m?`<button class="btn vote" data-meal="${m.id}">🍜 ${m.decided?B('看餐厅','See place'):B('选餐厅','Vote')}</button>`:''].join('');
+    const m=(it.eat||it.vote)&&mealFor(d,it);
+    const acts=[pl&&!opts?amapBtn(pl.amap,pl.city):'', m?`<button class="btn vote" data-meal="${m.id}">${m.kind==='go'?'🗳️ '+(m.decided?B('看决定','See choice'):B('投票：怎么去','Vote: how to go')):'🍜 '+(m.decided?B('看餐厅','See place'):B('选餐厅','Vote'))}</button>`:''].join('');
     return hd+leg+`<li class="${it.key?'key':''}${it.priv?' privit':''}"><div class="t">${esc(it.time)}</div><div><div class="what">${n?`<span class="num">${n}</span>`:''}${it.eat?`<span class="food">${B('吃','Eat')}</span>`:''}${esc(it.zh)}${en(it.en)}</div>${body}${opts}${acts?`<div class="acts">${acts}</div>`:''}</div></li>`;
   }).join('');
   const dm=MEALS_.filter(m=>m.day===d.id);
@@ -1054,25 +1056,28 @@ function renderMeals(){
     MEALS_.filter(m=>m.day===d.id).map(m=>{
       const c=tally(m), total=Object.values(c).reduce((a,b)=>a+b.length,0), l=leader(m);
       const mine=(votes.find(v=>v.meal_id===m.id&&v.voter===voter)||{}).option;
-      const mk=MKIND[m.id.slice(-1)]||MKIND.l;
+      const mk=m.kind==='go'?{k:'g',i:'🚗',z:'怎么去（投票）',e:'Getting there (vote)'}:(MKIND[m.id.slice(-1)]||MKIND.l),GO=m.kind==='go';
       return `<article class="meal mk-${mk.k}" id="meal-${m.id}"><div class="mkind">${mk.i} ${B(mk.z,mk.e)}</div><h4>${esc(m.time)}　${esc(m.zh)}${en(m.en)}</h4><div class="area">📍 ${ZI(m.area,m.area_en)}</div>
       <span class="status ${l.done?'done':(l.best&&l.keys.length===1?'lead':'')}">${leadText(m)}</span>${decOk&&m.decided&&!m._fd?`<button class="btn undec famonly" type="button" data-undec="${m.id}">↩ ${B('取消决定','Undo')}</button>`:''}
       <div class="opts">${m.options.map(o=>{
         const n=c[o.key].length, pct=total?Math.round(n/total*100):0, isTop=!l.done&&l.best&&l.keys.includes(o.key)&&n>0;
         return `<div class="opt ${mine===o.key?'mine':''} ${isTop?'top':''}">
         <div class="otop"><span class="letter">${esc(o.key)}</span><div class="oname">${esc(o.name)}${en(o.en)}<div><span class="otag ${/必比登|米其林/.test(o.tag)?'bib':''}">${ZI(o.tag,o.tag_en)}</span>${vibeTag(o.vibe)}${qTag(o.queue,(o.amap||o.name).replace(/（.*?）/g,''))}</div></div></div>
-        <dl><dt>${B('吃什么','Dishes')}</dt><dd>${esc(o.dishes)}${en(o.dishes_en)}</dd>
+        ${GO?`<dl><dt>${B('怎么走','Route')}</dt><dd>${ZE(o.route,o.route_en)}</dd>
+        <dt>${B('路上要多久','Travel time')}</dt><dd>${ZE(o.time,o.time_en)}</dd>
+        <dt>${B('价钱（6 个人，一整天）','Cost (6 people, whole day)')}</dt><dd><b class="goprice">${ZI(o.price,o.price_en)}</b></dd></dl>`
+        :`<dl><dt>${B('吃什么','Dishes')}</dt><dd>${esc(o.dishes)}${en(o.dishes_en)}</dd>
         <dt>${B('每人大约','Per person')}</dt><dd>${PR(o.price)}</dd>
-        <dt>${B('地址','Address')}</dt><dd>${ADDR(o.addr,o.addr_en)}</dd></dl>
+        <dt>${B('地址','Address')}</dt><dd>${ADDR(o.addr,o.addr_en)}</dd></dl>`}
         ${o.note?`<div class="onote">💡 ${ZE(o.note,o.note_en)}</div>`:''}${runHint(o)}
         ${m.decided?'':`<div class="bar"><i style="width:${pct}%"></i></div><div class="cnt">${n} ${B('票','votes')}${n?'：'+c[o.key].map(esc).join('、'):''}</div>`}
-        <div class="oacts">${m.decided?'':`<button class="btn pick" data-m="${m.id}" data-o="${o.key}" ${sb?'':'disabled'}>${mine===o.key?'✓ '+B('我投了','My vote'):B('投这家','Vote')}</button>`}${amapBtn(o.amap,o.city)}${decOk&&!m.decided?`<button class="btn decb famonly" type="button" data-dm="${m.id}" data-do="${o.key}">✅ ${B('定这家','Book this')}</button>`:''}</div>
+        <div class="oacts">${m.decided?'':`<button class="btn pick" data-m="${m.id}" data-o="${o.key}" ${sb?'':'disabled'}>${mine===o.key?'✓ '+B('我投了','My vote'):GO?B('投这个','Vote'):B('投这家','Vote')}</button>`}${GO?'':amapBtn(o.amap,o.city)}${decOk&&!m.decided?`<button class="btn decb famonly" type="button" data-dm="${m.id}" data-do="${o.key}">✅ ${GO?B('就这样去','Go with this'):B('定这家','Book this')}</button>`:''}</div>
         </div>`}).join('')}</div></article>`}).join('')}</div>`).join('');
   document.querySelectorAll('[data-lead]').forEach(el=>{const m=MEALS_.find(x=>x.id===el.dataset.lead);if(m)el.innerHTML=leadText(m)});
 }
 document.getElementById('meals').addEventListener('click',async e=>{
   const dc=e.target.closest('[data-dm]');if(dc){const m=MEALS_.find(x=>x.id===dc.dataset.dm),o=m&&m.options.find(x=>x.key===dc.dataset.do);if(!o)return;
-    if(!confirm(`这一餐定「${o.name}」？全家都会看到「已决定」，投票会关掉。\nBook this one for the meal?`))return;
+    if(!confirm(m.kind==='go'?`就决定「${o.name}」？全家都会看到「已决定」，投票会关掉。\nGo with this option?`:`这一餐定「${o.name}」？全家都会看到「已决定」，投票会关掉。\nBook this one for the meal?`))return;
     const {error}=await sb.from('meal_decisions').upsert({meal_id:m.id,option:o.key,decided_at:new Date().toISOString()});
     if(error)state('没定成功，请检查网络再试。<br>Couldn’t save, check your connection.');loadVotes();return}
   const ud=e.target.closest('[data-undec]');if(ud){if(!confirm('取消这一餐的决定，重新投票？\nUndo and reopen voting?'))return;

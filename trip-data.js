@@ -101,17 +101,15 @@ const TRIP = {
     {
       "id": "d17", "date": "12/17", "wd": "周四", "wde": "Thu", "ymd": "2026-12-17",
       "title": "深圳吃一天", "title_en": "Shenzhen food day",
-      "sub": "坐高铁去，来回都在福田站。累了就找咖啡厅坐一下，用「📍 附近 → 喝的 → ☕ 咖啡」找", "sub_en": "High-speed train to and from Futian. If tired, rest at a café — use Near me → Drinks → Coffee",
-      "passport_zh": "今天要带护照：坐高铁要用，护照就是车票", "passport_en": "Bring your passport today: it is your train ticket",
+      "sub": "叫两辆车来回，门口上车、门口下车。累了就找咖啡厅坐一下，用「📍 附近 → 喝的 → ☕ 咖啡」找", "sub_en": "Two ride-hail cars both ways, door to door. If tired, rest at a café — use Near me → Drinks → Coffee",
       "items": [
-        {"time": "08:00", "zh": "出发去广州南站", "en": "Leave for Guangzhou South", "note_zh": "公园前站坐 2 号线。外国护照要先到人工窗口核验，提早到", "note_en": "Line 2 from Gongyuanqian. Foreign passports must be verified at the staffed counter first — arrive early", "place": "gzs"},
-        {"time": "09:00", "zh": "高铁到福田", "en": "Train to Futian", "note_zh": "大约 50 分钟，护照就是车票", "note_en": "About 50 minutes; your passport is your ticket"},
-        {"time": "10:30", "zh": "东门小吃", "en": "Dongmen street snacks", "note_zh": "地铁 3 号线到老街站。少吃一点，留肚子", "note_en": "Line 3 to Laojie. Eat light, save room", "eat": true, "place": "dongmen"},
+        {"time": "08:45", "zh": "酒店门口叫两辆车去深圳东门", "en": "Two cars from the hotel to Dongmen, Shenzhen", "note_zh": "滴滴选「花小猪」或「特惠快车」（一辆最多 4 人），目的地填「东门步行街(新园路)」。一辆约 ¥255–275，已经算上另付的过路费约 ¥54。约 2 小时，两辆车可能前后到，在新园路入口集合", "note_en": "In DiDi pick Huaxiaozhu or Special Express (max 4 per car); destination 东门步行街(新园路). About ¥255–275 per car including ~¥54 tolls paid separately. About 2 hours — the cars may arrive apart, meet at the Xinyuan Road entrance", "key": true},
+        {"time": "10:45", "zh": "东门小吃", "en": "Dongmen street snacks", "note_zh": "门口下车。少吃一点，留肚子", "note_en": "Dropped right at the street. Eat light, save room", "eat": true, "place": "dongmen"},
         {"time": "12:30", "zh": "午餐：潮汕菜", "en": "Lunch: Teochew food", "note_zh": "卤鹅（只要鹅肉）、蚝烙、鱼丸粿条、炒粿", "note_en": "Braised goose (meat only), oyster omelette, fish ball noodles", "eat": true},
-        {"time": "14:30", "zh": "南头古城", "en": "Nantou Ancient City", "note_zh": "逛老街小店，吃牛奶冰和小吃", "note_en": "Old streets, little shops, milk shaved ice and snacks", "eat": true, "place": "nantou"},
+        {"time": "14:30", "zh": "南头古城", "en": "Nantou Ancient City", "note_zh": "坐地铁过去；走不动的话，打车两辆约 ¥80–100。逛老街小店，吃牛奶冰和小吃", "note_en": "Metro there, or two cars (about ¥80–100 for both). Old streets, little shops, milk shaved ice and snacks", "eat": true, "place": "nantou"},
         {"time": "17:00", "zh": "深圳湾公园", "en": "Shenzhen Bay Park", "note_zh": "散步看日落", "note_en": "Sunset walk", "place": "szbay"},
         {"time": "18:30", "zh": "晚餐：椰子鸡火锅", "en": "Dinner: coconut chicken hotpot", "note_zh": "", "note_en": "", "eat": true},
-        {"time": "20:30", "zh": "高铁回广州", "en": "Train back to Guangzhou", "note_zh": "从福田站或深圳北站", "note_en": "From Futian or Shenzhen North"},
+        {"time": "20:00", "zh": "餐厅门口叫两辆车回广州", "en": "Two cars back to Guangzhou from the restaurant", "note_zh": "目的地填「宜致酒店（广州北京路步行街店）」。约 2 小时，晚上可能会加价，叫车前先看价钱", "note_en": "Destination: 宜致酒店（广州北京路步行街店）. About 2 hours; evening prices may be higher — check before booking", "key": true},
         {"time": "22:00", "zh": "回到酒店", "en": "Back to the hotel", "note_zh": "", "note_en": "", "place": "hotel"}
       ]
     },
@@ -144,14 +142,14 @@ const TRIP = {
       "sub": "早出晚归的一天，地铁来回", "sub_en": "A long day out by metro",
       "items": [
         {"time": "08:30", "zh": "早餐", "en": "Breakfast", "note_zh": "肠粉或粥", "note_en": "Rice rolls or congee", "eat": true},
-        {"time": "09:00", "zh": "坐地铁去佛山", "en": "Metro to Foshan", "note_zh": "1 号线到西朗，换广佛线到祖庙站，大约 1 小时", "note_en": "Line 1 to Xilang, Guangfo Line to Zumiao, about 1 hour"},
+        {"time": "09:00", "zh": "去佛山", "en": "To Foshan", "note_zh": "坐地铁还是坐车，在「吃什么」页投票决定（价钱都写在里面）。地铁：1 号线到西朗，换广佛线到祖庙站，大约 1 小时", "note_en": "Metro or cars — vote on the Food page (prices are listed there). Metro: Line 1 to Xilang, Guangfo Line to Zumiao, about 1 hour", "vote": true},
         {"time": "10:00", "zh": "佛山祖庙", "en": "Foshan Ancestral Temple", "note_zh": "看醒狮和功夫表演", "note_en": "Lion dance and kung fu show", "place": "zumiao"},
         {"time": "12:00", "zh": "午餐：岭南天地", "en": "Lunch at Lingnan Tiandi", "note_zh": "吃轻一点，鱼腐、云吞面、点心，留肚子给顺德", "note_en": "Light lunch: fish puffs, wonton noodles, dim sum", "eat": true, "place": "lntd"},
-        {"time": "13:30", "zh": "坐地铁去顺德", "en": "Metro to Shunde", "note_zh": "广佛线到东平站，换 3 号线到大良，大约 1 小时", "note_en": "Guangfo Line to Dongping, Foshan Line 3 to Daliang, about 1 hour"},
+        {"time": "13:30", "zh": "去顺德", "en": "To Shunde", "note_zh": "看投票结果：坐车约 40 分钟；地铁是广佛线到东平站，换 3 号线到大良，大约 1 小时", "note_en": "Depends on the vote: about 40 min by car; by metro, Guangfo Line to Dongping, then Foshan Line 3 to Daliang, about 1 hour"},
         {"time": "14:30", "zh": "清晖园", "en": "Qinghui Garden", "note_zh": "17:00 停止入园", "note_en": "Last entry 17:00", "place": "qhy"},
         {"time": "16:00", "zh": "甜品 + 华盖路", "en": "Dessert + Huagai Road", "note_zh": "民信双皮奶、姜撞奶，逛华盖路步行街", "note_en": "Minxin double-skin milk, ginger milk curd, then the pedestrian street", "eat": true, "place": "huagai"},
         {"time": "17:30", "zh": "晚餐：顺德菜", "en": "Dinner: Shunde food", "note_zh": "煎焗鱼嘴、炸牛奶、蒸鱼、啫啫鸡。鱼生点一小份给大人试", "note_en": "Fish, fried milk, sizzling chicken. Raw fish salad is a small order for adults", "eat": true},
-        {"time": "19:30", "zh": "坐地铁回广州", "en": "Metro back to Guangzhou", "note_zh": "大约 1.5 小时", "note_en": "About 1.5 hours"},
+        {"time": "19:30", "zh": "回广州", "en": "Back to Guangzhou", "note_zh": "看投票结果：坐车约 1 小时到酒店门口；地铁约 1.5 小时", "note_en": "Depends on the vote: about 1 hour by car to the hotel door, or 1.5 hours by metro"},
         {"time": "21:00", "zh": "回到酒店", "en": "Back to the hotel", "note_zh": "", "note_en": "", "place": "hotel"}
       ]
     },
