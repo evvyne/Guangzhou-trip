@@ -295,6 +295,15 @@ body.L-en .en{color:inherit!important;font-size:inherit!important;font-weight:in
 .list li.privhd{display:block;background:#f3e5f5;color:#5b1470;border:1.5px dashed #8e24aa;border-radius:10px;padding:8px 12px;font-weight:700;margin:14px 0 6px}
 .list li.privit{border-left:4px solid #8e24aa;padding-left:8px}
 [data-theme=night] .privbar,[data-theme=night] .list li.privhd{background:#2a1631;color:#e1bee7}
+.popts{display:grid;gap:8px;margin-top:10px}
+.popt{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card)}
+.popt.beef{border-color:#e0b98a;background:#fff8ef}
+.popt .pn{font-size:16px}
+.popt .pk{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#8e24aa;color:#fff;font-size:13px;font-weight:700;margin-right:6px;vertical-align:1px}
+.popt .pb{margin-left:6px;font-size:13px;background:#f3d9b5;color:#6b3a00;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.popt .d{margin-top:4px}
+.popt .acts{margin-top:8px}
+[data-theme=night] .popt.beef{background:#2b2114;border-color:#6b4a22}
 .passport{margin-top:12px;background:#e8eefb;color:#163a7d;border-radius:10px;padding:10px 12px;font-weight:700;font-size:16px}
 .passport .en{font-weight:500}
 /* money */
@@ -934,9 +943,10 @@ function renderDay(id){
     if(pl){if(prevK&&prevK!==it.place)leg=legHtml(d,prevI,idx,prevK,it.place);prevK=it.place;prevI=idx}
     const body=it.split?`<div class="split">${it.split.map(s=>`<div><b>${esc(s.zh)}</b>${en(s.en)}<div style="margin-top:4px">${esc(s.note_zh)}${en(s.note_en)}</div></div>`).join('')}</div>`
       :(it.note_zh?`<div class="d">${esc(it.note_zh)}${en(it.note_en)}</div>`:'');
+    const opts=Array.isArray(it.opts)&&it.opts.length?`<div class="popts">${it.opts.map((o,j)=>`<div class="popt${o.beef?' beef':''}"><div class="pn"><span class="pk">${j+1}</span><b>${esc(o.name)}</b>${o.beef?`<span class="pb">🐮 ${B('牛','Beef')}</span>`:''}${en(o.en)}</div>${o.note?`<div class="d">${esc(o.note)}${en(o.note_en)}</div>`:''}<div class="acts">${o.amap?amapBtn(o.amap,o.city||'广州'):''}<a class="btn xhs" href="${xhsUrl((o.amap||o.name).split(' ')[0]+' '+(o.city||'广州'))}" target="_blank" rel="noopener">📕 ${B('看照片','Photos')}</a></div></div>`).join('')}</div>`:'';
     const m=it.eat&&mealFor(d,it);
-    const acts=[pl?amapBtn(pl.amap,pl.city):'', m?`<button class="btn vote" data-meal="${m.id}">🍜 ${m.decided?B('看餐厅','See place'):B('选餐厅','Vote')}</button>`:''].join('');
-    return hd+leg+`<li class="${it.key?'key':''}${it.priv?' privit':''}"><div class="t">${esc(it.time)}</div><div><div class="what">${n?`<span class="num">${n}</span>`:''}${it.eat?`<span class="food">${B('吃','Eat')}</span>`:''}${esc(it.zh)}${en(it.en)}</div>${body}${acts?`<div class="acts">${acts}</div>`:''}</div></li>`;
+    const acts=[pl&&!opts?amapBtn(pl.amap,pl.city):'', m?`<button class="btn vote" data-meal="${m.id}">🍜 ${m.decided?B('看餐厅','See place'):B('选餐厅','Vote')}</button>`:''].join('');
+    return hd+leg+`<li class="${it.key?'key':''}${it.priv?' privit':''}"><div class="t">${esc(it.time)}</div><div><div class="what">${n?`<span class="num">${n}</span>`:''}${it.eat?`<span class="food">${B('吃','Eat')}</span>`:''}${esc(it.zh)}${en(it.en)}</div>${body}${opts}${acts?`<div class="acts">${acts}</div>`:''}</div></li>`;
   }).join('');
   const dm=MEALS_.filter(m=>m.day===d.id);
   const ms=dm.length?`<div class="mealsum"><h3>🍜 这天吃什么<span class="en">Meals today</span></h3><ul>${dm.map(m=>`<li><b>${esc(m.time)} ${esc(m.zh)}</b> · <span data-lead="${m.id}">${leadText(m)}</span><br><button class="btn vote" style="margin-top:6px" data-meal="${m.id}">${m.decided?B('看餐厅','See place'):B('看选项、投票','Options & vote')}</button></li>`).join('')}</ul></div>`:'';
