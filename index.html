@@ -442,6 +442,8 @@ html.guest [data-tab=money]{display:none!important}
 .famcard .linkbox{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;word-break:break-all}
 .famcard .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
 .famcard input{flex:1 1 160px;min-height:44px;font-size:16px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.codeset{margin-top:16px;border-top:1px dashed var(--line);padding-top:10px}
+.codeset summary{cursor:pointer;font-weight:800;font-size:16px;min-height:40px;display:flex;align-items:center}
 .flink{border-top:1px solid var(--line);padding:10px 0}
 .flink b{font-size:16px}.flink small{color:var(--mute);margin-left:6px}
 .flink.off b{text-decoration:line-through;color:var(--mute)}
@@ -1690,7 +1692,16 @@ async function renderFam(){
   const L=(!fl.error&&Array.isArray(fl.data))?fl.data:[];
   box.innerHTML=`<p>🔑 你现在用的是<b>管理码</b>，只有你看得到这一块。管理链接不要发给别人。<span class="en">You're using the admin code — only you see this section. Don't share the admin link.</span></p>
     ${fam?`<p><b>👨‍👩‍👧 家人链接</b>（发进家人群：能投票、分账、标地方，但不能做朋友链接）<span class="en">Family link — for the family group</span></p>
-    <div class="linkbox">${esc(fam)}</div><div class="row"><button class="btn pick" type="button" data-copy="${esc(fam)}">📋 ${B('复制家人链接','Copy family link')}</button></div>`:''}
+    <div class="linkbox">${esc(fam)}</div><div class="row"><button class="btn pick" type="button" data-copy="${esc(fam)}">📋 ${B('复制家人链接','Copy family link')}</button></div>
+    <p>家人码：<b>${esc(fc.data)}</b>（家人也可以在锁住画面直接输入）<span class="en">Family code — family can also type it on the lock screen</span></p>`:''}
+    <details class="codeset"><summary>🔑 ${B('自己设定码','Set your own codes')}</summary>
+      <p><b>${B('换家人码','Change the family code')}</b><br><span class="exm">${B('6–40 个字，只能用英文字母、数字、- 或 _。换了之后，旧的家人链接会马上失效，要把新的发进家人群。','6–40 letters, numbers, - or _. Old family links stop working at once.')}</span></p>
+      <div class="row"><input id="newFam" maxlength="40" autocomplete="off" placeholder="例如 223377 或 gz2026tan"><button class="btn" type="button" id="saveFam">💾 ${B('保存','Save')}</button></div>
+      <p style="margin-top:14px"><b>${B('你的管理链接','Your admin link')}</b>（${B('存起来，换手机时用；不要发给别人','keep it safe for a new phone; never share it')}）</p>
+      <div class="linkbox">${esc(baseUrl()+'#k='+encodeURIComponent(tripCode))}</div><div class="row"><button class="btn" type="button" data-copy="${esc(baseUrl()+'#k='+encodeURIComponent(tripCode))}">📋 ${B('复制管理链接','Copy admin link')}</button></div>
+      <p style="margin-top:14px"><b>${B('换管理码','Change the admin code')}</b><br><span class="exm">${B('至少 8 个字，只能用英文字母、数字、- 或 _。不要和家人码一样。','At least 8 letters, numbers, - or _. Must differ from the family code.')}</span></p>
+      <div class="row"><input id="newAdm" maxlength="40" autocomplete="off" placeholder="只有你知道的码"><button class="btn" type="button" id="saveAdm">💾 ${B('保存','Save')}</button></div>
+    </details>
     <p style="margin-top:16px"><b>👀 给朋友看</b>：选他可以看哪几页。投票、分账、大家标的、定了哪家永远只有家人看得到。看完了按「关掉」，他再打开就是锁住的画面。<span class="en">Friend links: pick which pages they can see. Votes, bills, pins and bookings stay family-only.</span></p>
     <div class="row"><input id="fLabel" maxlength="30" placeholder="给谁的？例如：大学朋友"></div>
     <div class="pgchips" id="newPg">${pgChips(newPages,'')}</div>
@@ -1707,6 +1718,14 @@ document.getElementById('famlinks').addEventListener('click',async e=>{
     const cur=[...pg.parentNode.querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.pg||'plan');const next=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);
     pg.setAttribute('aria-pressed',!cur.includes(k));
     const {error}=await sb.rpc('set_friend_pages',{c:code,pgs:next});if(error)toast('没改成功，请检查网络',null,null,2500);renderFam();return}
+  if(e.target.closest('#saveFam')||e.target.closest('#saveAdm')){
+    const adm=!!e.target.closest('#saveAdm'),v=(document.getElementById(adm?'newAdm':'newFam').value||'').trim();
+    if(!new RegExp(adm?'^[A-Za-z0-9_-]{8,40}$':'^[A-Za-z0-9_-]{6,40}$').test(v)){toast(adm?'管理码至少 8 个字，只能用英文字母、数字、- 或 _':'家人码 6–40 个字，只能用英文字母、数字、- 或 _',null,null,3500);return}
+    if(!confirm(adm?`管理码换成「${v}」？换了之后旧的管理链接就不能用了。\nChange the admin code?`:`家人码换成「${v}」？旧的家人链接会马上失效，要把新的发进家人群。\nChange the family code?`))return;
+    const {error}=await sb.rpc(adm?'set_admin_code':'set_family_code',{newc:v});
+    if(error){const m=(error.code||'')+(error.message||'');toast(/PGRST202|function/i.test(m)?'要先在 Supabase 跑一次 supabase-codes.sql':/in use/.test(m)?'这个码已经有人用了，换一个':'没换成功，请检查网络再试',null,null,4000);return}
+    if(adm){tripCode=v;try{localStorage.setItem('gz_code',v)}catch(_){}toast('✅ 管理码换好了，记得复制新的管理链接',null,null,3000);setTimeout(()=>location.reload(),1500);return}
+    toast('✅ 家人码换好了，记得把新的家人链接发进家人群',null,null,3500);renderFam();return}
   if(e.target.closest('#fMake')){const lb=(document.getElementById('fLabel').value||'').trim();const {data,error}=await sb.rpc('make_friend_link',{lbl:lb,pgs:newPages});
     if(error){toast('做不到，请检查网络再试',null,null,3000);return}newPages=['plan'];await renderFam();copyText(baseUrl()+'#k='+encodeURIComponent(data));return}
   const fs=e.target.closest('[data-fset]');if(fs){await sb.rpc('set_friend_link',{c:fs.dataset.fset,turn_on:fs.dataset.on==='1'});renderFam();return}
