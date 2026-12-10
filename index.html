@@ -902,6 +902,10 @@ let tripCode='';try{tripCode=localStorage.getItem('gz_code')||''}catch(e){}
 let role=null,rolePages=['plan'];
 const isFam=()=>role==='family'||role==='admin';
 const sb=(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{global:{headers:{'x-trip-code':tripCode||'-'}}}):null;
+// 一打开就先去确认码（和下面的画面准备同时进行，比较快）
+let accessP=(sb&&tripCode)?Promise.resolve(sb.rpc('check_access',{c:tripCode})):null;
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+setTimeout(()=>{if(document.documentElement.classList.contains('locked')&&!role){const h=document.getElementById('lockh');if(h&&/正在确认/.test(h.textContent)){const p=document.getElementById('lockp');if(p)p.innerHTML='网络比较慢，第一次打开会久一点，请等一下…<span class="en">Slow connection — the first visit takes a little longer…</span>'}}},3500);
 let votes=[]; // {meal_id, option, voter}
 const voterIn=document.getElementById('voter'), vstate=document.getElementById('vstate');
 let voter='';try{voter=localStorage.getItem('gz_voter')||''}catch(e){}
@@ -1651,6 +1655,7 @@ function setRole(r,why,pages){
   de.classList.toggle('pg-one',r==='friend'&&rolePages.length<2);
   if(!r){
     document.querySelector('.lockcard .ic').textContent=why==='offline'?'📶':'🔒';
+    if(why==='slow'){document.querySelector('.lockcard .ic').textContent='🐢';lockH.innerHTML='网络太慢，确认不到<span class="en">Connection too slow</span>';lockP.innerHTML='请换到比较好的网络（例如 WiFi），再按「打开」或重新整理。<span class="en">Try a better connection, then tap Open or reload.</span>';lockF.hidden=false;if(tripCode)document.getElementById('lockin').value=tripCode;return}
     lockH.innerHTML=why==='offline'?'需要网络确认一次<span class="en">Needs a connection once</span>':'这个行程只给受邀的人看<span class="en">This trip is private</span>';
     lockP.innerHTML=why==='offline'?'第一次打开要有网络，确认之后没网络也能看。<span class="en">Open it once with a connection; after that it works offline.</span>'
       :(tripCode?'这个链接已经关掉了，或者码不对。请向发链接给你的人要一个新的。<span class="en">This link has been switched off or the code is wrong. Ask for a new link.</span>':'请用发给你的链接打开，或者在下面输入码。<span class="en">Open the link you were sent, or enter your code below.</span>');
@@ -1668,14 +1673,15 @@ async function resolveRole(){
     try{const {error}=await sb.rpc('check_access',{c:'-'});if(notSetUp(error)){famMissing=true;setRole('family');return}}catch(e){}
     setRole(null);return}
   try{
-    const {data,error}=await sb.rpc('check_access',{c:tripCode});
+    const pr=accessP||sb.rpc('check_access',{c:tripCode});accessP=null;
+    const {data,error}=await withTimeout(Promise.resolve(pr),20000);
     if(error){if(notSetUp(error)){famMissing=true;setRole('family');return}throw error}
     const d=typeof data==='string'?JSON.parse(data):data;
     const r=d&&['admin','family','friend'].includes(d.role)?d.role:null,pg=(d&&d.pages)||['plan'];
     try{if(r){localStorage.setItem('gz_role',r);localStorage.setItem('gz_pages',pg.join(','))}else{localStorage.removeItem('gz_role');localStorage.removeItem('gz_pages')}}catch(e){}
     setRole(r,'',pg);
   }catch(e){ // 没网络：用上次确认的结果
-    if(['admin','family','friend'].includes(cached))setRole(cached,'',cpages);else setRole(null,navigator.onLine===false?'offline':'');
+    if(['admin','family','friend'].includes(cached))setRole(cached,'',cpages);else setRole(null,navigator.onLine===false?'offline':'slow');
   }
 }
 lockF.addEventListener('submit',e=>{e.preventDefault();let v=document.getElementById('lockin').value.trim();const mm=v.match(/k=([^&\s]+)/);if(mm)v=decodeURIComponent(mm[1]);if(!v)return;
