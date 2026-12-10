@@ -304,6 +304,13 @@ body.L-en .en{color:inherit!important;font-size:inherit!important;font-weight:in
 .popt .d{margin-top:4px}
 .popt .acts{margin-top:8px}
 [data-theme=night] .popt.beef{background:#2b2114;border-color:#6b4a22}
+.qtag{text-decoration:none;cursor:pointer;display:inline-block;margin:4px 6px 0 0;font-size:13px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.qtag.run{background:#e6f4ea;color:#1d6b3a;border:1px solid #b7dcc2}
+.qtag.app{background:#fff3e0;color:#8a4b00;border:1px solid #f3cf9c}
+[data-theme=night] .qtag.run{background:#16301f;color:#9fd8b0;border-color:#2b5a3a}
+[data-theme=night] .qtag.app{background:#33240f;color:#f3cf9c;border-color:#6b4a22}
+.runhint{margin:8px 0 0;font-size:14px;line-height:1.5;background:#eef7f0;color:#1d5a32;border-radius:10px;padding:6px 10px}
+[data-theme=night] .runhint{background:#16301f;color:#9fd8b0}
 .passport{margin-top:12px;background:#e8eefb;color:#163a7d;border-radius:10px;padding:10px 12px;font-weight:700;font-size:16px}
 .passport .en{font-weight:500}
 /* money */
@@ -799,10 +806,20 @@ const B=(z,e)=>`<span class="zh">${z}</span><span class="en inl"> ${e}</span>`;
 const ZE=(z,e)=>e?`<span class="zh">${esc(z)}</span><span class="en">${esc(e)}</span>`:esc(z);
 const ZI=(z,e)=>e?`<span class="zh">${esc(z)}</span><span class="en inl"> ${esc(e)}</span>`:esc(z);
 const ADDR=(z,e)=>`<span class="addr">${esc(z)}</span>${e?`<span class="en">${esc(e)}</span>`:''}`;
-function priceEn(p){if(!p||p==='—')return '';const W={'看海鲜时价':'Seafood at market price','看款式，先问价':'Depends on the design — ask first','偏贵，先问价':'Pricey — ask first','先问价':'Ask the price first','批发价，要砍价':'Wholesale prices — bargain','批发价':'Wholesale prices','便宜':'Cheap','免费':'Free','坐船另外收费':'Boat rides cost extra','看套餐，先问价':'Depends on the package — ask first','进镇免费；留耕堂等馆联票约 ¥15–30':'Free to enter; halls combo ticket about ¥15–30','¥239 不含照片；¥399 含照片和修图':'¥239 makeup only; ¥399 with photos & editing','建构 + 甲片约 ¥128':'Builder gel + extensions about ¥128'};if(W[p])return W[p];
+function priceEn(p){if(!p||p==='—')return '';const W={'看海鲜时价':'Seafood at market price','看款式，先问价':'Depends on the design — ask first','偏贵，先问价':'Pricey — ask first','先问价':'Ask the price first','批发价，要砍价':'Wholesale prices — bargain','批发价':'Wholesale prices','便宜':'Cheap','免费':'Free','坐船另外收费':'Boat rides cost extra','看套餐，先问价':'Depends on the package — ask first','进镇免费；留耕堂等馆联票约 ¥15–30':'Free to enter; halls combo ticket about ¥15–30','¥239 不含照片；¥399 含照片和修图':'¥239 makeup only; ¥399 with photos & editing','建构 + 甲片约 ¥128':'Builder gel + extensions about ¥128','鱼皮约 ¥25':'Fish skin about ¥25','榴莲酥约 ¥16 / 份':'Durian puffs about ¥16 a box','蛋挞约 ¥12 / 个':'Egg tarts about ¥12 each'};if(W[p])return W[p];
   const e=p.replace(/^头疗约\s*/,'Head spa about ').replace(/^双人团购\s*/,'Group deal for 2: ').replace(/^约\s*/,'About ').replace(/\s*以内$/,' or less').replace(/\s*一只$/,' each').replace(/\s*一盅$/,' a bowl');return /[\u4e00-\u9fff]/.test(e)?'':e}
 const PR=p=>ZI(p,priceEn(p));
 const amapUrl=(kw,city)=>`https://uri.amap.com/search?keyword=${encodeURIComponent(kw)}&city=${encodeURIComponent(city||'广州')}&callnative=1`;
+function runHint(o){
+  if(o.lat==null||typeof EXPLORE==='undefined')return '';
+  const nm=(o.name||'').replace(/（.*?）/g,'');
+  const near=EXPLORE.filter(x=>x.runner&&x.lat!=null&&!nm.includes(x.name.replace(/（.*?）/g,''))&&!x.name.replace(/（.*?）/g,'').includes(nm))
+    .map(x=>({x,d:distKm(o,x)})).filter(r=>r.d<=1.2).sort((a,b)=>a.d-b.d).slice(0,1);
+  if(!near.length)return '';
+  return `<div class="runhint">${near.map(({x,d})=>`🏃 ${B(`附近的网红店「${esc(x.name.replace(/（.*?）/g,''))}」（约 ${d.toFixed(1)} km）：可以叫跑腿去打包${esc(x.runner.take)}过来这里尝，不用自己去排`,`${esc(x.en.split(' — ')[0])} is nearby (~${d.toFixed(1)} km) — send a runner to bring back ${esc(x.runner.take_en)}, no queuing yourself`)}`).join('<br>')}</div>`;
+}
+const qTag=(q,name)=>q==='run'?`<span class="qtag run">🏃 ${B('可以叫跑腿先排','Can send a runner to queue')}</span>`:q==='app'?`<a class="qtag app" href="imeituan://www.meituan.com/search?q=${encodeURIComponent(name||'')}" onclick="mtHint()">📱 ${B('按这里去美团取号','Tap to queue on Meituan')}</a>`:'';
+function mtHint(){setTimeout(()=>{if(!document.hidden)toast('📱 没有打开？要先在手机装「美团」app，打开后在店里的页面按「排队」。',null,null,5000)},1800)}
 const amapBtn=(kw,city)=>`<a class="btn amap" href="${amapUrl(kw,city)}" target="_blank" rel="noopener">📍 ${B('高德','Map')}</a>`;
 const now=new Date();
 const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
@@ -1043,11 +1060,11 @@ function renderMeals(){
       <div class="opts">${m.options.map(o=>{
         const n=c[o.key].length, pct=total?Math.round(n/total*100):0, isTop=!l.done&&l.best&&l.keys.includes(o.key)&&n>0;
         return `<div class="opt ${mine===o.key?'mine':''} ${isTop?'top':''}">
-        <div class="otop"><span class="letter">${esc(o.key)}</span><div class="oname">${esc(o.name)}${en(o.en)}<div><span class="otag ${/必比登|米其林/.test(o.tag)?'bib':''}">${ZI(o.tag,o.tag_en)}</span>${vibeTag(o.vibe)}</div></div></div>
+        <div class="otop"><span class="letter">${esc(o.key)}</span><div class="oname">${esc(o.name)}${en(o.en)}<div><span class="otag ${/必比登|米其林/.test(o.tag)?'bib':''}">${ZI(o.tag,o.tag_en)}</span>${vibeTag(o.vibe)}${qTag(o.queue,(o.amap||o.name).replace(/（.*?）/g,''))}</div></div></div>
         <dl><dt>${B('吃什么','Dishes')}</dt><dd>${esc(o.dishes)}${en(o.dishes_en)}</dd>
         <dt>${B('每人大约','Per person')}</dt><dd>${PR(o.price)}</dd>
         <dt>${B('地址','Address')}</dt><dd>${ADDR(o.addr,o.addr_en)}</dd></dl>
-        ${o.note?`<div class="onote">💡 ${ZE(o.note,o.note_en)}</div>`:''}
+        ${o.note?`<div class="onote">💡 ${ZE(o.note,o.note_en)}</div>`:''}${runHint(o)}
         ${m.decided?'':`<div class="bar"><i style="width:${pct}%"></i></div><div class="cnt">${n} ${B('票','votes')}${n?'：'+c[o.key].map(esc).join('、'):''}</div>`}
         <div class="oacts">${m.decided?'':`<button class="btn pick" data-m="${m.id}" data-o="${o.key}" ${sb?'':'disabled'}>${mine===o.key?'✓ '+B('我投了','My vote'):B('投这家','Vote')}</button>`}${amapBtn(o.amap,o.city)}${decOk&&!m.decided?`<button class="btn decb famonly" type="button" data-dm="${m.id}" data-do="${o.key}">✅ ${B('定这家','Book this')}</button>`:''}</div>
         </div>`}).join('')}</div></article>`}).join('')}</div>`).join('');
