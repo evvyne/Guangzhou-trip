@@ -32,7 +32,7 @@ a{color:var(--blue)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* header */
-.hero{background:var(--red);color:#fff7f2}
+.hero{background:var(--red);color:#fff7f2;padding-top:env(safe-area-inset-top)}
 .hero .en{color:#ffd9d2}
 .hero h1{font-size:clamp(32px,6vw,50px);font-weight:900}
 .hero h1 .en{font-size:.5em;font-weight:500;margin-top:6px}
@@ -42,7 +42,7 @@ a{color:var(--blue)}
 .facts li .en{font-size:13px}
 
 /* tabs */
-.tabs{position:sticky;top:0;z-index:1001;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{position:sticky;top:0;top:env(safe-area-inset-top);z-index:1001;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabrow{display:flex;gap:2px;padding:8px max(5vw,16px) 0;max-width:1000px;margin:0 auto}
 .tabrow button{flex:1;min-height:52px;border:0;border-bottom:4px solid transparent;background:none;color:var(--mute);font-size:15px;padding-inline:1px!important;font-weight:700;line-height:1.2;cursor:pointer;padding:6px 4px}
 .tabrow button .en{font-size:11px;font-weight:500}
@@ -366,6 +366,10 @@ body.L-en .en{color:inherit!important;font-size:inherit!important;font-weight:in
 .pay .en{font-size:14px}
 footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-align:center}
 
+/* 手机桌面 App：状态栏下面留空，不被时间、电量盖住 */
+html::before{content:'';position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--red);z-index:3000;pointer-events:none}
+:root[data-theme=night]::before{background:#5a1110}
+html.locked::before{background:var(--bg)}
 /* ---------- 夜间模式 night ---------- */
 .theme{display:inline-flex;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;overflow:hidden;margin-right:8px}
 .theme button{border:0;background:transparent;color:#fff;font-size:16px;padding:6px 10px;min-height:40px;cursor:pointer}
@@ -427,6 +431,7 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
 
 /* ---------- 🔒 锁住 / 朋友版 lock & guest ---------- */
 .lockscr{display:none}
+html.locked .lockscr{padding-top:calc(24px + env(safe-area-inset-top))!important}
 html.locked body>*:not(.lockscr):not(script){display:none!important}
 .codeswitch{max-width:960px;margin:24px auto 0;padding:0 max(5vw,16px)}
 .codeswitch summary{cursor:pointer;color:var(--mute);font-weight:700;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
