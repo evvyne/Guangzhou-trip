@@ -162,7 +162,20 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offs
 .bar{height:8px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--green);border-radius:4px;transition:width .3s}
 .cnt{font-size:13px;color:var(--mute);margin-top:4px}
-.oacts{display:flex;gap:8px;margin-top:auto;padding-top:10px}
+.oacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:10px}
+.oacts .btn.decb{flex:1 1 100%}
+/* 早午晚餐不同颜色 */
+.meal{border-left-width:8px}
+.meal .opt{background:var(--bg)}
+.mkind{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:800;border-radius:999px;padding:4px 14px;margin-bottom:8px}
+.meal.mk-b{background:#fff6e0;border-color:#e8b440}.meal.mk-b .mkind{background:#e8b440;color:#3d2a00}
+.meal.mk-l{background:#eaf6ee;border-color:#4caf73}.meal.mk-l .mkind{background:#4caf73;color:#fff}
+.meal.mk-t{background:#fdedf3;border-color:#e07aa0}.meal.mk-t .mkind{background:#e07aa0;color:#fff}
+.meal.mk-d{background:#eceffd;border-color:#5b6fd6}.meal.mk-d .mkind{background:#5b6fd6;color:#fff}
+:root[data-theme=night] .meal.mk-b{background:#2a2310;border-color:#b8892a}
+:root[data-theme=night] .meal.mk-l{background:#13261a;border-color:#3d8f5d}
+:root[data-theme=night] .meal.mk-t{background:#2b1620;border-color:#b85d82}
+:root[data-theme=night] .meal.mk-d{background:#181d36;border-color:#4b5cb8}
 .oacts .btn{flex:1;justify-content:center}
 .btn.pick{background:var(--blue);border-color:var(--blue);color:#fff}
 .btn.pick[disabled]{opacity:.45;cursor:default}
@@ -415,6 +428,11 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
 /* ---------- 🔒 锁住 / 朋友版 lock & guest ---------- */
 .lockscr{display:none}
 html.locked body>*:not(.lockscr):not(script){display:none!important}
+.codeswitch{max-width:960px;margin:24px auto 0;padding:0 max(5vw,16px)}
+.codeswitch summary{cursor:pointer;color:var(--mute);font-weight:700;font-size:15px;min-height:44px;display:inline-flex;align-items:center}
+.codeswitch form{display:flex;gap:8px;margin-top:8px}
+.codeswitch input{flex:1;min-height:46px;font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.codeswitch .btn{width:auto}
 html.locked .lockscr{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
 .lockcard{max-width:420px;text-align:center}
 .lockcard .ic{font-size:56px}
@@ -705,6 +723,9 @@ html.guest [data-tab=money]{display:none!important}
     </div>
   </section>
 </main>
+<div class="codeswitch" id="codeswitch"><details><summary>🔑 用别的码打开 <span class="en inl">Use another code</span></summary>
+  <form id="swform"><input id="swin" autocomplete="off" placeholder="贴上码或链接 Code or link" aria-label="码 Code"><button class="btn pick" type="submit">打开 Open</button></form>
+  <p class="exm">例如管理码。换了之后这部手机就会用新的码。<span class="en">e.g. the admin code. This phone will use the new code from now on.</span></p></details></div>
 <footer>行程会随时更新，打开链接看到的就是最新版本。<br>This plan may change. The link always shows the latest version.<br><small>地图 Map: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors</small></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -928,13 +949,15 @@ function leadText(m){
   const o=m.options.find(x=>x.key===l.keys[0]);return `${B('目前领先','Leading')}：${esc(o.key)}. ${esc(o.name)}（${l.best} ${B('票','votes')}）`;
 }
 
+const MKIND={b:{k:'b',i:'🌅',z:'早餐',e:'Breakfast'},l:{k:'l',i:'☀️',z:'午餐',e:'Lunch'},t:{k:'t',i:'🍡',z:'下午茶 / 小吃',e:'Snacks'},s:{k:'t',i:'🍡',z:'下午茶 / 小吃',e:'Snacks'},d:{k:'d',i:'🌙',z:'晚餐',e:'Dinner'}};
 function renderMeals(){
   const box=document.getElementById('meals');
   box.innerHTML=D.filter(d=>MEALS_.some(m=>m.day===d.id)).map(d=>`<div class="mday"><h3>${esc(d.date)} ${esc(d.wd)}　${esc(d.title)}<span class="en">${esc(d.wde)} · ${esc(d.title_en)}</span></h3>${
     MEALS_.filter(m=>m.day===d.id).map(m=>{
       const c=tally(m), total=Object.values(c).reduce((a,b)=>a+b.length,0), l=leader(m);
       const mine=(votes.find(v=>v.meal_id===m.id&&v.voter===voter)||{}).option;
-      return `<article class="meal" id="meal-${m.id}"><h4>${esc(m.time)}　${esc(m.zh)}${en(m.en)}</h4><div class="area">📍 ${ZI(m.area,m.area_en)}</div>
+      const mk=MKIND[m.id.slice(-1)]||MKIND.l;
+      return `<article class="meal mk-${mk.k}" id="meal-${m.id}"><div class="mkind">${mk.i} ${B(mk.z,mk.e)}</div><h4>${esc(m.time)}　${esc(m.zh)}${en(m.en)}</h4><div class="area">📍 ${ZI(m.area,m.area_en)}</div>
       <span class="status ${l.done?'done':(l.best&&l.keys.length===1?'lead':'')}">${leadText(m)}</span>${decOk&&m.decided&&!m._fd?`<button class="btn undec famonly" type="button" data-undec="${m.id}">↩ ${B('取消决定','Undo')}</button>`:''}
       <div class="opts">${m.options.map(o=>{
         const n=c[o.key].length, pct=total?Math.round(n/total*100):0, isTop=!l.done&&l.best&&l.keys.includes(o.key)&&n>0;
@@ -1684,6 +1707,8 @@ async function resolveRole(){
     if(['admin','family','friend'].includes(cached))setRole(cached,'',cpages);else setRole(null,navigator.onLine===false?'offline':'slow');
   }
 }
+document.getElementById('swform').addEventListener('submit',e=>{e.preventDefault();let v=document.getElementById('swin').value.trim();const mm=v.match(/k=([^&\s]+)/);if(mm)v=decodeURIComponent(mm[1]);if(!v)return;
+  try{localStorage.setItem('gz_code',v);localStorage.removeItem('gz_role')}catch(_){}location.hash='';location.reload()});
 lockF.addEventListener('submit',e=>{e.preventDefault();let v=document.getElementById('lockin').value.trim();const mm=v.match(/k=([^&\s]+)/);if(mm)v=decodeURIComponent(mm[1]);if(!v)return;
   tripCode=v;try{localStorage.setItem('gz_code',v)}catch(e){}location.reload()});
 let famMissing=false;
