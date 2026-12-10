@@ -443,7 +443,10 @@ html.guest [data-tab=money]{display:none!important}
 .famcard .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
 .famcard input{flex:1 1 160px;min-height:44px;font-size:16px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 .codeset{margin-top:16px;border-top:1px dashed var(--line);padding-top:10px}
-.codeset summary{cursor:pointer;font-weight:800;font-size:16px;min-height:40px;display:flex;align-items:center}
+.codeset summary{cursor:pointer;font-weight:800;font-size:16px;min-height:46px;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);list-style:none}
+.codeset summary::-webkit-details-marker{display:none}
+.codeset summary::after{content:'▸ 按这里打开';font-size:13px;color:var(--mute);font-weight:700;margin-left:6px}
+.codeset[open] summary::after{content:'▾ 收起'}
 .flink{border-top:1px solid var(--line);padding:10px 0}
 .flink b{font-size:16px}.flink small{color:var(--mute);margin-left:6px}
 .flink.off b{text-decoration:line-through;color:var(--mute)}
