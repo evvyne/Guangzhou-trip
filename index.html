@@ -842,7 +842,7 @@ function segMode(d,a,b,A,B){ // guess how we travel between two stops (item inde
   const km=distKm(A,B);
   if(A.city==='汕头'&&B.city==='汕头')return km<1.5?['🚶','走路 Walk']:['🚕','打车 Taxi'];
   if(/高铁/.test(txt))return ['🚄','高铁 Train'];
-  if(/叫车/.test(txt+(a>=0?d.items[a].zh:'')))return ['🚗','坐车 Car'];
+  if(/叫车|接驳车/.test(txt+(a>=0?d.items[a].zh:'')))return ['🚗','坐车 Car'];
   if(/观光车/.test(txt)&&/走路/.test(txt))return ['🚶🚌','走路 / 观光车'];
   if(/观光车/.test(txt))return ['🚌','观光车 Shuttle'];
   if(/地铁|APM/.test(txt))return ['🚇','地铁 Metro'];
@@ -930,7 +930,7 @@ function renderDay(id){
   const items=d.items.map((it,idx)=>{
     const pl=it.place&&P[it.place], n=pl?numOf(it.place):0, isHotel=it.place==='hotel';
     let leg='',hd='';
-    if(it.priv&&!privHd){privHd=true;prevK='hotel';prevI=idx-1;hd=`<li class="privhd">🔒 ${B(d.priv_hd_zh||'家人走了之后（只有你们看得到）',d.priv_hd_en||'After the family leaves (only you two see this)')}</li>`}
+    if(it.priv&&!privHd){privHd=true;prevK=d.priv_start||'hotel';prevI=idx-1;hd=`<li class="privhd">🔒 ${B(d.priv_hd_zh||'家人走了之后（只有你们看得到）',d.priv_hd_en||'After the family leaves (only you two see this)')}</li>`}
     if(pl){if(prevK&&prevK!==it.place)leg=legHtml(d,prevI,idx,prevK,it.place);prevK=it.place;prevI=idx}
     const body=it.split?`<div class="split">${it.split.map(s=>`<div><b>${esc(s.zh)}</b>${en(s.en)}<div style="margin-top:4px">${esc(s.note_zh)}${en(s.note_en)}</div></div>`).join('')}</div>`
       :(it.note_zh?`<div class="d">${esc(it.note_zh)}${en(it.note_en)}</div>`:'');
@@ -1745,7 +1745,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127
 /* ---------- 🔒 只给管理码看的日子 private days (Supabase private_days, admin only) ---------- */
 let privPlaces=[],privExt=[],privSig='';
 function unPriv(){
-  privExt.forEach(([d,n])=>d.items.splice(d.items.length-n,n));privExt=[];
+  privExt.forEach(([d,n,e])=>{d.items.splice(d.items.length-n,n);delete d.priv_start;if(e===undefined)delete d.end;else d.end=e});privExt=[];
   for(let i=D.length-1;i>=0;i--)if(D[i].priv)D.splice(i,1);
   privPlaces.forEach(k=>delete P[k]);privPlaces=[];
 }
@@ -1754,7 +1754,7 @@ function applyPriv(rows){
   unPriv();
   (rows||[]).forEach(r=>{const x=r&&r.data||{};
     Object.entries(x.places||{}).forEach(([k,v])=>{if(!P[k]&&v&&v.lat!=null){P[k]=v;privPlaces.push(k)}});
-    if(x.extend&&Array.isArray(x.items)){const d=D.find(y=>y.id===x.extend);if(d){const add=x.items.map(it=>Object.assign({},it,{priv:true}));d.items.push(...add);privExt.push([d,add.length]);if(x.hd_zh){d.priv_hd_zh=x.hd_zh;d.priv_hd_en=x.hd_en}}}
+    if(x.extend&&Array.isArray(x.items)){const d=D.find(y=>y.id===x.extend);if(d){const add=x.items.map(it=>Object.assign({},it,{priv:true}));d.items.push(...add);privExt.push([d,add.length,d.end]);d.priv_start=x.start;if(x.end)d.end=x.end;if(x.hd_zh){d.priv_hd_zh=x.hd_zh;d.priv_hd_en=x.hd_en}}}
     else if(x.day&&x.day.id&&!D.some(y=>y.id===x.day.id))D.push(Object.assign({},x.day,{priv:true}));
   });
   D.sort((a,b)=>a.ymd<b.ymd?-1:a.ymd>b.ymd?1:0);
