@@ -2,7 +2,17 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a11d1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="广州行程">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<script>(function(){try{var r=localStorage.getItem('gz_role')||'',k=/(^#|&)k=/.test(location.hash);var de=document.documentElement;if(k||!r)de.classList.add('locked');else if(r==='friend'){de.classList.add('guest');var pg=(localStorage.getItem('gz_pages')||'plan').split(',');pg.forEach(function(x){de.classList.add('pg-'+x)});if(pg.length<2)de.classList.add('pg-one')}}catch(e){}})();</script>
+<script>(function(){try{var t=localStorage.getItem('gz_theme')||'auto';if(t==='night'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='night'}catch(e){}})();</script>
 <title>广州行程 Guangzhou Trip</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -174,6 +184,43 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offs
 .excount{margin:16px 0 0;color:var(--mute);font-size:14px}
 .ex{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:12px;background:var(--bg);scroll-margin-top:140px}
 .ex.flash{box-shadow:0 0 0 3px var(--amber)}
+body{padding-bottom:84px}
+.fab{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:1500;min-height:52px;padding:0 18px;border-radius:26px;border:0;background:#d4a017;color:#1d1716;font-size:16px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.3);cursor:pointer}
+.fab .en{display:none}
+.spbg{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.spbg[hidden]{display:none}
+.spdlg{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.spdlg h3{margin:0 0 10px;font-size:20px}
+.spdlg label.lb{display:block;font-weight:700;margin:12px 0 6px}
+.spdlg input[type=text]{width:100%;box-sizing:border-box;min-height:46px;font-size:17px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px}
+.sptypes{display:flex;flex-wrap:wrap;gap:8px}
+.sptypes button{min-height:44px;padding:6px 12px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;font-weight:700;cursor:pointer;color:var(--ink)}
+.sptypes button[aria-checked=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sploc{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--card);font-size:15px}
+.sploc.warn{background:#fff4d6}.sploc.bad{background:#fdecea;color:#7a1512}
+.spbtns{display:flex;gap:10px;margin-top:16px}.spbtns .btn{flex:1;justify-content:center;min-height:50px;font-size:16px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:2100;background:#1d1716;color:#fff;padding:12px 16px;border-radius:12px;font-size:15px;font-weight:700;display:flex;gap:10px;align-items:center;box-shadow:0 3px 10px rgba(0,0,0,.3);max-width:92vw}
+.toast button{background:#d4a017;border:0;border-radius:8px;padding:8px 10px;font-weight:800;cursor:pointer}
+.spinfo{background:#fff8e1;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:15px}
+.ex.spot{border-color:#e9c766}
+.exdot.star{background:#fff7d6}
+.exsearch{margin-top:12px}
+.exsearch input{width:100%;min-height:48px;font-size:16px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.qbox{margin-top:8px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px}
+.qbox .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qres{border-top:1px solid var(--line);padding:8px 0}.qres small{display:block;color:var(--mute)}
+.extags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.mkrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.mkb{min-height:36px;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;cursor:pointer}
+.mkb.on{background:#e3f3e8;border-color:#9fd0ae;color:#145230}.mkb.heart.on{background:#fde7ee;border-color:#f3a6bd;color:#8a1538}
+.tagchip{min-height:32px;border:0;background:#eef2fb;color:#163a7d;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;cursor:pointer}
+.tagchip.on{background:#163a7d;color:#fff}
+.ex.been{opacity:.6}
+.exdot{position:relative}.exdot.hearted{box-shadow:0 0 0 3px #f3a6bd,0 1px 3px rgba(0,0,0,.35)}.exdot i{position:absolute;right:-8px;top:-9px;font-style:normal;font-size:11px}
+.mlbl{background:rgba(255,255,255,.9);border:0;box-shadow:none;font-size:11px;font-weight:700;color:#8a0b20;padding:0 4px}
+.mlbl::before{display:none}
+.mdot{width:16px;height:16px;border-radius:50%;background:#c8102e;border:2px solid #fff;color:#fff;font:800 9px/12px sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.metrobtn[aria-pressed=true]{background:#c8102e!important;color:#fff!important;border-color:#c8102e!important}
 .ex .exh{display:flex;gap:10px;align-items:flex-start}
 .ex .exi{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:var(--card)}
 .ex .exn{font-weight:700;font-size:17px;line-height:1.3;flex:1}
@@ -187,6 +234,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offs
 .ex dt{font-size:12px;color:var(--mute);font-weight:700;margin-top:6px}
 .ex dd{margin:0}
 .ex .avoid{margin-top:8px;font-size:14px;color:#7a1512;background:#fdecea;border-radius:8px;padding:4px 8px}
+.ex .hrs{margin-left:6px;white-space:nowrap}
 .ex .says{margin-top:8px;font-size:14px;background:var(--card);border-radius:8px;padding:6px 10px}
 .ex .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .ex .links .btn{min-height:40px;font-size:13px;padding:6px 10px}
@@ -225,6 +273,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offs
 .en.inl{display:inline}
 body.L-zh .en{display:none!important}
 body.L-en .zh{display:none!important}
+body.L-en :is(.says,.avoid,.onote,.nd,.area)>.en{display:inline!important}
 body.L-en .mk .lbl small.en{font-size:13px!important}
 body.L-en .en{color:inherit!important;font-size:inherit!important;font-weight:inherit!important;margin-top:0!important;opacity:1!important}
 .passport{margin-top:12px;background:#e8eefb;color:#163a7d;border-radius:10px;padding:10px 12px;font-weight:700;font-size:16px}
@@ -303,13 +352,131 @@ body.L-en .en{color:inherit!important;font-size:inherit!important;font-weight:in
 .pay li{margin:8px 0}
 .pay .en{font-size:14px}
 footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-align:center}
+
+/* ---------- 夜间模式 night ---------- */
+.theme{display:inline-flex;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;overflow:hidden;margin-right:8px}
+.theme button{border:0;background:transparent;color:#fff;font-size:16px;padding:6px 10px;min-height:40px;cursor:pointer}
+.theme button[aria-pressed=true]{background:#fff}
+.langrow{gap:0;flex-wrap:wrap}
+:root[data-theme=night]{color-scheme:dark;--bg:#15171d;--ink:#ece6e2;--mute:#a69d99;--red:#7d1714;--tred:#ff8a7a;--blue:#8fb0ff;--line:#2c2f38;--card:#1e2129;--green:#7fd39b;--amber:#e0a530}
+:root[data-theme=night] body{background:var(--bg)}
+:root[data-theme=night] .hero{background:#5a1110}
+:root[data-theme=night] a{color:var(--blue)}
+:root[data-theme=night] :is(.nowbar,.list li.key,.mealsum,.spinfo,.sploc.warn,.onote,.food,.btn.vote){background:#2a2416!important;border-color:#5a4a20!important;color:#f1dfae!important}
+:root[data-theme=night] :is(.notice,.ex .avoid,.sos,.otag.bib,.cats button[aria-checked=true]){background:#3a1c1c!important;color:#ffb4a8!important}
+:root[data-theme=night] :is(.notice.ok,.status.lead,.opt.top,.v-local,.st.open,.mkb.on){background:#17301f!important;color:#9fe0b4!important;border-color:#2f5a3c!important}
+:root[data-theme=night] :is(.btn.amap,.btn.gg,.otag,.tag,.passport,.tagchip,.st.soon){background:#1b2540!important;color:#a9c1ff!important;border-color:#2c3c66!important}
+:root[data-theme=night] .tagchip.on{background:#a9c1ff!important;color:#15171d!important}
+:root[data-theme=night] .btn.xhs{background:#3a1a20;border-color:#6a2a35;color:#ff9fb0}
+:root[data-theme=night] .btn.dp{background:#3a2616;border-color:#6a4422;color:#ffc48f}
+:root[data-theme=night] :is(.st.closing){background:#3a2c12;color:#ffd38a}
+:root[data-theme=night] :is(.st.closed,.st.unknown){background:#2a2a30;color:#b9b2ae}
+:root[data-theme=night] .mkb.heart.on{background:#3a1826!important;color:#ffb3c9!important;border-color:#6a2a44!important}
+:root[data-theme=night] .nowbar .sug button{background:var(--bg);border-color:#5a4a20;color:var(--ink)}
+:root[data-theme=night] .excats button[aria-checked=true]{background:#a11d1a;border-color:#a11d1a}
+:root[data-theme=night] .sosnum a{background:#a11d1a}
+:root[data-theme=night] .fsbtn{background:#262a33;color:var(--ink);border-color:#3a3f4a}
+:root[data-theme=night] .leaflet-popup-content-wrapper,:root[data-theme=night] .leaflet-popup-tip{background:#22252d;color:var(--ink)}
+:root[data-theme=night] .leaflet-container{background:#1b1e25}
+:root[data-theme=night] .leaflet-control-attribution{background:rgba(20,22,28,.75);color:#999}
+:root[data-theme=night] .leaflet-control-attribution a{color:#bbb}
+:root[data-theme=night] .leaflet-bar a{background:#262a33;color:var(--ink);border-color:#3a3f4a}
+:root[data-theme=night] .leaflet-tile-pane img.leaflet-tile,:root[data-theme=night].mapdim .leaflet-gl-layer{filter:invert(.92) hue-rotate(180deg) brightness(.85) contrast(.9)}
+:root[data-theme=night] .exdot,:root[data-theme=night] .mk .lbl{box-shadow:0 0 6px rgba(255,214,150,.35)}
+:root[data-theme=night] .mlbl{background:rgba(30,33,41,.9);color:#ff9aa8}
+:root[data-theme=night] input,:root[data-theme=night] select,:root[data-theme=night] textarea{background:#1e2129;color:var(--ink);border-color:#3a3f4a}
+:root[data-theme=night] .toast{background:#ece6e2;color:#15171d}
+:root[data-theme=night] .tabs{background:var(--bg)}
+:root[data-theme=night] :is(.btn.pick,.chips button[aria-selected=true]){background:#3558b8!important;border-color:#3558b8!important;color:#fff!important}
+:root[data-theme=night] .chips button[aria-selected=true] *{color:#fff!important}
+:root[data-theme=night] .fab{box-shadow:0 0 14px rgba(212,160,23,.45)}
+/* ---------- 今天 today ---------- */
+.todaybox{border:2px solid var(--amber);background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:18px}
+.todaybox h3{font-size:18px;margin:0 0 6px}
+.todaybox .nx{font-size:20px;font-weight:800;margin-top:6px;line-height:1.35}
+.todaybox .nx time{color:var(--tred);margin-right:8px}
+.todaybox .nd{font-size:15px;color:var(--mute);margin-top:4px}
+.todaybox .after{font-size:14px;color:var(--mute);margin-top:10px}
+.todaybox .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.todaybox .acts .btn{min-height:48px;font-size:15px}
+.todaybox .pp{margin-top:8px;font-weight:700;color:var(--blue);font-size:15px}
+/* ---------- 离线 / 新版本 offline & updates ---------- */
+.netbar{background:#3a2c12;color:#ffd38a;font-size:14px;font-weight:700;padding:6px max(5vw,16px);text-align:center}
+.upd{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));bottom:auto;transform:translateX(-50%);z-index:2200;background:#3b2f25;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;font-weight:800;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap}
+.upd button{background:#5fcf6e;color:#fff;border:0;border-radius:999px;padding:10px 18px;font-size:16px;font-weight:800;cursor:pointer}
+.offcard{margin-top:20px;border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--card)}
+.offcard h3{font-size:19px}
+.offcard p{font-size:15px;margin:8px 0}
+.offcard .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.offcard .theme2{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.offcard .theme2 button{border:0;background:var(--bg);color:var(--ink);padding:8px 14px;min-height:46px;font-size:15px;font-weight:700;cursor:pointer}
+.offcard .theme2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+
+/* ---------- 🔒 锁住 / 朋友版 lock & guest ---------- */
+.lockscr{display:none}
+html.locked body>*:not(.lockscr):not(script){display:none!important}
+html.locked .lockscr{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+.lockcard{max-width:420px;text-align:center}
+.lockcard .ic{font-size:56px}
+.lockcard h2{font-size:24px;margin:8px 0}
+.lockcard p{color:var(--mute);font-size:16px}
+.lockcard form{display:flex;gap:8px;margin-top:16px}
+.lockcard input{flex:1;min-height:48px;font-size:16px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.guestbar{display:none}
+html.guest .guestbar{display:block;background:#3b2f25;color:#fff;text-align:center;font-size:14px;font-weight:700;padding:7px 12px}
+html.guest :is(#markFab,.mealsum,[data-lead],#day .btn.vote,.famonly,.who,#vstate,.oacts .btn.pick,.cnt,.bar,.status,.undec,.decb,.excats [data-c=mine]){display:none!important}
+html.guest.pg-one .tabrow{display:none!important}
+html.guest:not(.pg-eat) :is([data-tab=eat],.btn.vote){display:none!important}
+html.guest:not(.pg-near) [data-tab=near]{display:none!important}
+html.guest:not(.pg-tips) [data-tab=tips]{display:none!important}
+html.guest [data-tab=money]{display:none!important}
+.lockbox{margin-top:16px;background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:14px 16px;font-size:15px}
+.guestonly{display:none}html.guest .guestonly{display:block}
+.pgchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pgchips button,.pgchips label{min-height:36px;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.pgchips button[aria-pressed=true],.pgchips label:has(input:checked){background:#e3f3e8;border-color:#9fd0ae;color:#145230}
+.pgchips input{width:18px;height:18px;margin:0}
+.famcard{margin-top:20px;border:1.5px solid var(--line);border-radius:16px;padding:16px 18px;background:var(--card)}
+.famcard h3{font-size:19px}
+.famcard p{font-size:15px;margin:8px 0}
+.famcard .linkbox{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;word-break:break-all}
+.famcard .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.famcard input{flex:1 1 160px;min-height:44px;font-size:16px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.flink{border-top:1px solid var(--line);padding:10px 0}
+.flink b{font-size:16px}.flink small{color:var(--mute);margin-left:6px}
+.flink.off b{text-decoration:line-through;color:var(--mute)}
+.btn.decb{border-color:#9fd0ae;background:#e8f5ec;color:#145230}
+:root[data-theme=night] .btn.decb{background:#17301f;color:#9fe0b4;border-color:#2f5a3c}
+.undec{margin-left:8px;font-size:13px;min-height:34px;padding:4px 10px}
 </style>
 </head>
 <body>
+<div class="lockscr" id="lockscr"><div class="lockcard">
+  <div class="ic">⏳</div>
+  <h2 id="lockh">正在确认…<span class="en">Checking…</span></h2>
+  <p id="lockp"></p>
+  <form id="lockform" hidden><input id="lockin" autocomplete="off" placeholder="有码的话贴在这里 Code" aria-label="码 Code"><button class="btn pick" type="submit">打开 Open</button></form>
+</div></div>
+<div class="guestbar">👀 你在看朋友版：只能看，不能改<span class="en inl"> · View only</span></div>
+<button class="fab" id="markFab" type="button">⭐ 记下这里<span class="en"> Save this spot</span></button>
+<div class="spbg" id="spBg" hidden>
+  <div class="spdlg" role="dialog" aria-modal="true" aria-labelledby="spTitle">
+    <h3 id="spTitle">⭐ 记下这个地方<span class="en">Save this spot</span></h3>
+    <div class="sploc" id="spLoc"></div>
+    <label class="lb" for="spName">店名 / 这是什么<span class="en inl"> Name</span></label>
+    <input type="text" id="spName" maxlength="60" placeholder="例如：转角那间糖水店">
+    <label class="lb">是什么类型<span class="en inl"> Type</span></label>
+    <div class="sptypes" id="spTypes" role="radiogroup"></div>
+    <label class="lb" for="spNote">备注（可以不写）<span class="en inl"> Note (optional)</span></label>
+    <input type="text" id="spNote" maxlength="120" placeholder="例如：晚上再来、有卖双皮奶">
+    <div class="spbtns"><button class="btn" type="button" id="spCancel">取消<span class="en inl"> Cancel</span></button><button class="btn pick" type="button" id="spSave">⭐ 存起来<span class="en inl"> Save</span></button></div>
+  </div>
+</div>
+
 
 <header class="band hero">
   <div class="wrap">
-    <div class="langrow"><div class="lang" role="group" aria-label="语言 Language"><button type="button" data-lang="zh" aria-pressed="false">中文</button><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="both" aria-pressed="false">中英</button></div></div>
+    <div class="langrow"><div class="theme" role="group" aria-label="白天 / 夜晚 Day / Night"><button type="button" data-th="day" aria-label="白天 Day" title="白天 Day">☀️</button><button type="button" data-th="night" aria-label="夜晚 Night" title="夜晚 Night">🌙</button><button type="button" data-th="auto" aria-label="跟手机 Auto" title="跟手机 Auto">🌗</button></div><div class="lang" role="group" aria-label="语言 Language"><button type="button" data-lang="zh" aria-pressed="false">中文</button><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="both" aria-pressed="false">中英</button></div></div>
     <h1>广州行程<br>12月15日至21日<span class="en">Guangzhou Trip · 15–21 December 2026</span></h1>
     <p>逛广州、吃深圳、去佛山和顺德。<span class="en">Guangzhou, Shenzhen, Foshan and Shunde.</span></p>
     <ul class="facts">
@@ -332,8 +499,9 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
   <div class="chips" id="chips" role="tablist" aria-label="日期 Days"></div>
 </nav>
 
+<div class="netbar" id="netbar" hidden>📶 现在没有网络：行程、地图、店家资料还能看；投票、分账、标地方要等有网络。<span class="en inl"> Offline: plans, maps and places still work; votes, bills and pins need a connection.</span></div>
 <main>
-  <section class="band" id="p-plan"><div class="wrap day" id="day" aria-live="polite"></div></section>
+  <section class="band" id="p-plan"><div class="wrap" id="today"></div><div class="wrap day" id="day" aria-live="polite"></div></section>
 
   <section class="band" id="p-eat" hidden>
     <div class="wrap">
@@ -342,6 +510,7 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
         <p>每餐有 2–3 个选项，大部分是本地人去的老店和米其林必比登小店。多数票的就去那家。可以随时改票。<b>请在 12/13 前投完</b>，之后就会按结果订位。<span class="en">Please vote by 13 Dec so bookings can be made. Each meal has 2–3 choices, mostly local favourites and Michelin Bib Gourmand spots. The most votes wins. You can change your vote any time.</span></p>
       </div>
       <p class="vleg">🏠 <b>本地人多</b><span class="en inl"> Mostly locals</span>　👥 <b>本地人游客都有</b><span class="en inl"> Both</span>　📸 <b>游客比较多</b><span class="en inl"> Mostly tourists</span></p>
+      <div class="lockbox guestonly">🔒 投票只限家人。这里可以看每一餐有哪些餐厅可以选。<span class="en">Voting is for family only. You can still see the restaurant options.</span></div>
       <div class="who">
         <label for="voter">你的名字（只用来记票）<span class="en">Your name (just for counting votes)</span><input id="voter" autocomplete="nickname" maxlength="20" placeholder="例如 Uncle / Ah Mei"></label>
         <button class="btn pick" id="saveName" type="button">确定 Save</button>
@@ -358,11 +527,16 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
         <p>按类别看全部的店，会显示现在有没有开。按「📍 我在哪」会按距离排，最近的在最上面。<span class="en">Browse every place by category and see what’s open now. Tap “Where am I” to sort by distance.</span></p>
       </div>
       <div class="nowbar" id="nowbar"></div>
+      <div class="exsearch"><input type="search" id="exQ" enterkeyhint="search" autocomplete="off" placeholder="🔍 搜店名、菜名、#标签，或贴 Google 地图链接 / 坐标" aria-label="搜索 Search"></div>
+      <div id="exQres"></div>
       <div class="excats" id="excats" role="radiogroup" aria-label="类别 Category"></div>
       <div class="exfilters">
         <label><input type="checkbox" id="fOpen"> 只看现在营业<span class="en inl"> Open now</span></label>
         <label><input type="checkbox" id="fLocal"> 只看本地人多<span class="en inl"> Mostly locals</span></label>
+        <label><input type="checkbox" id="fHeart"> 只看一定要去 ❤️<span class="en inl"> Must-go only</span></label>
+        <label><input type="checkbox" id="fHideV"> 不看去过的<span class="en inl"> Hide visited</span></label>
       </div>
+      <div class="extags" id="extags"></div>
       <button class="btn pick locate" id="locate" type="button">📍 我在哪 Where am I</button>
       <div id="exmsg"></div>
       <div id="exmap" class="map" role="img" aria-label="店家地图 Map of places"></div>
@@ -419,6 +593,20 @@ footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;text-ali
   <section class="band tips" id="p-tips" hidden>
     <div class="wrap">
       <h2>出门前看一看<span class="en">Good to know</span></h2>
+      <div class="famcard famonly" id="famcard" hidden>
+        <h3>🔗 分享链接<span class="en">Share links</span></h3>
+        <div id="famlinks"></div>
+      </div>
+      <div class="offcard" id="offcard">
+        <h3>📶 没网络也能用<span class="en">Works offline</span></h3>
+        <p>打开过的网页和看过的地图会存在手机里。出发前按下面的按钮，把广州、深圳、佛山顺德的地图先存起来（大约 10 MB，最好用 WiFi），没网络或网络很慢时地图也能看。投票、分账、标地方和网上搜索还是要网络。<span class="en">Pages and maps you have opened are kept on your phone. Tap below to save the Guangzhou, Shenzhen and Foshan maps before you go (about 10 MB, best on Wi-Fi). Votes, bills, pins and web search still need a connection.</span></p>
+        <div class="row"><button class="btn pick" type="button" id="offSave">⬇️ 保存地图（离线用）<span class="en inl"> Save maps for offline</span></button></div>
+        <p class="exm" id="offMsg"></p>
+        <h3 style="margin-top:14px">📱 放到手机桌面<span class="en">Add to home screen</span></h3>
+        <p>iPhone：用 Safari 打开 → 按下面的「分享」⬆️ → 「添加到主屏幕」。Android：用 Chrome 打开 → 右上角 ⋮ → 「添加到主屏幕 / 安装应用」。之后像 App 一样打开。<span class="en">iPhone: Safari → Share → Add to Home Screen. Android: Chrome → ⋮ → Add to Home screen / Install app.</span></p>
+        <h3 style="margin-top:14px">🌙 白天 / 夜晚<span class="en">Day / Night look</span></h3>
+        <div class="row"><div class="theme2" role="group"><button type="button" data-th="day">☀️ 白天<span class="en inl"> Day</span></button><button type="button" data-th="night">🌙 夜晚<span class="en inl"> Night</span></button><button type="button" data-th="auto">🌗 跟手机<span class="en inl"> Auto</span></button></div></div>
+      </div>
       <div class="sos">
         <h3>🆘 紧急电话<span class="en">Emergency numbers</span></h3>
         <div class="sosnum">
@@ -531,13 +719,24 @@ const en=s=>s?`<span class="en">${esc(s)}</span>`:'';
 const VIBE={local:['🏠','本地人多','Mostly locals'],mix:['👥','本地人游客都有','Locals and tourists'],tourist:['📸','游客比较多','Mostly tourists']};
 const vibeTag=v=>VIBE[v]?`<span class="vibe v-${v}">${VIBE[v][0]} ${B(VIBE[v][1],VIBE[v][2])}</span>`:'';
 const B=(z,e)=>`<span class="zh">${z}</span><span class="en inl"> ${e}</span>`;
+const ZE=(z,e)=>e?`<span class="zh">${esc(z)}</span><span class="en">${esc(e)}</span>`:esc(z);
+const ZI=(z,e)=>e?`<span class="zh">${esc(z)}</span><span class="en inl"> ${esc(e)}</span>`:esc(z);
+const ADDR=(z,e)=>`<span class="addr">${esc(z)}</span>${e?`<span class="en">${esc(e)}</span>`:''}`;
+function priceEn(p){if(!p||p==='—')return '';const W={'看海鲜时价':'Seafood at market price','看款式，先问价':'Depends on the design — ask first','偏贵，先问价':'Pricey — ask first','先问价':'Ask the price first','批发价，要砍价':'Wholesale prices — bargain','批发价':'Wholesale prices','便宜':'Cheap'};if(W[p])return W[p];
+  const e=p.replace(/^头疗约\s*/,'Head spa about ').replace(/^双人团购\s*/,'Group deal for 2: ').replace(/^约\s*/,'About ').replace(/\s*以内$/,' or less').replace(/\s*一只$/,' each').replace(/\s*一盅$/,' a bowl');return /[\u4e00-\u9fff]/.test(e)?'':e}
+const PR=p=>ZI(p,priceEn(p));
 const amapUrl=(kw,city)=>`https://uri.amap.com/search?keyword=${encodeURIComponent(kw)}&city=${encodeURIComponent(city||'广州')}&callnative=1`;
 const amapBtn=(kw,city)=>`<a class="btn amap" href="${amapUrl(kw,city)}" target="_blank" rel="noopener">📍 ${B('高德','Map')}</a>`;
 const now=new Date();
 const todayStr=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-const tiles=()=>{ // OpenFreeMap Positron (no key); falls back to standard OSM tiles
-  try{ if(window.maplibregl&&L.maplibreGL&&maplibregl.supported!==false)
-    return L.maplibreGL({style:'https://tiles.openfreemap.org/styles/positron',attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © OpenStreetMap contributors'}); }catch(e){}
+const STY_DAY='https://tiles.openfreemap.org/styles/positron',STY_NIGHT='https://tiles.openfreemap.org/styles/dark';
+let darkFailed=false;const glLayers=[];
+const isNight=()=>document.documentElement.dataset.theme==='night';
+const styleUrl=()=>isNight()&&!darkFailed?STY_NIGHT:STY_DAY;
+function watchGl(layer){glLayers.push(layer);layer.on('add',()=>{try{const gl=layer.getMaplibreMap();if(gl&&!gl._gzw){gl._gzw=1;gl.on('error',e=>{const m=String((e&&e.error&&(e.error.message||e.error.status))||'');if(isNight()&&!darkFailed&&/styles\/dark|404|Failed to fetch|style/i.test(m+(e.error&&e.error.url||''))){darkFailed=true;document.documentElement.classList.add('mapdim');glLayers.forEach(l=>{try{l.getMaplibreMap().setStyle(STY_DAY)}catch(_){}})}})}}catch(_){}})}
+const tiles=()=>{ // OpenFreeMap Positron by day, Dark at night (no key); falls back to standard OSM tiles
+  try{ if(window.maplibregl&&L.maplibreGL&&maplibregl.supported!==false){
+    const ly=L.maplibreGL({style:styleUrl(),attribution:'<a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles © OpenStreetMap contributors'});watchGl(ly);return ly} }catch(e){}
   return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
 };
 const MEALS_=typeof MEALS!=='undefined'?MEALS:[];
@@ -547,11 +746,13 @@ const tabBtns=[...document.querySelectorAll('.tabrow button')];
 const chips=document.getElementById('chips');
 let tab='plan', dayId=null, map=null;
 function showTab(t){
+  if(document.documentElement.classList.contains('guest')&&!rolePages.includes(t))t='plan';
   tab=t;
   tabBtns.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
   ['plan','eat','near','money','tips'].forEach(x=>document.getElementById('p-'+x).hidden=x!==t);
   chips.hidden=t!=='plan';
   if(t==='plan'&&map)setTimeout(()=>map.invalidateSize(),50);
+  if(t==='plan'&&typeof renderToday==='function')renderToday();
   if(t==='eat')loadVotes();
   if(t==='money')loadMoney();
   if(t==='near')setTimeout(renderExplore,30);
@@ -606,8 +807,8 @@ function declutter(m){ // hide labels that overlap an earlier one (dot stays tap
     ls.forEach(l=>{l.classList.remove('hid');const r=l.getBoundingClientRect();if(!r.width)return;
       if(kept.some(k=>!(r.right<k.left+2||r.left>k.right-2||r.bottom<k.top+2||r.top>k.bottom-2)))l.classList.add('hid');else kept.push(r)})};
   m.on('zoomend moveend resize',run);setTimeout(run,50)}
-function newMap(overview){ if(map){map.remove();map=null} 
-  map=L.map('map',{scrollWheelZoom:false,touchZoom:true,doubleClickZoom:true,zoomSnap:.5}); tiles().addTo(map);
+function newMap(overview){ if(map){for(let i=metroMaps.length-1;i>=0;i--)if(metroMaps[i].mp===map)metroMaps.splice(i,1);map.remove();map=null} 
+  map=L.map('map',{scrollWheelZoom:false,touchZoom:true,doubleClickZoom:true,zoomSnap:.5}); tiles().addTo(map); addMetro(map);
   const el=document.getElementById('map'), m=map;
   if(overview){el.classList.add('ov');const z=()=>el.classList.toggle('zin',m.getZoom()>=13);m.on('zoomend',z);setTimeout(z,0)}
   const Fs=L.Control.extend({options:{position:'topright'},onAdd(){const b=L.DomUtil.create('button','fsbtn');b.type='button';b.innerHTML='⬆ 放大地图 Bigger';
@@ -689,7 +890,13 @@ dayEl.addEventListener('click',e=>{const b=e.target.closest('[data-meal]');if(b)
 
 /* ---------- voting ---------- */
 const CFG=window.TRIP_CONFIG||{};
-const sb=(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+/* 🔒 家人码 / 朋友链接：链接里的 #k=xxx 会存在手机里 */
+let tripCode='';try{tripCode=localStorage.getItem('gz_code')||''}catch(e){}
+{const hm=location.hash.match(/(?:^#|&)k=([^&]+)/);if(hm){tripCode=decodeURIComponent(hm[1]).trim();try{localStorage.setItem('gz_code',tripCode)}catch(e){}
+  const rest=location.hash.slice(1).split('&').filter(x=>!/^k=/.test(x)).join('&');history.replaceState(null,'',location.pathname+location.search+(rest?'#'+rest:''))}}
+let role=null,rolePages=['plan'];
+const isFam=()=>role==='family'||role==='admin';
+const sb=(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase)?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{global:{headers:{'x-trip-code':tripCode||'-'}}}):null;
 let votes=[]; // {meal_id, option, voter}
 const voterIn=document.getElementById('voter'), vstate=document.getElementById('vstate');
 let voter='';try{voter=localStorage.getItem('gz_voter')||''}catch(e){}
@@ -718,22 +925,28 @@ function renderMeals(){
     MEALS_.filter(m=>m.day===d.id).map(m=>{
       const c=tally(m), total=Object.values(c).reduce((a,b)=>a+b.length,0), l=leader(m);
       const mine=(votes.find(v=>v.meal_id===m.id&&v.voter===voter)||{}).option;
-      return `<article class="meal" id="meal-${m.id}"><h4>${esc(m.time)}　${esc(m.zh)}${en(m.en)}</h4><div class="area">📍 ${esc(m.area)}</div>
-      <span class="status ${l.done?'done':(l.best&&l.keys.length===1?'lead':'')}">${leadText(m)}</span>
+      return `<article class="meal" id="meal-${m.id}"><h4>${esc(m.time)}　${esc(m.zh)}${en(m.en)}</h4><div class="area">📍 ${ZI(m.area,m.area_en)}</div>
+      <span class="status ${l.done?'done':(l.best&&l.keys.length===1?'lead':'')}">${leadText(m)}</span>${decOk&&m.decided&&!m._fd?`<button class="btn undec famonly" type="button" data-undec="${m.id}">↩ ${B('取消决定','Undo')}</button>`:''}
       <div class="opts">${m.options.map(o=>{
         const n=c[o.key].length, pct=total?Math.round(n/total*100):0, isTop=!l.done&&l.best&&l.keys.includes(o.key)&&n>0;
         return `<div class="opt ${mine===o.key?'mine':''} ${isTop?'top':''}">
-        <div class="otop"><span class="letter">${esc(o.key)}</span><div class="oname">${esc(o.name)}${en(o.en)}<div><span class="otag ${/必比登|米其林/.test(o.tag)?'bib':''}">${esc(o.tag)}</span>${vibeTag(o.vibe)}</div></div></div>
+        <div class="otop"><span class="letter">${esc(o.key)}</span><div class="oname">${esc(o.name)}${en(o.en)}<div><span class="otag ${/必比登|米其林/.test(o.tag)?'bib':''}">${ZI(o.tag,o.tag_en)}</span>${vibeTag(o.vibe)}</div></div></div>
         <dl><dt>${B('吃什么','Dishes')}</dt><dd>${esc(o.dishes)}${en(o.dishes_en)}</dd>
-        <dt>${B('每人大约','Per person')}</dt><dd>${esc(o.price)}</dd>
-        <dt>${B('地址','Address')}</dt><dd>${esc(o.addr)}</dd></dl>
-        ${o.note?`<div class="onote">💡 ${esc(o.note)}</div>`:''}
+        <dt>${B('每人大约','Per person')}</dt><dd>${PR(o.price)}</dd>
+        <dt>${B('地址','Address')}</dt><dd>${ADDR(o.addr,o.addr_en)}</dd></dl>
+        ${o.note?`<div class="onote">💡 ${ZE(o.note,o.note_en)}</div>`:''}
         ${m.decided?'':`<div class="bar"><i style="width:${pct}%"></i></div><div class="cnt">${n} ${B('票','votes')}${n?'：'+c[o.key].map(esc).join('、'):''}</div>`}
-        <div class="oacts">${m.decided?'':`<button class="btn pick" data-m="${m.id}" data-o="${o.key}" ${sb?'':'disabled'}>${mine===o.key?'✓ '+B('我投了','My vote'):B('投这家','Vote')}</button>`}${amapBtn(o.amap,o.city)}</div>
+        <div class="oacts">${m.decided?'':`<button class="btn pick" data-m="${m.id}" data-o="${o.key}" ${sb?'':'disabled'}>${mine===o.key?'✓ '+B('我投了','My vote'):B('投这家','Vote')}</button>`}${amapBtn(o.amap,o.city)}${decOk&&!m.decided?`<button class="btn decb famonly" type="button" data-dm="${m.id}" data-do="${o.key}">✅ ${B('定这家','Book this')}</button>`:''}</div>
         </div>`}).join('')}</div></article>`}).join('')}</div>`).join('');
   document.querySelectorAll('[data-lead]').forEach(el=>{const m=MEALS_.find(x=>x.id===el.dataset.lead);if(m)el.innerHTML=leadText(m)});
 }
 document.getElementById('meals').addEventListener('click',async e=>{
+  const dc=e.target.closest('[data-dm]');if(dc){const m=MEALS_.find(x=>x.id===dc.dataset.dm),o=m&&m.options.find(x=>x.key===dc.dataset.do);if(!o)return;
+    if(!confirm(`这一餐定「${o.name}」？全家都会看到「已决定」，投票会关掉。\nBook this one for the meal?`))return;
+    const {error}=await sb.from('meal_decisions').upsert({meal_id:m.id,option:o.key,decided_at:new Date().toISOString()});
+    if(error)state('没定成功，请检查网络再试。<br>Couldn’t save, check your connection.');loadVotes();return}
+  const ud=e.target.closest('[data-undec]');if(ud){if(!confirm('取消这一餐的决定，重新投票？\nUndo and reopen voting?'))return;
+    const {error}=await sb.from('meal_decisions').delete().eq('meal_id',ud.dataset.undec);if(error)state('没成功，请检查网络再试。<br>Couldn’t undo, check your connection.');loadVotes();return}
   const b=e.target.closest('.pick');if(!b||b.disabled)return;
   if(!voter){state('请先在上面写你的名字，按「确定」。<br>Please type your name above and tap Save first.');voterIn.focus();voterIn.scrollIntoView({behavior:'smooth',block:'center'});return}
   const m=b.dataset.m,o=b.dataset.o;
@@ -742,13 +955,16 @@ document.getElementById('meals').addEventListener('click',async e=>{
   const {error}=await sb.from('votes').upsert({meal_id:m,option:o,voter},{onConflict:'meal_id,voter'});
   if(error){votes=prev;renderMeals();state('投票没成功，请检查网络再试一次。<br>Vote failed. Check your connection and try again.')}
 });
-let loading=false;
+let loading=false,decOk=false;
+MEALS_.forEach(m=>{m._fd=m.decided});
 async function loadVotes(){
   if(!sb){state('投票功能还没开启，现在只能看选项。<br>Voting is not switched on yet — you can still look at the options.');renderMeals();return}
+  if(!isFam()){renderMeals();return}
   if(!voter)state('👆 先写你的名字，再按每一餐你想去的那家。<br>Type your name first, then tap the place you like for each meal.');
   if(loading)return;loading=true;
-  const {data,error}=await sb.from('votes').select('meal_id,option,voter');loading=false;
+  const [{data,error},dq]=await Promise.all([sb.from('votes').select('meal_id,option,voter'),sb.from('meal_decisions').select('meal_id,option')]);loading=false;
   if(error){state('暂时读不到票数，等一下再试。<br>Can’t load votes right now, try again later.')}else votes=data||[];
+  if(!dq.error&&Array.isArray(dq.data)){decOk=true;const dm={};dq.data.forEach(r=>dm[r.meal_id]=r.option);MEALS_.forEach(m=>{const v=dm[m.id]||m._fd;if(v)m.decided=v;else delete m.decided})}
   renderMeals(); if(tab==='plan'&&dayId)renderDayLeadOnly();
 }
 function renderDayLeadOnly(){document.querySelectorAll('[data-lead]').forEach(el=>{const m=MEALS_.find(x=>x.id===el.dataset.lead);if(m)el.innerHTML=leadText(m)})}
@@ -762,11 +978,14 @@ function openMeal(id){
 
 /* ---------- explore ---------- */
 const USEFUL=[['🚻 厕所 Toilet','公共厕所'],['🔋 充电宝 Power bank','充电宝'],['🏪 便利店 Store','便利店'],['💊 药房 Pharmacy','药店'],['🚇 地铁站 Metro','地铁站'],['🏧 ATM','ATM']];
-const MORE_KW={all:[['🍜 美食','美食'],['🥟 早茶','早茶'],['🍮 糖水','糖水'],['🧋 奶茶','奶茶']],dimsum:[['🥟 早茶','早茶'],['🥟 点心','点心']],meal:[['🍲 粤菜','粤菜'],['🍜 美食','美食']],claypot:[['🍚 煲仔饭','煲仔饭'],['🔥 啫啫煲','啫啫煲']],noodle:[['🍥 肠粉','肠粉'],['🍜 云吞面','云吞面']],dessert:[['🍮 糖水','糖水'],['🍧 甜品','甜品'],['🥛 双皮奶','双皮奶']],snack:[['🍡 小吃','小吃']],drink:[['🧋 奶茶','奶茶'],['☕ 咖啡','咖啡'],['🍵 凉茶','凉茶']],gift:[['🎁 手信','手信'],['🥮 饼店','饼店']],shop:[['🛍️ 商场','商场'],['🏬 超市','超市']]};
+const MORE_KW={all:[['🍜 美食','美食'],['🥟 早茶','早茶'],['🍮 糖水','糖水'],['🧋 奶茶','奶茶']],dimsum:[['🥟 早茶','早茶'],['🥟 点心','点心']],meal:[['🍲 粤菜','粤菜'],['🍜 美食','美食']],claypot:[['🍚 煲仔饭','煲仔饭'],['🔥 啫啫煲','啫啫煲']],noodle:[['🍥 肠粉','肠粉'],['🍜 云吞面','云吞面']],dessert:[['🍮 糖水','糖水'],['🍧 甜品','甜品'],['🥛 双皮奶','双皮奶']],snack:[['🍡 小吃','小吃']],drink:[['🧋 奶茶','奶茶'],['☕ 咖啡','咖啡'],['🍵 凉茶','凉茶']],gift:[['🎁 手信','手信'],['🥮 饼店','饼店']],shop:[['🛍️ 商场','商场'],['🏬 超市','超市']],late:[['🌙 宵夜','宵夜'],['🍲 砂锅粥','砂锅粥'],['🍢 烧烤','烧烤']],nails:[['💅 美甲','美甲'],['👁️ 美睫','美睫']],hair:[['💇 理发','理发店'],['💆 洗头头疗','头疗'],['✂️ 男士理发','男士理发']]};
 const DP_CITY={'广州':4,'深圳':7,'佛山':208};
 const CATS=(typeof EXPLORE_CATS!=='undefined'?EXPLORE_CATS:[]);
-const CATC={dimsum:'#a11d1a',meal:'#b8610a',claypot:'#7a3e00',noodle:'#1f4fa8',dessert:'#b0336b',snack:'#6a3d9a',drink:'#0f7c86',gift:'#1d6b3a',shop:'#555'};
-const catOf=id=>CATS.find(c=>c.id===id)||{icon:'📍',zh:'',en:''};
+const CATC={dimsum:'#a11d1a',meal:'#b8610a',claypot:'#7a3e00',noodle:'#1f4fa8',dessert:'#b0336b',snack:'#6a3d9a',drink:'#0f7c86',gift:'#1d6b3a',shop:'#555',late:'#2b2d6e',nails:'#c2185b',hair:'#5d4037',mine:'#d4a017',other:'#7a6a3a'};
+const navUrl=sp=>{const [la,ln]=toGcj(sp.lat,sp.lng);return `https://uri.amap.com/navigation?to=${ln.toFixed(6)},${la.toFixed(6)},${encodeURIComponent(sp.name)}&mode=walk&policy=1&coordinate=gaode&callnative=1`};
+const markerUrl=sp=>{const [la,ln]=toGcj(sp.lat,sp.lng);return `https://uri.amap.com/marker?position=${ln.toFixed(6)},${la.toFixed(6)}&name=${encodeURIComponent(sp.name)}&coordinate=gaode&callnative=1`};
+const CATS_X=CATS.concat([{id:'other',icon:'📌',zh:'其他',en:'Other'}]);
+const catOf=id=>CATS_X.find(c=>c.id===id)||{icon:'📍',zh:'',en:''};
 let here=null, exCat='all', exMap=null, exLayer=null, meMk=null, exMk={};
 function outOfChina(lat,lng){return lng<72.004||lng>137.8347||lat<0.8293||lat>55.8271}
 function tLat(x,y){let r=-100+2*x+3*y+.2*y*y+.1*x*y+.2*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(y*Math.PI)+40*Math.sin(y/3*Math.PI))*2/3;r+=(160*Math.sin(y/12*Math.PI)+320*Math.sin(y*Math.PI/30))*2/3;return r}
@@ -793,10 +1012,10 @@ const EX_ALL=(()=>{
     if(o.nonear||!o.ecat)return;
     const ex=out.find(x=>x.kw===o.amap||x.name===o.name);
     const day=D.find(d=>d.id===m.day);
-    const ref={meal:m.id,label:`${day?day.date:''} ${m.zh}`};
+    const ref={meal:m.id,label:`${day?day.date:''} ${m.zh}`,label_en:`${day?day.date:''} ${m.en||''}`};
     if(ex){(ex.meals=ex.meals||[]).push(ref);return}
     if(seen.has(o.amap))return;seen.add(o.amap);
-    out.push({id:'m_'+m.id+o.key,cat:o.ecat,name:o.name,en:o.en,area:o.addr,city:o.city,lat:o.lat,lng:o.lng,approx:o.approx,hours:o.hours||null,vibe:o.vibe,price:o.price,order:o.dishes,says:o.note||'',kw:o.amap,meals:[ref]});
+    out.push({id:'m_'+m.id+o.key,cat:o.ecat,name:o.name,en:o.en,area:o.addr,area_en:o.addr_en,city:o.city,lat:o.lat,lng:o.lng,approx:o.approx,hours:o.hours||null,vibe:o.vibe,price:o.price,order:o.dishes,order_en:o.dishes_en,says:o.note||'',says_en:o.note_en||'',kw:o.amap,meals:[ref]});
   }));
   return out;
 })();
@@ -825,74 +1044,157 @@ function timeSuggest(now){
   if(t<840)return {zh:'午饭时间',en:'Lunch time',cats:['meal','claypot','noodle','dimsum']};
   if(t<1020)return {zh:'下午茶时间（有些茶楼 2 点后点心打折）',en:'Afternoon tea (some teahouses discount after 2pm)',cats:['dessert','drink','snack','dimsum']};
   if(t<1260)return {zh:'晚饭时间',en:'Dinner time',cats:['meal','claypot','dimsum']};
-  return {zh:'宵夜时间',en:'Late-night snacks',cats:['dessert','snack','noodle']};
+  return {zh:'宵夜时间',en:'Late-night snacks',cats:['late','dessert','snack']};
 }
 /* --- links --- */
 const xhsUrl=kw=>`https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(kw)}`;
 const dpUrl=(kw,city)=>`https://www.dianping.com/search/keyword/${DP_CITY[city]||4}/0_${encodeURIComponent(kw)}`;
 const ggUrl=(name,city)=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name+' '+(city||'广州'))}`;
 /* --- render --- */
-const fOpen=document.getElementById('fOpen'),fLocal=document.getElementById('fLocal');
+const fOpen=document.getElementById('fOpen'),fLocal=document.getElementById('fLocal'),fHeart=document.getElementById('fHeart'),fHideV=document.getElementById('fHideV'),exQ=document.getElementById('exQ');
+let exTag='';
+/* per-phone marks: visited / must-go / tags */
+let marks={};try{marks=JSON.parse(localStorage.getItem('gz_marks')||'{}')||{}}catch(e){marks={}}
+const saveMarks=()=>{try{localStorage.setItem('gz_marks',JSON.stringify(marks))}catch(e){}};
+const mkOf=id=>marks[id]||{};
+function setMark(id,k,v){const m=Object.assign({},marks[id]);if(v&&(!Array.isArray(v)||v.length))m[k]=v;else delete m[k];if(Object.keys(m).length)marks[id]=m;else delete marks[id];saveMarks()}
+const allTags=()=>[...new Set(Object.values(marks).flatMap(m=>m.tags||[]))].sort();
+
+/* shared spots (Supabase table "spots", cached on the phone) */
+const OLD_T={eat:'meal',beauty:'nails',drink:'drink',dessert:'dessert',snack:'snack',shop:'shop',other:'other'};
+let spots=[],spDel=[],spotsOnline=false;
+try{spots=(JSON.parse(localStorage.getItem('gz_spots')||'[]')||[]).map(s=>{if(s.type&&!s.cat){s.cat=OLD_T[s.type]||'other';delete s.type}if(!s.synced&&s.pending===undefined)s.pending=true;delete s.synced;return s})}catch(e){spots=[]}
+try{spDel=JSON.parse(localStorage.getItem('gz_spots_del')||'[]')||[]}catch(e){spDel=[]}
+const saveSpots=()=>{try{localStorage.setItem('gz_spots',JSON.stringify(spots));localStorage.setItem('gz_spots_del',JSON.stringify(spDel));return true}catch(e){return false}};
+let spSyncing=null;
+function syncSpots(){
+  if(!sb||!isFam())return Promise.resolve();
+  if(spSyncing)return spSyncing;
+  spSyncing=(async()=>{try{
+    for(const sp of spots.filter(s=>s.pending)){
+      const {error}=await sb.from('spots').upsert({id:sp.id,name:sp.name,cat:sp.cat,note:sp.note||'',lat:sp.lat,lng:sp.lng,acc:sp.acc??null,updated_at:new Date().toISOString()});
+      if(!error)delete sp.pending;
+    }
+    for(const id of [...spDel]){const {error}=await sb.from('spots').delete().eq('id',id);if(!error)spDel=spDel.filter(x=>x!==id)}
+    const {data,error}=await sb.from('spots').select('*').order('created_at',{ascending:true});
+    if(!error&&Array.isArray(data)){
+      const pend=spots.filter(s=>s.pending);
+      spots=data.filter(r=>!spDel.includes(r.id)).map(r=>({id:r.id,name:r.name,cat:r.cat,note:r.note||'',lat:r.lat,lng:r.lng,acc:r.acc,t:Date.parse(r.created_at)||Date.now()}));
+      pend.forEach(p=>{const i=spots.findIndex(s=>s.id===p.id);if(i>=0)spots[i]=p;else spots.push(p)});
+      spotsOnline=true;
+    }else spotsOnline=false;
+    saveSpots();
+  }catch(e){spotsOnline=false}finally{spSyncing=null;if(tab==='near')renderExplore()}})();
+  return spSyncing;
+}
+if(sb){try{sb.channel('spots').on('postgres_changes',{event:'*',schema:'public',table:'spots'},()=>syncSpots()).subscribe()}catch(e){}}
+window.addEventListener('online',()=>syncSpots());
+const validCat=c=>CATS_X.some(x=>x.id===c)?c:'other';
+function spotItems(){return spots.map(sp=>({id:'sp_'+sp.id,spot:sp,cat:validCat(sp.cat),name:sp.name,en:'',note:sp.note,lat:sp.lat,lng:sp.lng,hours:null,kw:sp.name}))}
+
+function matchQ(x,q){
+  if(!q)return true;
+  const tags=(mkOf(x.id).tags||[]);
+  if(q.startsWith('#')){const t=q.slice(1).trim().toLowerCase();return !t||tags.some(g=>g.toLowerCase().includes(t))}
+  const hay=[x.name,x.en,x.area,x.order,x.says,x.note,x.kw,catOf(x.cat).zh,tags.join(' ')].join(' ').toLowerCase();
+  return q.toLowerCase().split(/\s+/).every(w=>hay.includes(w));
+}
 function exFiltered(now){
-  let R=EX_ALL.filter(x=>exCat==='all'||x.cat===exCat);
-  if(fLocal.checked)R=R.filter(x=>x.vibe==='local');
-  R=R.map(x=>Object.assign(x,{_st:openState(x.hours,now),_d:(here&&x.lat)?distM(here.lat,here.lng,x.lat,x.lng):null}));
-  if(fOpen.checked)R=R.filter(x=>x._st.k==='open'||x._st.k==='closing');
+  const q=(exQ.value||'').trim();
+  const isCoordQ=!!parseGeo(q);
+  let R=EX_ALL.concat(spotItems()).filter(x=>exCat==='all'?true:exCat==='mine'?!!x.spot:x.cat===exCat);
+  if(fLocal.checked)R=R.filter(x=>x.vibe==='local'||x.spot);
+  if(fHeart.checked)R=R.filter(x=>mkOf(x.id).heart);
+  if(fHideV.checked)R=R.filter(x=>!mkOf(x.id).v);
+  if(exTag)R=R.filter(x=>(mkOf(x.id).tags||[]).includes(exTag));
+  if(q&&!isCoordQ)R=R.filter(x=>matchQ(x,q));
+  R=R.map(x=>Object.assign(x,{_st:x.spot?{k:'unknown',zh:'⭐ 自己标的',en:'Pinned'}:openState(x.hours,now),_d:(here&&x.lat)?distM(here.lat,here.lng,x.lat,x.lng):null}));
+  if(fOpen.checked)R=R.filter(x=>x._st.k!=='closed');
   const rank={open:0,closing:1,soon:2,unknown:3,closed:4};
-  R.sort((a,b)=>here?((a._d??1e9)-(b._d??1e9)):(rank[a._st.k]-rank[b._st.k]));
+  if(exCat==='mine'&&!here)R.sort((a,b)=>(b.spot.t||0)-(a.spot.t||0));
+  else R.sort((a,b)=>fOpen.checked?((rank[a._st.k]>2)-(rank[b._st.k]>2)||(here?(a._d??1e9)-(b._d??1e9):rank[a._st.k]-rank[b._st.k])):here?((a._d??1e9)-(b._d??1e9)):(rank[a._st.k]-rank[b._st.k]));
   return R;
 }
-function renderExplore(){
-  const now=cnNow(),sg=timeSuggest(now);
-  document.getElementById('nowbar').innerHTML=`🕒 现在广州时间 <b>${fmt(now.mins)}</b>（${WD[now.wd]||''}）· ${esc(sg.zh)}<span class="en">Now ${fmt(now.mins)} in Guangzhou · ${esc(sg.en)}</span><div class="sug">${sg.cats.map(c=>{const k=catOf(c);return `<button type="button" data-sug="${c}">${k.icon} ${esc(k.zh)}</button>`}).join('')}</div>`;
-  const counts={};EX_ALL.forEach(x=>counts[x.cat]=(counts[x.cat]||0)+1);
-  document.getElementById('excats').innerHTML=[`<button role="radio" data-c="all" aria-checked="${exCat==='all'}">🌟 全部<small>All · ${EX_ALL.length}</small></button>`].concat(CATS.map(c=>`<button role="radio" data-c="${c.id}" aria-checked="${exCat===c.id}">${c.icon} ${esc(c.zh)}<small>${esc(c.en)} · ${counts[c.id]||0}</small></button>`)).join('');
-  const R=exFiltered(now);
-  const list=document.getElementById('exlist');
-  list.innerHTML=`<p class="excount">共 ${R.length} 家${here?'，按距离排':'，营业中的排前面'}<span class="en inl"> · ${R.length} places${here?', nearest first':', open ones first'}</span></p>`+
-   (R.length?R.map(x=>{const k=catOf(x.cat);return `<article class="ex" id="ex-${esc(x.id)}">
-    <div class="exh"><span class="exi" style="color:${CATC[x.cat]||'#555'}">${k.icon}</span><div class="exn">${esc(x.name)}${en(x.en)}</div><span class="st ${x._st.k}">${esc(x._st.zh)}<span class="en"> ${esc(x._st.en)}</span></span></div>
-    <div class="tags">${vibeTag(x.vibe)}${x._d!=null?`<span class="dist">${distText(x._d)}${x.approx?' ≈':''}</span>`:''}${x.price&&x.price!=='—'?`<span class="exm">💰 ${esc(x.price)}</span>`:''}</div>
-    <dl>${x.order?`<dt>${B('推荐点什么','What to order')}</dt><dd>${esc(x.order)}</dd>`:''}<dt>${B('在哪里','Where')}</dt><dd>${esc(x.area||'')}${x.hours?` · 🕒 ${esc(x.hours.replace(',',' / '))}`:''}</dd></dl>
-    ${x.avoid?`<div class="avoid">⚠️ ${esc(x.avoid)}</div>`:''}
-    ${x.says?`<div class="says">💬 ${esc(x.says)}</div>`:''}
-    ${x.note?`<div class="onote">💡 ${esc(x.note)}</div>`:''}
+function markRow(x){const m=mkOf(x.id);return `<div class="mkrow">
+  <button type="button" class="mkb ${m.v?'on':''}" data-mk="v" data-id="${esc(x.id)}" aria-pressed="${!!m.v}">✓ ${B('去过了','Been')}</button>
+  <button type="button" class="mkb heart ${m.heart?'on':''}" data-mk="heart" data-id="${esc(x.id)}" aria-pressed="${!!m.heart}">${m.heart?'❤️':'🤍'} ${B('一定要去','Must-go')}</button>
+  <button type="button" class="mkb" data-mk="tags" data-id="${esc(x.id)}">🏷️ ${B('标签','Tags')}</button>
+  ${(m.tags||[]).map(t=>`<button type="button" class="tagchip" data-tagf="${esc(t)}">#${esc(t)}</button>`).join('')}
+</div>`}
+function exCard(x){
+  if(x.spot)return spotCard(x);
+  const k=catOf(x.cat),m=mkOf(x.id);return `<article class="ex ${m.v?'been':''}" id="ex-${esc(x.id)}">
+    <div class="exh"><span class="exi" style="color:${CATC[x.cat]||'#555'}">${k.icon}</span><div class="exn">${m.heart?'❤️ ':''}${esc(x.name)}${en(x.en)}</div><span class="st ${x._st.k}">${esc(x._st.zh)}<span class="en"> ${esc(x._st.en)}</span></span></div>
+    <div class="tags">${vibeTag(x.vibe)}${x._d!=null?`<span class="dist">${distText(x._d)}${x.approx?' ≈':''}</span>`:''}${x.price&&x.price!=='—'?`<span class="exm">💰 ${PR(x.price)}</span>`:''}${m.v?`<span class="exm">✓ ${B('去过了','Been')}</span>`:''}</div>
+    <dl>${x.order?`<dt>${B('推荐点什么','What to order')}</dt><dd>${ZE(x.order,x.order_en)}</dd>`:''}<dt>${B('在哪里','Where')}</dt><dd>${ADDR(x.area||'',x.area_en)}${x.hours?`<span class="hrs">🕒 ${esc(x.hours.replace(',',' / '))}</span>`:''}</dd></dl>
+    ${x.avoid?`<div class="avoid">⚠️ ${ZE(x.avoid,x.avoid_en)}</div>`:''}
+    ${x.says?`<div class="says">💬 ${ZE(x.says,x.says_en)}</div>`:''}
+    ${x.note?`<div class="onote">💡 ${ZE(x.note,x.note_en)}</div>`:''}
     <div class="links">
       <a class="btn amap" href="${amapUrl(x.kw,x.city)}" target="_blank" rel="noopener">📍 高德</a>
       <a class="btn xhs" href="${xhsUrl(x.kw.split(' ')[0]+' '+(x.city||''))}" target="_blank" rel="noopener">📕 小红书</a>
       <a class="btn dp" href="${dpUrl(x.kw,x.city)}" target="_blank" rel="noopener">⭐ 大众点评</a>
       <a class="btn gg" href="${ggUrl(x.name.replace(/（.*?）/g,''),x.city)}" target="_blank" rel="noopener">G Google</a>
       ${x.lat?`<button class="btn onmap" type="button" data-onmap="${esc(x.id)}">🗺️ ${B('地图','Map')}</button>`:''}
-      ${(x.meals||[]).map(r=>`<button class="btn vote" type="button" data-meal="${r.meal}">🗳️ ${esc(r.label)}</button>`).join('')}
-    </div></article>`}).join(''):`<p class="exm">${B('现在没有符合的店，取消上面的勾选试试。','Nothing matches — try unticking the filters above.')}</p>`);
+      ${(x.meals||[]).map(r=>`<button class="btn vote" type="button" data-meal="${r.meal}">🗳️ ${ZI(r.label,r.label_en)}</button>`).join('')}
+    </div>${markRow(x)}</article>`}
+function renderExplore(){
+  const now=cnNow(),sg=timeSuggest(now);
+  document.getElementById('nowbar').innerHTML=`🕒 现在广州时间 <b>${fmt(now.mins)}</b>（${WD[now.wd]||''}）· ${esc(sg.zh)}<span class="en">Now ${fmt(now.mins)} in Guangzhou · ${esc(sg.en)}</span><div class="sug">${sg.cats.map(c=>{const k=catOf(c);return `<button type="button" data-sug="${c}">${k.icon} ${esc(k.zh)}</button>`}).join('')}</div>`;
+  const SI=spotItems(),counts={};EX_ALL.concat(SI).forEach(x=>counts[x.cat]=(counts[x.cat]||0)+1);
+  document.getElementById('excats').innerHTML=[`<button role="radio" data-c="all" aria-checked="${exCat==='all'}">🌟 全部<small>All · ${EX_ALL.length+SI.length}</small></button>`,`<button role="radio" data-c="mine" aria-checked="${exCat==='mine'}">⭐ 大家标的<small>Pinned · ${SI.length}</small></button>`].concat(CATS_X.filter(c=>c.id!=='other'||counts.other).map(c=>`<button role="radio" data-c="${c.id}" aria-checked="${exCat===c.id}">${c.icon} ${esc(c.zh)}<small>${esc(c.en)} · ${counts[c.id]||0}</small></button>`)).join('');
+  const tags=allTags();
+  document.getElementById('extags').innerHTML=tags.length?`<span class="exm">${B('我的标签：','My tags:')}</span>`+tags.map(t=>`<button type="button" class="tagchip ${exTag===t?'on':''}" data-tagf="${esc(t)}">#${esc(t)}</button>`).join(''):'';
+  renderQ();
+  const R=exFiltered(now);
+  const list=document.getElementById('exlist');
+  const head=exCat==='mine'?`<div class="spinfo">⭐ 走路经过有兴趣的店，按右下角「⭐ 记下这里」就会存下你现在的位置，选好类别，那间店也会出现在那个类别里（没选的放「📌 其他」）。<b>全家都看得到</b>，之后按「🧭 导航过去」就能用高德走回来。${sb&&!spotsOnline?'<br>📶 现在没连上网络，先存在这支手机，有网络时会自动上传。':''}<span class="en">Tap “⭐ Save this spot” to pin where you are and pick a category. Everyone in the family can see pins. Tap “Navigate” to walk back with Amap.</span></div>`
+    :`<p class="excount">共 ${R.length} 家${here?'，按距离排':'，营业中的排前面'}${fOpen.checked?'，「时间未确认」的排在后面':''}<span class="en inl"> · ${R.length} places${here?', nearest first':', open ones first'}${fOpen.checked?', unknown hours last':''}</span></p>`;
+  list.innerHTML=head+(R.length?R.map(exCard).join(''):`<p class="exm">${exCat==='mine'?B('还没有人标过地方。','Nothing pinned yet.'):B('现在没有符合的店，取消上面的勾选或搜索试试。','Nothing matches — try clearing the filters or search.')}</p>`)
+    +(exCat==='mine'?`<button class="btn pick" type="button" data-spnew="1">⭐ ${B('记下我现在的位置','Save where I am now')}</button>`:'');
   document.getElementById('exmore').innerHTML=amapChips(MORE_KW[exCat]||MORE_KW.all);
   document.getElementById('useful').innerHTML=amapChips(USEFUL);
   renderExMap(R);
 }
-function exIcon(x){return L.divIcon({className:'',html:`<div class="exdot ${x._st&&x._st.k==='closed'?'off':''}" style="--c:${CATC[x.cat]||'#555'}">${catOf(x.cat).icon}</div>`,iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-12]})}
+function exIcon(x){const m=mkOf(x.id);return L.divIcon({className:'',html:`<div class="exdot ${x.spot?'star':''} ${m.heart?'hearted':''} ${(x._st&&x._st.k==='closed')||m.v?'off':''}" style="--c:${CATC[x.cat]||'#555'}">${x.spot?'⭐':catOf(x.cat).icon}${m.heart?'<i>❤️</i>':''}</div>`,iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-12]})}
+let exTmp=null;
 function renderExMap(Lst){
   const el=document.getElementById('exmap');
   if(!exMap){exMap=L.map(el,{scrollWheelZoom:false,zoomSnap:.5});tiles().addTo(exMap);exLayer=L.layerGroup().addTo(exMap);
     const Fs=L.Control.extend({options:{position:'topright'},onAdd(){const b=L.DomUtil.create('button','fsbtn');b.type='button';b.innerHTML='⬆ 放大地图 Bigger';L.DomEvent.disableClickPropagation(b);
       b.onclick=()=>{const on=!el.classList.contains('tall');el.classList.toggle('tall',on);b.innerHTML=on?'⬇ 缩小地图 Smaller':'⬆ 放大地图 Bigger';setTimeout(()=>exMap.invalidateSize(),150)};return b}});
-    new Fs().addTo(exMap);}
+    new Fs().addTo(exMap);addMetro(exMap);}
   exLayer.clearLayers();exMk={};
   const pts=[];
   Lst.forEach(x=>{if(!x.lat)return;pts.push([x.lat,x.lng]);
-    const mk=L.marker([x.lat,x.lng],{icon:exIcon(x)}).bindPopup(`<b>${esc(x.name)}</b><br><small>${esc(x._st.zh)}</small><br><a href="#" data-goex="${esc(x.id)}">看介绍 Details ↓</a> · <a href="${amapUrl(x.kw,x.city)}" target="_blank" rel="noopener">高德</a>`).addTo(exLayer);
+    const mk=L.marker([x.lat,x.lng],{icon:exIcon(x),zIndexOffset:x.spot?500:0}).bindPopup(x.spot?`<b>⭐ ${esc(x.name)}</b><br><small>${esc(catOf(x.cat).icon+' '+catOf(x.cat).zh)}${x.spot.note?' · '+esc(x.spot.note):''}</small><br><a href="${navUrl(x.spot)}" target="_blank" rel="noopener">🧭 导航过去 Navigate</a> · <a href="#" data-goex="${esc(x.id)}">看介绍 ↓</a>`:`<b>${esc(x.name)}</b><br><small>${esc(x._st.zh)}</small><br><a href="#" data-goex="${esc(x.id)}">看介绍 Details ↓</a> · <a href="${amapUrl(x.kw,x.city)}" target="_blank" rel="noopener">高德</a>`).addTo(exLayer);
     exMk[x.id]=mk;});
   setTimeout(()=>{exMap.invalidateSize();
     if(here){const near=pts.filter(p=>distM(here.lat,here.lng,p[0],p[1])<3000);exMap.fitBounds(near.concat([[here.lat,here.lng]]),{padding:[30,30],maxZoom:16})}
-    else if(pts.length){const gz=pts.filter(p=>p[0]>23.0&&p[0]<23.2&&p[1]>113.2&&p[1]<113.35);exMap.fitBounds(gz.length?gz:pts,{padding:[24,24],maxZoom:15})}},60);
+    else if(pts.length){const gz=pts.filter(p=>p[0]>23.0&&p[0]<23.2&&p[1]>113.2&&p[1]<113.35);exMap.fitBounds(gz.length?gz:pts,{padding:[24,24],maxZoom:15})}else exMap.setView([23.1216,113.2706],15)},60);
 }
-document.getElementById('exmap').addEventListener('click',e=>{const a=e.target.closest('[data-goex]');if(!a)return;e.preventDefault();const c=document.getElementById('ex-'+a.dataset.goex);if(c){c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),2000)}});
+document.getElementById('exmap').addEventListener('click',e=>{const a=e.target.closest('[data-goex]');if(a){e.preventDefault();const c=document.getElementById('ex-'+a.dataset.goex);if(c){c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),2000)}return}
+  const s=e.target.closest('[data-pinres]');if(s){e.preventDefault();const r=qRes[+s.dataset.pinres];if(r)openSpot(null,r)}});
 document.getElementById('excats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){exCat=b.dataset.c;renderExplore()}};
 document.getElementById('nowbar').onclick=e=>{const b=e.target.closest('[data-sug]');if(b){exCat=b.dataset.sug;renderExplore();document.getElementById('excats').scrollIntoView({behavior:'smooth',block:'start'})}};
-fOpen.onchange=renderExplore;fLocal.onchange=renderExplore;
-document.getElementById('exlist').addEventListener('click',e=>{
+[fOpen,fLocal,fHeart,fHideV].forEach(f=>f.onchange=renderExplore);
+let qT=null;exQ.addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(renderExplore,250)});
+exQ.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();exQ.blur();renderExplore()}});
+document.getElementById('extags').onclick=e=>{const t=e.target.closest('[data-tagf]');if(t){exTag=exTag===t.dataset.tagf?'':t.dataset.tagf;renderExplore()}};
+function onListClick(e){
   const v=e.target.closest('[data-meal]');if(v){openMeal(v.dataset.meal);return}
+  const sn=e.target.closest('[data-spnew]');if(sn){openSpot(null);return}
+  const se=e.target.closest('[data-spedit]');if(se){openSpot(se.dataset.spedit);return}
+  const sd=e.target.closest('[data-spdel]');if(sd){const sp=spots.find(x=>x.id===sd.dataset.spdel);if(sp&&confirm(`删除「${sp.name}」？全家都会看不到。\nDelete this pin for everyone?`)){spots=spots.filter(x=>x.id!==sp.id);if(!sp.pending||sb)spDel.push(sp.id);saveSpots();renderExplore();syncSpots()}return}
+  const tf=e.target.closest('[data-tagf]');if(tf){exTag=exTag===tf.dataset.tagf?'':tf.dataset.tagf;renderExplore();document.getElementById('excats').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const mb=e.target.closest('[data-mk]');if(mb){const id=mb.dataset.id,k=mb.dataset.mk,m=mkOf(id);
+    if(k==='tags'){const cur=(m.tags||[]).join('，');const s=prompt('标签（用逗号分开，例如：第一天, 想买手信）\nTags, separated by commas',cur);if(s===null)return;
+      setMark(id,'tags',[...new Set(s.split(/[,，、#]+/).map(t=>t.trim()).filter(Boolean).map(t=>t.slice(0,16)))])}
+    else setMark(id,k,!m[k]?1:0);
+    renderExplore();return}
   const m=e.target.closest('[data-onmap]');if(m){const mk=exMk[m.dataset.onmap];if(mk){document.getElementById('exmap').scrollIntoView({behavior:'smooth',block:'center'});exMap.setView(mk.getLatLng(),17);mk.openPopup()}}
-});
+}
+document.getElementById('exlist').addEventListener('click',onListClick);
 document.getElementById('locate').onclick=()=>{
   const btn=document.getElementById('locate'),msg=document.getElementById('exmsg');msg.innerHTML='';
   if(!navigator.geolocation){msg.innerHTML='<div class="notice">这个浏览器不能定位，可以用下面的高德按钮。<br>Location not supported — use the Amap buttons.</div>';return}
@@ -905,6 +1207,150 @@ document.getElementById('locate').onclick=()=>{
 };
 setInterval(()=>{if(tab==='near')renderExplore()},5*60*1000);
 
+/* --- search: coordinates, Google Maps links, OpenStreetMap places --- */
+let qRes=[],qWebFor='',qBusy=false,qMsg='',qGeo=null,qGeoFor='';
+function parseGeo(s){
+  if(!s)return null;s=s.trim();
+  let m=s.match(/^(-?\d{1,2}\.\d+)\s*[,，\s]\s*(-?\d{1,3}\.\d+)$/);
+  if(m)return {lat:+m[1],lng:+m[2]};
+  if(!/^https?:\/\//i.test(s))return null;
+  let d=decodeURIComponent(s);
+  const nm=(d.match(/\/place\/([^/@?]+)/)||[])[1];
+  const name=nm?nm.replace(/\+/g,' '):'';
+  m=d.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);if(m)return {lat:+m[1],lng:+m[2],name};
+  m=d.match(/[?&](?:q|query|ll|center|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);if(m)return {lat:+m[1],lng:+m[2],name};
+  m=d.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);if(m)return {lat:+m[1],lng:+m[2],name};
+  m=d.match(/\/place\/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);if(m)return {lat:+m[1],lng:+m[2],name:''};
+  return null;
+}
+const isShortLink=s=>/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)\//i.test((s||'').trim());
+async function unfurl(u){
+  if(!CFG.SUPABASE_URL)throw new Error('no supabase');
+  const r=await fetch(`${CFG.SUPABASE_URL}/functions/v1/unfurl?url=${encodeURIComponent(u)}`,{headers:{apikey:CFG.SUPABASE_ANON_KEY||''}});
+  if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(!j.url)throw new Error('no url');return j.url;
+}
+async function webSearch(q){
+  qBusy=true;qMsg='';qRes=[];qWebFor=q;renderQ();
+  const c=here||{lat:23.125,lng:113.27};
+  try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
+    const r=await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&lat=${c.lat}&lon=${c.lng}&limit=8`,{signal:ctl.signal});clearTimeout(to);
+    const j=await r.json();
+    qRes=(j.features||[]).map(f=>{const p=f.properties||{},[lng,lat]=f.geometry.coordinates;return {name:p.name||p.street||q,addr:[p.street,p.housenumber,p.district||p.locality,p.city].filter(Boolean).join(' '),lat,lng}}).filter(r=>r.lat);
+    if(!qRes.length)qMsg='网上地图找不到。可以试试换个名字，或者用高德搜。Nothing found.';
+  }catch(e){qMsg='网上地图连不上（在中国有时会很慢）。可以用下面的高德按钮搜。Couldn’t reach the map search.'}
+  qBusy=false;renderQ();
+}
+function renderQ(){
+  const box=document.getElementById('exQres'),q=(exQ.value||'').trim();
+  if(!q){box.innerHTML='';qGeo=null;return}
+  if(isShortLink(q)&&qGeoFor!==q){qGeoFor=q;qGeo=null;box.innerHTML=`<div class="qbox">⏳ 正在打开 Google 短链接… Opening the link…</div>`;
+    unfurl(q).then(u=>{qGeo=parseGeo(u);if(!qGeo)qMsg='这个链接里找不到位置。Couldn’t find a location in this link.';renderQ()})
+      .catch(()=>{qGeo=null;qMsg='短链接打不开。请在 Google 地图长按那个地点，复制坐标（例如 23.12, 113.27）贴进来；或者看 README 设定 unfurl 小工具。';renderQ()});return}
+  const g=isShortLink(q)?qGeo:parseGeo(q);
+  if(g){const r={name:g.name||'',lat:g.lat,lng:g.lng,addr:`${g.lat.toFixed(5)}, ${g.lng.toFixed(5)}`};qRes=[r];
+    box.innerHTML=`<div class="qbox">📍 ${B('找到位置','Found a location')}：${esc(r.name||r.addr)}${here?` · ${distText(distM(here.lat,here.lng,r.lat,r.lng))}`:''}
+      <div class="links"><button class="btn pick" type="button" data-pinres="0">⭐ ${B('标起来给大家看','Pin it for everyone')}</button><button class="btn" type="button" data-showres="0">🗺️ ${B('地图','Map')}</button><a class="btn amap" href="${markerUrl(r)}" target="_blank" rel="noopener">📍 高德</a></div>
+      <p class="exm">${B('Google 地图在中国的位置有时会偏几百米，到了附近再用高德确认。','Google locations in China can be a few hundred metres off — double-check in Amap.')}</p></div>`;return}
+  if(isShortLink(q)){box.innerHTML=`<div class="qbox">${esc(qMsg)}</div>`;return}
+  const web=qWebFor===q;
+  box.innerHTML=`<div class="qbox">${!web?`<button class="btn" type="button" id="qWeb">🌐 ${B(`在网上地图找「${esc(q)}」`,`Search the web map for “${esc(q)}”`)}</button> <a class="btn amap" href="${nearAmap(q)}" target="_blank" rel="noopener">📍 ${B('用高德搜','Search Amap')}</a>`
+    :qBusy?'⏳ 正在找… Searching…'
+    :(qRes.length?`<p class="exm">${B('网上地图（OpenStreetMap）的结果：','OpenStreetMap results:')}</p>`+qRes.map((r,i)=>`<div class="qres"><b>${esc(r.name)}</b><small>${esc(r.addr)}${here?' · '+distText(distM(here.lat,here.lng,r.lat,r.lng)):''}</small>
+      <div class="links"><button class="btn pick" type="button" data-pinres="${i}">⭐ ${B('标起来','Pin')}</button><button class="btn" type="button" data-showres="${i}">🗺️ ${B('地图','Map')}</button><a class="btn amap" href="${markerUrl(r)}" target="_blank" rel="noopener">📍 高德</a></div></div>`).join(''):`<p>${esc(qMsg)}</p>`)+` <a class="btn amap" href="${nearAmap(q)}" target="_blank" rel="noopener">📍 ${B('用高德搜','Search Amap')}</a>`}</div>`;
+}
+document.getElementById('exQres').addEventListener('click',e=>{
+  if(e.target.closest('#qWeb')){webSearch((exQ.value||'').trim());return}
+  const p=e.target.closest('[data-pinres]');if(p){const r=qRes[+p.dataset.pinres];if(r)openSpot(null,r);return}
+  const s=e.target.closest('[data-showres]');if(s){const r=qRes[+s.dataset.showres];if(!r)return;
+    if(exTmp)exTmp.remove();exTmp=L.marker([r.lat,r.lng],{icon:L.divIcon({className:'',html:'<div class="exdot star" style="--c:#1f4fa8">🔍</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:900}).addTo(exMap)
+      .bindPopup(`<b>${esc(r.name||r.addr)}</b><br><a href="#" data-pinres="${s.dataset.showres}">⭐ 标起来 Pin it</a>`).openPopup();
+    document.getElementById('exmap').scrollIntoView({behavior:'smooth',block:'center'});exMap.setView([r.lat,r.lng],17)}
+});
+
+/* --- metro stations layer --- */
+const METRO_=(typeof METRO!=='undefined'?METRO:[]);
+let metroOn=false;try{metroOn=localStorage.getItem('gz_metro')==='1'}catch(e){}
+const metroMaps=[];
+function metroLayerFor(mp){
+  const g=L.layerGroup();
+  METRO_.forEach(s=>{const c=L.marker([s.lat,s.lng],{icon:L.divIcon({className:'',html:'<div class="mdot">M</div>',iconSize:[16,16],iconAnchor:[8,8]}),zIndexOffset:-100});
+    c.bindTooltip(`🚇 ${s.name}`,{permanent:true,direction:'right',offset:[6,0],className:'mlbl'});
+    c.bindPopup(`<b>🚇 ${esc(s.name)}站</b><br><small>${esc(s.en)} · ${esc(s.lines)}</small><br><a href="${navUrl({name:s.name+'地铁站',lat:s.lat,lng:s.lng})}" target="_blank" rel="noopener">🧭 走路过去 Walk there</a><br><small>${B('位置是大概的，入口以高德为准','Approximate; check exits in Amap')}</small>`);
+    g.addLayer(c)});
+  const upd=()=>{const z=mp.getZoom();g.eachLayer(l=>{const t=l.getTooltip&&l.getTooltip();if(t){const el=t.getElement();if(el)el.style.display=z>=14?'':'none'}})};
+  mp.on('zoomend',upd);g.on('add',()=>setTimeout(upd,0));
+  return g;
+}
+function addMetro(mp){
+  if(!METRO_.length)return;
+  const lay=metroLayerFor(mp);const rec={mp,lay,btn:null};metroMaps.push(rec);
+  const C=L.Control.extend({options:{position:'topleft'},onAdd(){const b=L.DomUtil.create('button','fsbtn metrobtn');b.type='button';rec.btn=b;L.DomEvent.disableClickPropagation(b);
+    b.onclick=()=>{metroOn=!metroOn;try{localStorage.setItem('gz_metro',metroOn?'1':'0')}catch(e){}metroMaps.forEach(syncMetro)};return b}});
+  new C().addTo(mp);syncMetro(rec);
+}
+function syncMetro(r){if(!r.mp._loaded){if(!r.wait){r.wait=1;r.mp.whenReady(()=>{r.wait=0;syncMetro(r)})}}else if(metroOn&&!r.mp.hasLayer(r.lay))r.lay.addTo(r.mp);if(!metroOn&&r.mp.hasLayer(r.lay))r.mp.removeLayer(r.lay);if(r.btn){r.btn.innerHTML=metroOn?'🚇 地铁站 ✓':'🚇 地铁站';r.btn.setAttribute('aria-pressed',metroOn)}}
+
+/* ---------- ⭐ pins (shared with the family) ---------- */
+function spotWhen(t){try{return new Date(t).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}catch(e){return ''}}
+function spotCard(x){const sp=x.spot,k=catOf(x.cat),m=mkOf(x.id);return `<article class="ex spot ${m.v?'been':''}" id="ex-${esc(x.id)}">
+  <div class="exh"><span class="exi">⭐</span><div class="exn">${m.heart?'❤️ ':''}${esc(sp.name)}</div><span class="st open">${k.icon} ${esc(k.zh)}<span class="en"> ${esc(k.en)}</span></span></div>
+  <div class="tags"><span class="vibe" style="background:#fff3c4;color:#6b4e00">⭐ ${B('自己标的','Pinned by us')}</span>${x._d!=null?`<span class="dist">${distText(x._d)}</span>`:''}<span class="exm">🕒 ${esc(spotWhen(sp.t))}</span>${sp.pending?`<span class="exm">📶 ${B('还没上传','not uploaded yet')}</span>`:''}</div>
+  ${sp.note?`<div class="says">📝 ${esc(sp.note)}</div>`:''}
+  ${sp.acc>100?`<div class="avoid">⚠️ ${B(`记下时位置不太准（约 ${Math.round(sp.acc)} 米），导航可能差一点。`,`Location was rough (about ${Math.round(sp.acc)} m).`)}</div>`:''}
+  <div class="links">
+    <a class="btn pick" href="${navUrl(sp)}" target="_blank" rel="noopener">🧭 ${B('导航过去','Navigate')}</a>
+    <a class="btn amap" href="${markerUrl(sp)}" target="_blank" rel="noopener">📍 ${B('高德看位置','View in Amap')}</a>
+    <a class="btn xhs" href="${xhsUrl(sp.name+' 广州')}" target="_blank" rel="noopener">📕 小红书</a>
+    <button class="btn onmap" type="button" data-onmap="${esc(x.id)}">🗺️ ${B('地图','Map')}</button>
+    <button class="btn" type="button" data-spedit="${esc(sp.id)}">✏️ ${B('改','Edit')}</button>
+    <button class="btn" type="button" data-spdel="${esc(sp.id)}">🗑️ ${B('删','Delete')}</button>
+  </div>${markRow(x)}</article>`}
+const spBg=document.getElementById('spBg'),spLoc=document.getElementById('spLoc'),spName=document.getElementById('spName'),spNote=document.getElementById('spNote'),spSave=document.getElementById('spSave');
+let spPos=null,spEdit=null,spType='other',spReq=0;
+function drawTypes(){document.getElementById('spTypes').innerHTML=CATS_X.map(t=>`<button type="button" role="radio" data-t="${t.id}" aria-checked="${spType===t.id}">${t.icon} ${esc(t.zh)}<span class="en inl"> ${esc(t.en)}</span></button>`).join('')}
+document.getElementById('spTypes').onclick=e=>{const b=e.target.closest('[data-t]');if(b){spType=b.dataset.t;drawTypes()}};
+function spLocate(){
+  const id=++spReq;spPos=null;spSave.disabled=true;spLoc.className='sploc';
+  spLoc.innerHTML='📡 正在找你现在的位置…<span class="en"> Finding your location…</span>';
+  if(!navigator.geolocation){spLoc.className='sploc bad';spLoc.innerHTML='这个浏览器不能定位，存不了位置。<span class="en"> This browser can’t get your location.</span>';return}
+  navigator.geolocation.getCurrentPosition(p=>{if(id!==spReq)return;
+      spPos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||0};spSave.disabled=false;const a=Math.round(spPos.acc);
+      if(a>100){spLoc.className='sploc warn';spLoc.innerHTML=`⚠️ 找到了，但不太准（约 ${a} 米）。可以走到空旷一点的地方再按 <button class="btn" type="button" id="spRe">🔄 重新定位</button><span class="en"> Found, but rough (about ${a} m). Move into the open and retry.</span>`}
+      else{spLoc.className='sploc';spLoc.innerHTML=`✅ 已找到你的位置（准确度约 ${a} 米）<button class="btn" type="button" id="spRe" style="margin-left:6px">🔄 重新定位</button><span class="en"> Location found (about ${a} m).</span>`}},
+    err=>{if(id!==spReq)return;spLoc.className='sploc bad';
+      spLoc.innerHTML=(err.code===1?'没有允许位置权限。请在手机设定里允许浏览器使用位置，再按':'暂时找不到位置，到空旷一点的地方再按')+' <button class="btn" type="button" id="spRe">🔄 重新定位</button><span class="en">'+(err.code===1?' Location permission denied — allow it in settings, then retry.':' Couldn’t get your location — retry outdoors.')+'</span>'},
+    {enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+spLoc.addEventListener('click',e=>{if(e.target.closest('#spRe'))spLocate()});
+function openSpot(id,preset){
+  spEdit=id?spots.find(x=>x.id===id):null;
+  spName.value=spEdit?spEdit.name:(preset&&preset.name)||'';spNote.value=spEdit?spEdit.note||'':'';spType=spEdit?validCat(spEdit.cat):(exCat!=='all'&&exCat!=='mine'?exCat:'other');drawTypes();
+  document.getElementById('spTitle').firstChild.textContent=spEdit?'✏️ 改这个地方':'⭐ 记下这个地方';
+  spBg.hidden=false;document.body.style.overflow='hidden';
+  if(spEdit){spReq++;spPos={lat:spEdit.lat,lng:spEdit.lng,acc:spEdit.acc};spSave.disabled=false;spLoc.className='sploc';spLoc.innerHTML=`📍 位置不会改。站在那间店门口的话可以按 <button class="btn" type="button" id="spRe">🔄 用现在的位置</button><span class="en"> Location stays the same unless you update it here.</span>`}
+  else if(preset){spReq++;spPos={lat:preset.lat,lng:preset.lng,acc:0};spSave.disabled=false;spLoc.className='sploc';spLoc.innerHTML=`📍 用搜到的位置：${esc(preset.addr||(preset.lat.toFixed(5)+', '+preset.lng.toFixed(5)))}<span class="en"> Using the location you found.</span>`}
+  else spLocate();
+  setTimeout(()=>spName.focus(),300);
+}
+function closeSpot(){spBg.hidden=true;document.body.style.overflow='';spReq++}
+document.getElementById('markFab').onclick=()=>openSpot(null);
+document.getElementById('spCancel').onclick=closeSpot;
+spBg.addEventListener('click',e=>{if(e.target===spBg)closeSpot()});
+spSave.onclick=()=>{
+  if(!spPos)return;
+  const k=catOf(spType),name=spName.value.trim()||`${k.zh}（没写名字）`;
+  if(spEdit)Object.assign(spEdit,{name,cat:spType,note:spNote.value.trim(),lat:spPos.lat,lng:spPos.lng,acc:spPos.acc,pending:true});
+  else spots.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,cat:spType,note:spNote.value.trim(),lat:spPos.lat,lng:spPos.lng,acc:spPos.acc,t:Date.now(),pending:true});
+  if(!saveSpots()&&!sb){alert('存不进去：这个浏览器可能是无痕模式。\nCouldn’t save — private browsing may be on.');return}
+  closeSpot();toast(`⭐ 已记下「${name}」`,'去看 View',()=>{exCat='mine';showTab('near');setHash();window.scrollTo(0,document.getElementById('p-near').offsetTop)});
+  if(tab==='near')renderExplore();
+  syncSpots();
+};
+let toastT=null;
+function toast(msg,btn,fn,ms){document.querySelectorAll('.toast:not(.upd)').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.innerHTML=`<span>${esc(msg)}</span>`;
+  if(btn){const b=document.createElement('button');b.type='button';b.textContent=btn;b.onclick=()=>{t.remove();fn()};t.appendChild(b)}
+  document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),ms||6000)}
+syncSpots();
 
 /* ---------- language ---------- */
 function biWrap(root){
@@ -945,6 +1391,7 @@ const yuan=c=>'¥'+(c/100).toFixed(2);
 function mmsg(html,ok){mstate.innerHTML=html?`<div class="notice ${ok?'ok':''}">${html}</div>`:''}
 async function loadMoney(){
   if(!sb){mmsg('分账功能还没开启（要先设定 Supabase）。<br>Bill splitting is not switched on yet.');renderMoney();return}
+  if(!isFam())return;
   const [a,b]=await Promise.all([sb.from('trip_people').select('name').order('created_at'),sb.from('expenses').select('*').order('created_at',{ascending:false})]);
   if(a.error||b.error){mmsg('读不到分账资料。如果是第一次用，要先在 Supabase 跑一次新的 SQL。<br>Can’t load the bill data. If this is the first time, run the new SQL in Supabase first.');renderMoney();return}
   mmsg('');people=a.data.map(x=>x.name);expenses=b.data||[];
@@ -1028,6 +1475,252 @@ document.getElementById('exSave').onclick=async()=>{
 if(sb){try{sb.channel('money').on('postgres_changes',{event:'*',schema:'public',table:'expenses'},()=>{if(tab==='money')loadMoney()}).on('postgres_changes',{event:'*',schema:'public',table:'trip_people'},()=>{if(tab==='money')loadMoney()}).subscribe()}catch(e){}}
 renderMoney();
 
+/* ---------- 白天 / 夜晚 day & night ---------- */
+const mqDark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function getTheme(){try{return localStorage.getItem('gz_theme')||'auto'}catch(e){return 'auto'}}
+function applyTheme(){
+  const t=getTheme(),night=t==='night'||(t==='auto'&&mqDark&&mqDark.matches),was=isNight();
+  if(night)document.documentElement.dataset.theme='night';else delete document.documentElement.dataset.theme;
+  document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t));
+  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=night?'#5a1110':'#a11d1a';
+  if(was!==night)glLayers.forEach(l=>{try{const gl=l.getMaplibreMap();if(gl)gl.setStyle(styleUrl())}catch(e){}});
+}
+document.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('gz_theme',b.dataset.th)}catch(e){}applyTheme();
+  toast(b.dataset.th==='night'?'🌙 夜晚模式':b.dataset.th==='day'?'☀️ 白天模式':'🌗 跟手机的设定',null,null,1800)});
+if(mqDark&&mqDark.addEventListener)mqDark.addEventListener('change',applyTheme);
+applyTheme();
+
+/* ---------- 今天 Today ---------- */
+function cnYmd(){try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());return p}catch(e){return todayStr}}
+const doneKey=id=>'gz_done_'+id;
+function getDone(id){try{const v=localStorage.getItem(doneKey(id));return v===null?null:+v}catch(e){return null}}
+function setDone(id,v){try{if(v===null)localStorage.removeItem(doneKey(id));else localStorage.setItem(doneKey(id),String(v))}catch(e){}}
+function todayNext(d){
+  const its=d.items,done=getDone(d.id);
+  if(done!==null)return done+1;
+  const n=cnNow().mins;let i=its.findIndex(it=>it.time&&toMin(it.time)>=n-30);
+  return i<0?its.length:i;
+}
+function stopNav(it){
+  const pl=it.place&&P[it.place];
+  if(pl&&pl.lat)return navUrl({name:pl.amap||pl.name,lat:pl.lat,lng:pl.lng});
+  return amapUrl(it.zh.replace(/^.*?：/,''),'广州');
+}
+function renderToday(){
+  const box=document.getElementById('today');if(!box)return;
+  const ymd=cnYmd(),d=D.find(x=>x.ymd===ymd);
+  if(!d){
+    const first=D[0]&&D[0].ymd;
+    if(first&&ymd<first){const days=Math.round((Date.parse(first)-Date.parse(ymd))/864e5);
+      box.innerHTML=days<=30?`<div class="todaybox"><h3>✈️ 还有 ${days} 天出发<span class="en">${days} day${days>1?'s':''} to go</span></h3><div class="nd famonly">出发前记得看「🎒 出发前」，保存离线地图。<span class="en">Check the Tips tab and save the offline maps before you go.</span></div></div>`:'';}
+    else box.innerHTML='';
+    return;
+  }
+  const its=d.items,i=todayNext(d),it=its[i];
+  const after=its.slice(i+1,i+3);
+  box.innerHTML=`<div class="todaybox" id="todaybox">
+    <h3>📍 今天 ${esc(d.date)} ${esc(d.wd)} · ${esc(d.title)}<span class="en">Today · ${esc(d.title_en)}</span></h3>
+    ${d.passport_zh?`<div class="pp">🛂 ${esc(d.passport_zh)}<span class="en">${esc(d.passport_en||'')}</span></div>`:''}
+    ${it?`<div class="nd">${B('下一站','Next stop')}</div>
+    <div class="nx"><time>${esc(it.time||'')}</time>${esc(it.zh)}<span class="en">${esc(it.en||'')}</span></div>
+    ${it.note_zh?`<div class="nd">${ZE(it.note_zh.length>90?it.note_zh.slice(0,90)+'…':it.note_zh,it.note_en?(it.note_en.length>160?it.note_en.slice(0,160)+'…':it.note_en):'')}</div>`:''}
+    <div class="acts">
+      <a class="btn pick" href="${stopNav(it)}" target="_blank" rel="noopener">🧭 ${B('高德导航过去','Directions')}</a>
+      <button class="btn" type="button" id="tdDone">✓ ${B('完成，下一站','Done, next stop')}</button>
+      ${i>0?`<button class="btn" type="button" id="tdBack">↩ ${B('上一站','Back')}</button>`:''}
+    </div>
+    ${after.length?`<div class="after">${B('之后','After that')}：${after.map(a=>`${esc(a.time||'')} ${ZI(a.zh,a.en)}`).join(' · ')}</div>`:''}`
+    :`<div class="nx">🎉 ${B('今天的行程都完成了，好好休息！','All done for today — rest well!')}</div><div class="acts"><button class="btn" type="button" id="tdReset">↺ ${B('重新开始今天','Start today again')}</button></div>`}
+  </div>`;
+  const nx=document.getElementById('tdDone');if(nx)nx.onclick=()=>{setDone(d.id,i);renderToday()};
+  const bk=document.getElementById('tdBack');if(bk)bk.onclick=()=>{setDone(d.id,i-2<-1?-1:i-2);renderToday()};
+  const rs=document.getElementById('tdReset');if(rs)rs.onclick=()=>{setDone(d.id,-1);renderToday()};
+}
+setInterval(()=>{if(tab==='plan')renderToday()},60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='plan')renderToday()});
+
+/* ---------- 离线地图 offline maps ---------- */
+const OFF_KEY='gz_offline_at';
+const OFF_AREAS=[
+  {s:23.08,w:113.22,n:23.20,e:113.34,z:[12,14]},   // 广州市中心（详细）
+  {s:22.95,w:113.10,n:23.45,e:113.45,z:[9,11]},    // 大广州：机场、南站
+  {s:22.48,w:113.90,n:22.58,e:114.14,z:[12,14]},   // 深圳：福田、罗湖、南头、深圳湾
+  {s:22.99,w:113.09,n:23.06,e:113.14,z:[13,14]},   // 佛山祖庙
+  {s:22.81,w:113.23,n:22.86,e:113.29,z:[13,14]},   // 顺德大良
+  {s:22.40,w:112.90,n:23.50,e:114.30,z:[7,9]}      // 整个珠三角（粗略）
+];
+function tileRange(a,z){const n=2**z,x=l=>Math.floor((l+180)/360*n),y=t=>{const r=t*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)};return {x0:x(a.w),x1:x(a.e),y0:y(a.n),y1:y(a.s)}}
+const offSavedAt=()=>{try{return +localStorage.getItem(OFF_KEY)||0}catch(e){return 0}};
+let offJob=null;
+function offUI(){
+  const btn=document.getElementById('offSave'),msg=document.getElementById('offMsg');if(!btn)return;
+  const can='caches' in window;
+  if(!can){btn.disabled=true;msg.textContent='这个浏览器不能存离线地图。This browser can’t save maps offline.';return}
+  if(offJob){btn.disabled=true;msg.textContent=`⏳ 正在保存… ${offJob.done}/${offJob.total}`;return}
+  btn.disabled=false;const t=offSavedAt();
+  btn.firstChild.textContent=t?'🔄 更新离线地图':'⬇️ 保存地图（离线用）';
+  msg.textContent=t?`✅ 已经存好了（${new Date(t).toLocaleDateString('zh-CN',{month:'numeric',day:'numeric'})}）。Saved.`:'还没保存。Not saved yet.';
+}
+async function saveOffline(quiet){
+  if(offJob||!('caches' in window))return;
+  offJob={done:0,total:0,failed:0};offUI();
+  try{
+    const cache=await caches.open('gz-map-v1');
+    const tj=await fetch('https://tiles.openfreemap.org/planet').then(r=>{cache.put('https://tiles.openfreemap.org/planet',r.clone());return r.json()});
+    const tpl=tj.tiles[0],urls=new Set();
+    for(const a of OFF_AREAS)for(let z=a.z[0];z<=a.z[1];z++){const r=tileRange(a,z);for(let x=r.x0;x<=r.x1;x++)for(let y=r.y0;y<=r.y1;y++)urls.add(tpl.replace('{z}',z).replace('{x}',x).replace('{y}',y))}
+    for(const su of [STY_DAY,STY_NIGHT]){
+      try{const r=await fetch(su);if(!r.ok)continue;await cache.put(su,r.clone());const st=await r.json();
+        const sp=Array.isArray(st.sprite)?st.sprite.map(x=>x.url):st.sprite?[st.sprite]:[];
+        sp.forEach(b=>['.json','.png','@2x.json','@2x.png'].forEach(ext=>urls.add(b+ext)));
+        const stacks=new Set();(st.layers||[]).forEach(l=>{const f=l.layout&&l.layout['text-font'];if(Array.isArray(f)&&f.every(x=>typeof x==='string'))stacks.add(f.join(','))});
+        if(st.glyphs)stacks.forEach(fs=>['0-255','256-511','8192-8447','12288-12543','65280-65535'].forEach(rg=>urls.add(st.glyphs.replace('{fontstack}',encodeURIComponent(fs)).replace('{range}',rg))));
+      }catch(e){}
+    }
+    const list=[...urls];offJob.total=list.length;offUI();
+    let k=0;const worker=async()=>{while(k<list.length){const u=list[k++];
+      try{if(!(await cache.match(u))){const r=await fetch(u);if(r.ok)await cache.put(u,r);else offJob.failed++}}catch(e){offJob.failed++}
+      offJob.done++;if(offJob.done%10===0)offUI()}};
+    await Promise.all(Array.from({length:6},worker));
+    const bad=offJob.failed;offJob=null;
+    if(bad<list.length*0.2){try{localStorage.setItem(OFF_KEY,String(Date.now()))}catch(e){}if(!quiet)toast('✅ 地图已经存好，没网络也能看',null,null,3500)}
+    else if(!quiet)toast('有些地图存不到，网络好一点再按一次',null,null,4000);
+  }catch(e){offJob=null;if(!quiet)toast('现在存不了，有网络时再按一次',null,null,4000)}
+  offUI();
+}
+document.getElementById('offSave').onclick=()=>saveOffline(false);
+offUI();
+
+/* ---------- 网络状态 network ---------- */
+const netbar=document.getElementById('netbar');
+function netUI(){netbar.hidden=navigator.onLine!==false}
+window.addEventListener('online',()=>{netUI();if(typeof loadVotes==='function'&&sb)loadVotes()});
+window.addEventListener('offline',netUI);netUI();
+
+/* ---------- 离线 + 新版本提示 service worker & update banner ---------- */
+const VFILES=['./','trip-data.js','meals-data.js','explore-data.js','config.js'].map(f=>new URL(f,location.href).href);
+const hashStr=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return h};
+let vBase=null,updShown=false;
+async function vHash(net){
+  const out=[];
+  for(const u of VFILES){try{let r=null;
+    if(!net&&'caches' in window)r=await caches.match(u,{ignoreSearch:true});
+    if(!r)r=await fetch(u,{cache:'no-store'});
+    out.push(r&&r.ok?hashStr(await r.text()):0)}catch(e){out.push(null)}}
+  return out;
+}
+function showUpdate(){
+  if(updShown)return;updShown=true;
+  const t=document.createElement('div');t.className='toast upd';t.setAttribute('role','status');
+  t.innerHTML='<span>✨ 有新版本 · New version</span>';
+  const b=document.createElement('button');b.type='button';b.textContent='Reload';b.onclick=()=>{b.disabled=true;b.textContent='…';location.reload()};
+  t.appendChild(b);document.body.appendChild(t);
+}
+async function checkUpdate(){
+  if(updShown||navigator.onLine===false||!vBase)return;
+  const now=await vHash(true);
+  if(now.some((h,i)=>h!==null&&vBase[i]!==null&&h!==0&&vBase[i]!==0&&h!==vBase[i]))showUpdate();
+}
+if(/^https?:$/.test(location.protocol)){
+  setTimeout(async()=>{vBase=await vHash(false);setInterval(checkUpdate,10*60*1000)},4000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+  window.addEventListener('online',checkUpdate);
+}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>{
+    // 旅行期间第一次打开时，自动把地图存起来
+    const ymd=cnYmd(),start='2026-12-12',end=D[D.length-1].ymd;
+    if(!offSavedAt()&&navigator.onLine!==false&&ymd>=start&&ymd<=end&&!(navigator.connection&&navigator.connection.saveData))setTimeout(()=>saveOffline(true),8000);
+  }).catch(()=>{})});
+}
+
+/* ---------- 🔒 家人码 / 朋友链接 access ---------- */
+const lockH=document.getElementById('lockh'),lockP=document.getElementById('lockp'),lockF=document.getElementById('lockform');
+const PAGES=[['plan','📅','行程','Plan'],['eat','🍜','吃什么（只看选项）','Food options'],['near','🔍','发现','Explore'],['tips','🎒','出发前','Tips']];
+function setRole(r,why,pages){
+  const de=document.documentElement,wasFam=isFam();role=r;
+  rolePages=r==='friend'?(Array.isArray(pages)&&pages.length?pages:['plan']):['plan','eat','near','money','tips'];
+  if(!rolePages.includes('plan'))rolePages.unshift('plan');
+  de.classList.toggle('locked',!r);de.classList.toggle('guest',r==='friend');
+  ['eat','near','tips'].forEach(x=>de.classList.toggle('pg-'+x,r==='friend'&&rolePages.includes(x)));
+  de.classList.toggle('pg-one',r==='friend'&&rolePages.length<2);
+  if(!r){
+    document.querySelector('.lockcard .ic').textContent=why==='offline'?'📶':'🔒';
+    lockH.innerHTML=why==='offline'?'需要网络确认一次<span class="en">Needs a connection once</span>':'这个行程只给受邀的人看<span class="en">This trip is private</span>';
+    lockP.innerHTML=why==='offline'?'第一次打开要有网络，确认之后没网络也能看。<span class="en">Open it once with a connection; after that it works offline.</span>'
+      :(tripCode?'这个链接已经关掉了，或者码不对。请向发链接给你的人要一个新的。<span class="en">This link has been switched off or the code is wrong. Ask for a new link.</span>':'请用发给你的链接打开，或者在下面输入码。<span class="en">Open the link you were sent, or enter your code below.</span>');
+    lockF.hidden=false;return}
+  if(r==='friend'){if(!rolePages.includes(tab))showTab('plan');renderDay(dayId);renderToday();if(rolePages.includes('eat'))renderMeals();if(tab==='near')renderExplore()}
+  if(isFam()&&!wasFam){loadVotes();syncSpots();if(tab==='money')loadMoney()}
+  renderFam();
+}
+const notSetUp=err=>err&&/PGRST202|check_access|check_code|function/i.test((err.code||'')+(err.message||''));
+async function resolveRole(){
+  if(!sb){setRole('family');return}
+  let cached='',cpages=[];try{cached=localStorage.getItem('gz_role')||'';cpages=(localStorage.getItem('gz_pages')||'plan').split(',')}catch(e){}
+  if(!tripCode){try{localStorage.removeItem('gz_role')}catch(e){}
+    // 还没跑 supabase-access.sql 的话，网站照常开放
+    try{const {error}=await sb.rpc('check_access',{c:'-'});if(notSetUp(error)){famMissing=true;setRole('family');return}}catch(e){}
+    setRole(null);return}
+  try{
+    const {data,error}=await sb.rpc('check_access',{c:tripCode});
+    if(error){if(notSetUp(error)){famMissing=true;setRole('family');return}throw error}
+    const d=typeof data==='string'?JSON.parse(data):data;
+    const r=d&&['admin','family','friend'].includes(d.role)?d.role:null,pg=(d&&d.pages)||['plan'];
+    try{if(r){localStorage.setItem('gz_role',r);localStorage.setItem('gz_pages',pg.join(','))}else{localStorage.removeItem('gz_role');localStorage.removeItem('gz_pages')}}catch(e){}
+    setRole(r,'',pg);
+  }catch(e){ // 没网络：用上次确认的结果
+    if(['admin','family','friend'].includes(cached))setRole(cached,'',cpages);else setRole(null,navigator.onLine===false?'offline':'');
+  }
+}
+lockF.addEventListener('submit',e=>{e.preventDefault();let v=document.getElementById('lockin').value.trim();const mm=v.match(/k=([^&\s]+)/);if(mm)v=decodeURIComponent(mm[1]);if(!v)return;
+  tripCode=v;try{localStorage.setItem('gz_code',v)}catch(e){}location.reload()});
+let famMissing=false;
+const baseUrl=()=>location.origin+location.pathname;
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('📋 已复制 Copied',null,null,1800)}catch(e){prompt('复制这个链接 Copy this link',t)}}
+const pgChips=(sel,code)=>PAGES.map(([k,ic,z,e])=>k==='plan'?`<button type="button" aria-pressed="true" disabled>${ic} ${esc(z)}<span class="en inl"> ${esc(e)}</span></button>`
+  :`<button type="button" aria-pressed="${sel.includes(k)}" data-pg="${k}" data-code="${esc(code)}">${ic} ${esc(z)}<span class="en inl"> ${esc(e)}</span></button>`).join('');
+let newPages=['plan'];
+async function renderFam(){
+  const card=document.getElementById('famcard'),box=document.getElementById('famlinks');
+  if(role!=='admin'||!sb){card.hidden=true;return}
+  card.hidden=false;
+  const [fc,fl]=await Promise.all([sb.rpc('family_code'),sb.rpc('friend_links')]);
+  const fam=fc.data?baseUrl()+'#k='+encodeURIComponent(fc.data):'';
+  const L=(!fl.error&&Array.isArray(fl.data))?fl.data:[];
+  box.innerHTML=`<p>🔑 你现在用的是<b>管理码</b>，只有你看得到这一块。管理链接不要发给别人。<span class="en">You're using the admin code — only you see this section. Don't share the admin link.</span></p>
+    ${fam?`<p><b>👨‍👩‍👧 家人链接</b>（发进家人群：能投票、分账、标地方，但不能做朋友链接）<span class="en">Family link — for the family group</span></p>
+    <div class="linkbox">${esc(fam)}</div><div class="row"><button class="btn pick" type="button" data-copy="${esc(fam)}">📋 ${B('复制家人链接','Copy family link')}</button></div>`:''}
+    <p style="margin-top:16px"><b>👀 给朋友看</b>：选他可以看哪几页。投票、分账、大家标的、定了哪家永远只有家人看得到。看完了按「关掉」，他再打开就是锁住的画面。<span class="en">Friend links: pick which pages they can see. Votes, bills, pins and bookings stay family-only.</span></p>
+    <div class="row"><input id="fLabel" maxlength="30" placeholder="给谁的？例如：大学朋友"></div>
+    <div class="pgchips" id="newPg">${pgChips(newPages,'')}</div>
+    <div class="row"><button class="btn pick" type="button" id="fMake">＋ ${B('做一个朋友链接','New friend link')}</button></div>
+    ${fl.error?`<p class="exm">${B('读不到朋友链接，等一下再试。','Can’t load friend links right now.')}</p>`:''}
+    ${L.map(f=>{const u=baseUrl()+'#k='+encodeURIComponent(f.code);return `<div class="flink ${f.active?'':'off'}"><b>${esc(f.label||'朋友')}</b><small>${f.active?'🟢 打开中 On':'⚪ 已关掉 Off'}</small>
+      <div class="pgchips">${pgChips(f.pages||['plan'],f.code)}</div>
+      <div class="row">${f.active?`<button class="btn" type="button" data-copy="${esc(u)}">📋 ${B('复制','Copy')}</button>`:''}<button class="btn" type="button" data-fset="${esc(f.code)}" data-on="${f.active?0:1}">${f.active?'⛔ '+B('关掉','Switch off'):'✅ '+B('再打开','Switch on')}</button><button class="btn" type="button" data-fdel="${esc(f.code)}">🗑️ ${B('删','Delete')}</button></div></div>`}).join('')}`;
+}
+document.getElementById('famlinks').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-copy]');if(c){copyText(c.dataset.copy);return}
+  const pg=e.target.closest('[data-pg]');if(pg){const k=pg.dataset.pg,code=pg.dataset.code;
+    if(!code){newPages=newPages.includes(k)?newPages.filter(x=>x!==k):newPages.concat(k);document.getElementById('newPg').innerHTML=pgChips(newPages,'');return}
+    const cur=[...pg.parentNode.querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.pg||'plan');const next=cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k);
+    pg.setAttribute('aria-pressed',!cur.includes(k));
+    const {error}=await sb.rpc('set_friend_pages',{c:code,pgs:next});if(error)toast('没改成功，请检查网络',null,null,2500);renderFam();return}
+  if(e.target.closest('#fMake')){const lb=(document.getElementById('fLabel').value||'').trim();const {data,error}=await sb.rpc('make_friend_link',{lbl:lb,pgs:newPages});
+    if(error){toast('做不到，请检查网络再试',null,null,3000);return}newPages=['plan'];await renderFam();copyText(baseUrl()+'#k='+encodeURIComponent(data));return}
+  const fs=e.target.closest('[data-fset]');if(fs){await sb.rpc('set_friend_link',{c:fs.dataset.fset,turn_on:fs.dataset.on==='1'});renderFam();return}
+  const fd=e.target.closest('[data-fdel]');if(fd){if(!confirm('删掉这个朋友链接？\nDelete this friend link?'))return;await sb.rpc('delete_friend_link',{c:fd.dataset.fdel});renderFam()}
+});
+// 实时更新改成每 25 秒自动更新一次
+setInterval(()=>{
+  if(!isFam()||document.hidden||navigator.onLine===false||!sb)return;
+  if(tab==='eat'||tab==='plan')loadVotes();
+  if(tab==='near')syncSpots();
+  if(tab==='money'){const a=document.activeElement,pm=document.getElementById('p-money');const busy=(a&&pm.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))||document.getElementById('exTitle').value||document.getElementById('exAmt').value;if(!busy)loadMoney()}
+},25000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&role!==undefined)resolveRole()});
+
 /* ---------- hash ---------- */
 function setHash(){const h=tab==='plan'?(dayId||''):tab;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
 const h=location.hash.slice(1);
@@ -1035,6 +1728,8 @@ renderMeals();
 renderDay(['eat','near','money','tips'].includes(h)?'':h);
 if(['eat','near','money','tips'].includes(h))showTab(h);
 if(sb)loadVotes();
+renderToday();
+resolveRole();
 })();
 </script>
 </body>
