@@ -467,10 +467,34 @@ html.guest [data-tab=money]{display:none!important}
 .codeset[open] summary::after{content:'▾ 收起'}
 .flink{border-top:1px solid var(--line);padding:10px 0}
 .flink b{font-size:16px}.flink small{color:var(--mute);margin-left:6px}
+.fcode{margin-top:6px;font-size:15px}.fcode span{font-family:ui-monospace,Menlo,monospace;font-size:22px;font-weight:800;letter-spacing:3px;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:2px 10px;margin-left:6px}
 .flink.off b{text-decoration:line-through;color:var(--mute)}
 .btn.decb{border-color:#9fd0ae;background:#e8f5ec;color:#145230}
 :root[data-theme=night] .btn.decb{background:#17301f;color:#9fe0b4;border-color:#2f5a3c}
 .undec{margin-left:8px;font-size:13px;min-height:34px;padding:4px 10px}
+
+/* 发现卡片：简洁版 */
+.ex{border-left:6px solid var(--cc,var(--line))}
+.ex .exi{background:color-mix(in srgb,var(--cc,#999) 14%,transparent)}
+.ex .exo{margin-top:8px;font-size:15px;line-height:1.45}
+.ex .exo b{color:var(--mute);font-size:13px}
+.ex .exq{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:10px}
+.ex .exq .btn{min-height:44px;font-size:14px;justify-content:center;padding:6px 8px}
+.ex .exd{margin-top:8px}
+.ex .exd summary{cursor:pointer;list-style:none;font-size:14px;font-weight:700;color:var(--mute);min-height:40px;display:flex;align-items:center;gap:6px}
+.ex .exd summary::-webkit-details-marker{display:none}
+.ex .exd summary::after{content:'▾';font-size:13px}
+.ex .exd[open] summary::after{content:'▴'}
+.ex .exd dl{margin-top:2px}
+
+/* 安装提示 install prompt */
+.instbar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:1600;max-width:520px;margin:0 auto;background:#1d1716;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 6px 20px rgba(0,0,0,.35);font-size:15px}
+.instbar b{font-size:16px}
+.instbar p{margin:6px 0 0;color:#e8e0dc;font-size:14px}
+.instbar .row{display:flex;gap:8px;margin-top:10px}
+.instbar button{flex:1;min-height:46px;border-radius:12px;border:0;font-size:15px;font-weight:800;cursor:pointer}
+.instbar .go{background:#5fcf6e;color:#fff}.instbar .later{background:#3a3230;color:#fff}
+:root[data-theme=night] .instbar{background:#ece6e2;color:#15171d}:root[data-theme=night] .instbar p{color:#4a423f}:root[data-theme=night] .instbar .later{background:#cfc6c1;color:#15171d}
 </style>
 </head>
 <body>
@@ -1155,21 +1179,22 @@ function markRow(x){const m=mkOf(x.id);return `<div class="mkrow">
 </div>`}
 function exCard(x){
   if(x.spot)return spotCard(x);
-  const k=catOf(x.cat),m=mkOf(x.id);return `<article class="ex ${m.v?'been':''}" id="ex-${esc(x.id)}">
-    <div class="exh"><span class="exi" style="color:${CATC[x.cat]||'#555'}">${k.icon}</span><div class="exn">${m.heart?'❤️ ':''}${esc(x.name)}${en(x.en)}</div><span class="st ${x._st.k}">${esc(x._st.zh)}<span class="en"> ${esc(x._st.en)}</span></span></div>
-    <div class="tags">${vibeTag(x.vibe)}${x._d!=null?`<span class="dist">${distText(x._d)}${x.approx?' ≈':''}</span>`:''}${x.price&&x.price!=='—'?`<span class="exm">💰 ${PR(x.price)}</span>`:''}${m.v?`<span class="exm">✓ ${B('去过了','Been')}</span>`:''}</div>
-    <dl>${x.order?`<dt>${B('推荐点什么','What to order')}</dt><dd>${ZE(x.order,x.order_en)}</dd>`:''}<dt>${B('在哪里','Where')}</dt><dd>${ADDR(x.area||'',x.area_en)}${x.hours?`<span class="hrs">🕒 ${esc(x.hours.replace(',',' / '))}</span>`:''}</dd></dl>
+  const k=catOf(x.cat),m=mkOf(x.id);return `<article class="ex ${m.v?'been':''}" id="ex-${esc(x.id)}" style="--cc:${CATC[x.cat]||'#999'}">
+    <div class="exh"><span class="exi">${k.icon}</span><div class="exn">${m.heart?'❤️ ':''}${esc(x.name)}${en(x.en)}</div><span class="st ${x._st.k}">${esc(x._st.zh)}<span class="en"> ${esc(x._st.en)}</span></span></div>
+    <div class="tags">${vibeTag(x.vibe)}${x.price&&x.price!=='—'?`<span class="exm">💰 ${PR(x.price)}</span>`:''}${x._d!=null?`<span class="dist">📍 ${distText(x._d)}${x.approx?' ≈':''}</span>`:''}${m.v?`<span class="exm">✓ ${B('去过了','Been')}</span>`:''}</div>
+    ${x.order?`<div class="exo"><b>${B('点：','Try: ')}</b>${ZI(x.order,x.order_en)}</div>`:''}
     ${x.avoid?`<div class="avoid">⚠️ ${ZE(x.avoid,x.avoid_en)}</div>`:''}
-    ${x.says?`<div class="says">💬 ${ZE(x.says,x.says_en)}</div>`:''}
-    ${x.note?`<div class="onote">💡 ${ZE(x.note,x.note_en)}</div>`:''}
-    <div class="links">
-      <a class="btn amap" href="${amapUrl(x.kw,x.city)}" target="_blank" rel="noopener">📍 高德</a>
-      <a class="btn xhs" href="${xhsUrl(x.kw.split(' ')[0]+' '+(x.city||''))}" target="_blank" rel="noopener">📕 小红书</a>
-      <a class="btn dp" href="${dpUrl(x.kw,x.city)}" target="_blank" rel="noopener">⭐ 大众点评</a>
-      <a class="btn gg" href="${ggUrl(x.name.replace(/（.*?）/g,''),x.city)}" target="_blank" rel="noopener">G Google</a>
-      ${x.lat?`<button class="btn onmap" type="button" data-onmap="${esc(x.id)}">🗺️ ${B('地图','Map')}</button>`:''}
-      ${(x.meals||[]).map(r=>`<button class="btn vote" type="button" data-meal="${r.meal}">🗳️ ${ZI(r.label,r.label_en)}</button>`).join('')}
-    </div>${markRow(x)}</article>`}
+    <div class="exq"><a class="btn amap" href="${amapUrl(x.kw,x.city)}" target="_blank" rel="noopener">📍 ${B('高德','Amap')}</a><a class="btn xhs" href="${xhsUrl(x.kw.split(' ')[0]+' '+(x.city||''))}" target="_blank" rel="noopener">📕 ${B('看照片','Photos')}</a>${x.lat?`<button class="btn onmap" type="button" data-onmap="${esc(x.id)}">🗺️ ${B('地图','Map')}</button>`:''}</div>
+    <details class="exd"><summary>${B('更多资料','More info')}</summary>
+      <dl><dt>${B('在哪里','Where')}</dt><dd>${ADDR(x.area||'',x.area_en)}${x.hours?`<span class="hrs">🕒 ${esc(x.hours.replace(',',' / '))}</span>`:''}</dd></dl>
+      ${x.says?`<div class="says">💬 ${ZE(x.says,x.says_en)}</div>`:''}
+      ${x.note?`<div class="onote">💡 ${ZE(x.note,x.note_en)}</div>`:''}
+      <div class="links">
+        <a class="btn dp" href="${dpUrl(x.kw,x.city)}" target="_blank" rel="noopener">⭐ 大众点评</a>
+        <a class="btn gg" href="${ggUrl(x.name.replace(/（.*?）/g,''),x.city)}" target="_blank" rel="noopener">G Google</a>
+        ${(x.meals||[]).map(r=>`<button class="btn vote" type="button" data-meal="${r.meal}">🗳️ ${ZI(r.label,r.label_en)}</button>`).join('')}
+      </div>${markRow(x)}
+    </details></article>`}
 function renderExplore(){
   const now=cnNow(),sg=timeSuggest(now);
   document.getElementById('nowbar').innerHTML=`🕒 现在广州时间 <b>${fmt(now.mins)}</b>（${WD[now.wd]||''}）· ${esc(sg.zh)}<span class="en">Now ${fmt(now.mins)} in Guangzhou · ${esc(sg.en)}</span><div class="sug">${sg.cats.map(c=>{const k=catOf(c);return `<button type="button" data-sug="${c}">${k.icon} ${esc(k.zh)}</button>`}).join('')}</div>`;
@@ -1205,7 +1230,7 @@ function renderExMap(Lst){
     if(here){const near=pts.filter(p=>distM(here.lat,here.lng,p[0],p[1])<3000);exMap.fitBounds(near.concat([[here.lat,here.lng]]),{padding:[30,30],maxZoom:16})}
     else if(pts.length){const gz=pts.filter(p=>p[0]>23.0&&p[0]<23.2&&p[1]>113.2&&p[1]<113.35);exMap.fitBounds(gz.length?gz:pts,{padding:[24,24],maxZoom:15})}else exMap.setView([23.1216,113.2706],15)},60);
 }
-document.getElementById('exmap').addEventListener('click',e=>{const a=e.target.closest('[data-goex]');if(a){e.preventDefault();const c=document.getElementById('ex-'+a.dataset.goex);if(c){c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),2000)}return}
+document.getElementById('exmap').addEventListener('click',e=>{const a=e.target.closest('[data-goex]');if(a){e.preventDefault();const c=document.getElementById('ex-'+a.dataset.goex);if(c){const dd=c.querySelector('details');if(dd)dd.open=true;c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),2000)}return}
   const s=e.target.closest('[data-pinres]');if(s){e.preventDefault();const r=qRes[+s.dataset.pinres];if(r)openSpot(null,r)}});
 document.getElementById('excats').onclick=e=>{const b=e.target.closest('[data-c]');if(b){exCat=b.dataset.c;renderExplore()}};
 document.getElementById('nowbar').onclick=e=>{const b=e.target.closest('[data-sug]');if(b){exCat=b.dataset.sug;renderExplore();document.getElementById('excats').scrollIntoView({behavior:'smooth',block:'start'})}};
@@ -1324,19 +1349,20 @@ function syncMetro(r){if(!r.mp._loaded){if(!r.wait){r.wait=1;r.mp.whenReady(()=>
 
 /* ---------- ⭐ pins (shared with the family) ---------- */
 function spotWhen(t){try{return new Date(t).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}catch(e){return ''}}
-function spotCard(x){const sp=x.spot,k=catOf(x.cat),m=mkOf(x.id);return `<article class="ex spot ${m.v?'been':''}" id="ex-${esc(x.id)}">
+function spotCard(x){const sp=x.spot,k=catOf(x.cat),m=mkOf(x.id);return `<article class="ex spot ${m.v?'been':''}" id="ex-${esc(x.id)}" style="--cc:#d4a017">
   <div class="exh"><span class="exi">⭐</span><div class="exn">${m.heart?'❤️ ':''}${esc(sp.name)}</div><span class="st open">${k.icon} ${esc(k.zh)}<span class="en"> ${esc(k.en)}</span></span></div>
-  <div class="tags"><span class="vibe" style="background:#fff3c4;color:#6b4e00">⭐ ${B('自己标的','Pinned by us')}</span>${x._d!=null?`<span class="dist">${distText(x._d)}</span>`:''}<span class="exm">🕒 ${esc(spotWhen(sp.t))}</span>${sp.pending?`<span class="exm">📶 ${B('还没上传','not uploaded yet')}</span>`:''}</div>
-  ${sp.note?`<div class="says">📝 ${esc(sp.note)}</div>`:''}
+  <div class="tags"><span class="vibe" style="background:#fff3c4;color:#6b4e00">⭐ ${B('自己标的','Pinned by us')}</span>${x._d!=null?`<span class="dist">📍 ${distText(x._d)}</span>`:''}${sp.pending?`<span class="exm">📶 ${B('还没上传','not uploaded yet')}</span>`:''}</div>
+  ${sp.note?`<div class="exo">📝 ${esc(sp.note)}</div>`:''}
   ${sp.acc>100?`<div class="avoid">⚠️ ${B(`记下时位置不太准（约 ${Math.round(sp.acc)} 米），导航可能差一点。`,`Location was rough (about ${Math.round(sp.acc)} m).`)}</div>`:''}
-  <div class="links">
-    <a class="btn pick" href="${navUrl(sp)}" target="_blank" rel="noopener">🧭 ${B('导航过去','Navigate')}</a>
-    <a class="btn amap" href="${markerUrl(sp)}" target="_blank" rel="noopener">📍 ${B('高德看位置','View in Amap')}</a>
-    <a class="btn xhs" href="${xhsUrl(sp.name+' 广州')}" target="_blank" rel="noopener">📕 小红书</a>
-    <button class="btn onmap" type="button" data-onmap="${esc(x.id)}">🗺️ ${B('地图','Map')}</button>
-    <button class="btn" type="button" data-spedit="${esc(sp.id)}">✏️ ${B('改','Edit')}</button>
-    <button class="btn" type="button" data-spdel="${esc(sp.id)}">🗑️ ${B('删','Delete')}</button>
-  </div>${markRow(x)}</article>`}
+  <div class="exq"><a class="btn pick" href="${navUrl(sp)}" target="_blank" rel="noopener">🧭 ${B('导航过去','Navigate')}</a><button class="btn onmap" type="button" data-onmap="${esc(x.id)}">🗺️ ${B('地图','Map')}</button></div>
+  <details class="exd"><summary>${B('更多','More')}</summary>
+    <p class="exm">🕒 ${B('记下时间','Saved')} ${esc(spotWhen(sp.t))}</p>
+    <div class="links">
+      <a class="btn amap" href="${markerUrl(sp)}" target="_blank" rel="noopener">📍 ${B('高德看位置','View in Amap')}</a>
+      <a class="btn xhs" href="${xhsUrl(sp.name+' 广州')}" target="_blank" rel="noopener">📕 小红书</a>
+      <button class="btn" type="button" data-spedit="${esc(sp.id)}">✏️ ${B('改','Edit')}</button>
+      <button class="btn" type="button" data-spdel="${esc(sp.id)}">🗑️ ${B('删','Delete')}</button>
+    </div>${markRow(x)}</details></article>`}
 const spBg=document.getElementById('spBg'),spLoc=document.getElementById('spLoc'),spName=document.getElementById('spName'),spNote=document.getElementById('spNote'),spSave=document.getElementById('spSave');
 let spPos=null,spEdit=null,spType='other',spReq=0;
 function drawTypes(){document.getElementById('spTypes').innerHTML=CATS_X.map(t=>`<button type="button" role="radio" data-t="${t.id}" aria-checked="${spType===t.id}">${t.icon} ${esc(t.zh)}<span class="en inl"> ${esc(t.en)}</span></button>`).join('')}
@@ -1713,6 +1739,7 @@ lockF.addEventListener('submit',e=>{e.preventDefault();let v=document.getElement
   tripCode=v;try{localStorage.setItem('gz_code',v)}catch(e){}location.reload()});
 let famMissing=false;
 const baseUrl=()=>location.origin+location.pathname;
+const shareMsg=c=>`广州行程 Guangzhou trip\n${baseUrl()}\n码 Code：${c}\n（打开网址，输入码就可以看 Open the link and enter the code）`;
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast('📋 已复制 Copied',null,null,1800)}catch(e){prompt('复制这个链接 Copy this link',t)}}
 const pgChips=(sel,code)=>PAGES.map(([k,ic,z,e])=>k==='plan'?`<button type="button" aria-pressed="true" disabled>${ic} ${esc(z)}<span class="en inl"> ${esc(e)}</span></button>`
   :`<button type="button" aria-pressed="${sel.includes(k)}" data-pg="${k}" data-code="${esc(code)}">${ic} ${esc(z)}<span class="en inl"> ${esc(e)}</span></button>`).join('');
@@ -1736,14 +1763,15 @@ async function renderFam(){
       <p style="margin-top:14px"><b>${B('换管理码','Change the admin code')}</b><br><span class="exm">${B('至少 8 个字，只能用英文字母、数字、- 或 _。不要和家人码一样。','At least 8 letters, numbers, - or _. Must differ from the family code.')}</span></p>
       <div class="row"><input id="newAdm" maxlength="40" autocomplete="off" placeholder="只有你知道的码"><button class="btn" type="button" id="saveAdm">💾 ${B('保存','Save')}</button></div>
     </details>
-    <p style="margin-top:16px"><b>👀 给朋友看</b>：选他可以看哪几页。投票、分账、大家标的、定了哪家永远只有家人看得到。看完了按「关掉」，他再打开就是锁住的画面。<span class="en">Friend links: pick which pages they can see. Votes, bills, pins and bookings stay family-only.</span></p>
+    <p style="margin-top:16px"><b>👀 给朋友看</b>：选他可以看哪几页，会做一个 6 位数字的朋友码。朋友打开网址输入码就能看。投票、分账、大家标的、定了哪家永远只有家人看得到。看完了按「关掉」，他再打开就是锁住的画面。<span class="en">Friend links: pick which pages they can see. Votes, bills, pins and bookings stay family-only.</span></p>
     <div class="row"><input id="fLabel" maxlength="30" placeholder="给谁的？例如：大学朋友"></div>
     <div class="pgchips" id="newPg">${pgChips(newPages,'')}</div>
     <div class="row"><button class="btn pick" type="button" id="fMake">＋ ${B('做一个朋友链接','New friend link')}</button></div>
     ${fl.error?`<p class="exm">${B('读不到朋友链接，等一下再试。','Can’t load friend links right now.')}</p>`:''}
     ${L.map(f=>{const u=baseUrl()+'#k='+encodeURIComponent(f.code);return `<div class="flink ${f.active?'':'off'}"><b>${esc(f.label||'朋友')}</b><small>${f.active?'🟢 打开中 On':'⚪ 已关掉 Off'}</small>
+      <div class="fcode">${B('码','Code')} <span>${esc(f.code)}</span></div>
       <div class="pgchips">${pgChips(f.pages||['plan'],f.code)}</div>
-      <div class="row">${f.active?`<button class="btn" type="button" data-copy="${esc(u)}">📋 ${B('复制','Copy')}</button>`:''}<button class="btn" type="button" data-fset="${esc(f.code)}" data-on="${f.active?0:1}">${f.active?'⛔ '+B('关掉','Switch off'):'✅ '+B('再打开','Switch on')}</button><button class="btn" type="button" data-fdel="${esc(f.code)}">🗑️ ${B('删','Delete')}</button></div></div>`}).join('')}`;
+      <div class="row">${f.active?`<button class="btn pick" type="button" data-copy="${esc(shareMsg(f.code))}">📋 ${B('复制网址＋码','Copy site + code')}</button><button class="btn" type="button" data-copy="${esc(u)}">🔗 ${B('只复制链接','Copy link only')}</button>`:''}<button class="btn" type="button" data-fset="${esc(f.code)}" data-on="${f.active?0:1}">${f.active?'⛔ '+B('关掉','Switch off'):'✅ '+B('再打开','Switch on')}</button><button class="btn" type="button" data-fdel="${esc(f.code)}">🗑️ ${B('删','Delete')}</button></div></div>`}).join('')}`;
 }
 document.getElementById('famlinks').addEventListener('click',async e=>{
   const c=e.target.closest('[data-copy]');if(c){copyText(c.dataset.copy);return}
@@ -1761,7 +1789,7 @@ document.getElementById('famlinks').addEventListener('click',async e=>{
     if(adm){tripCode=v;try{localStorage.setItem('gz_code',v)}catch(_){}toast('✅ 管理码换好了，记得复制新的管理链接',null,null,3000);setTimeout(()=>location.reload(),1500);return}
     toast('✅ 家人码换好了，记得把新的家人链接发进家人群',null,null,3500);renderFam();return}
   if(e.target.closest('#fMake')){const lb=(document.getElementById('fLabel').value||'').trim();const {data,error}=await sb.rpc('make_friend_link',{lbl:lb,pgs:newPages});
-    if(error){toast('做不到，请检查网络再试',null,null,3000);return}newPages=['plan'];await renderFam();copyText(baseUrl()+'#k='+encodeURIComponent(data));return}
+    if(error){toast('做不到，请检查网络再试',null,null,3000);return}newPages=['plan'];await renderFam();copyText(shareMsg(data));return}
   const fs=e.target.closest('[data-fset]');if(fs){await sb.rpc('set_friend_link',{c:fs.dataset.fset,turn_on:fs.dataset.on==='1'});renderFam();return}
   const fd=e.target.closest('[data-fdel]');if(fd){if(!confirm('删掉这个朋友链接？\nDelete this friend link?'))return;await sb.rpc('delete_friend_link',{c:fd.dataset.fdel});renderFam()}
 });
@@ -1773,6 +1801,33 @@ setInterval(()=>{
   if(tab==='money'){const a=document.activeElement,pm=document.getElementById('p-money');const busy=(a&&pm.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))||document.getElementById('exTitle').value||document.getElementById('exAmt').value;if(!busy)loadMoney()}
 },25000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&role!==undefined)resolveRole()});
+
+/* ---------- 📲 放到桌面提示 install prompt ---------- */
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;setTimeout(showInstall,1500)});
+window.addEventListener('appinstalled',()=>{document.querySelectorAll('.instbar').forEach(x=>x.remove());try{localStorage.setItem('gz_inst','done')}catch(_){}});
+function instSnoozed(){try{const v=localStorage.getItem('gz_inst');return v==='done'||(+v&&Date.now()<+v)}catch(e){return false}}
+function showInstall(){
+  if(isStandalone()||instSnoozed()||document.querySelector('.instbar'))return;
+  if(document.documentElement.classList.contains('locked'))return setTimeout(showInstall,4000);
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const inApp=/MicroMessenger|WhatsApp|FBAN|FBAV|Instagram|Line\//i.test(ua);
+  const macSafari=!ios&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Firefox/.test(ua);
+  let how='';
+  if(deferredInstall)how='';
+  else if(inApp)how='先按右上角「⋯」，选「用浏览器打开」，再放到桌面。<span class="en">Open this in your browser first (⋯ → Open in browser).</span>';
+  else if(ios)how='按下面的「分享」⬆️ →「添加到主屏幕」。<span class="en">Tap Share ⬆️ → Add to Home Screen.</span>';
+  else if(macSafari)how='按上面选单「文件」→「添加到程序坞」。<span class="en">In the menu bar: File → Add to Dock.</span>';
+  else return; // 其他浏览器不支持，不打扰
+  const bar=document.createElement('div');bar.className='instbar';bar.setAttribute('role','dialog');
+  bar.innerHTML=`<b>📲 把行程放到${ios||/Android/.test(ua)?'手机桌面':'电脑'}？<span class="en"> Add the trip as an app?</span></b><p>${deferredInstall?'像 App 一样一按就打开，没网络也能看。<span class="en">Opens like an app, works offline.</span>':how}</p>
+    <div class="row">${deferredInstall?'<button type="button" class="go">安装 Install</button>':''}<button type="button" class="later">${deferredInstall?'以后再说 Later':'知道了 OK'}</button></div>`;
+  document.body.appendChild(bar);
+  const go=bar.querySelector('.go');if(go)go.onclick=async()=>{bar.remove();try{deferredInstall.prompt();const r=await deferredInstall.userChoice;if(r&&r.outcome==='accepted')localStorage.setItem('gz_inst','done');else localStorage.setItem('gz_inst',String(Date.now()+7*864e5))}catch(_){}deferredInstall=null};
+  bar.querySelector('.later').onclick=()=>{bar.remove();try{localStorage.setItem('gz_inst',String(Date.now()+7*864e5))}catch(_){}};
+}
+setTimeout(showInstall,8000);
 
 /* ---------- hash ---------- */
 function setHash(){const h=tab==='plan'?(dayId||''):tab;if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h)}
