@@ -32,7 +32,7 @@ a{color:var(--blue)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* header */
-.hero{background:var(--red);color:#fff7f2;padding-top:env(safe-area-inset-top)}
+.hero{background:var(--red);color:#fff7f2;padding-top:calc(clamp(14px,2.5vw,28px) + env(safe-area-inset-top))}
 .hero .en{color:#ffd9d2}
 .hero h1{font-size:clamp(32px,6vw,50px);font-weight:900}
 .hero h1 .en{font-size:.5em;font-weight:500;margin-top:6px}
@@ -279,7 +279,7 @@ body{padding-bottom:84px}
 
 /* language */
 .hero .wrap{position:relative}
-.langrow{display:flex;justify-content:flex-end;margin:-8px 0 12px}
+.langrow{display:flex;justify-content:flex-end;margin:0 0 12px}
 .lang{display:inline-flex;border:1.5px solid rgba(255,255,255,.75);border-radius:999px;overflow:hidden}
 .lang button{border:0;background:transparent;color:#fff;font-size:15px;font-weight:700;padding:7px 13px;min-height:40px;cursor:pointer}
 .lang button[aria-pressed=true]{background:#fff;color:var(--red)}
