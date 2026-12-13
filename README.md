@@ -70,3 +70,9 @@
 - 忘了码：在 SQL Editor 跑 `select role, code from public.access_codes where role in ('admin','family');`
 - 家人码不小心外流：SQL 文件最下面有换新码的指令，换了要重新发家人链接。
 - 注意：行程和店家内容写在 GitHub 的文件里，懂电脑的人去 GitHub 翻还是看得到；投票、分账、大家标的、定了哪家存在 Supabase，翻不到。
+
+## 🔒 只给管理码看的日子（12/13、12/14、12/21 下午、12/22、12/23）
+
+- 内容放在 Supabase 的 `private_days` 表，只有用**管理码**打开才拿得到，家人码、朋友码都看不到。
+- 设定：在 Supabase → SQL Editor 跑 `supabase-private.sql`（这个文件**不要**上传到 GitHub，因为里面就是私人行程）。
+- 网页上，管理码会多出紫色虚线的 🔒 日子；12/21 会在家人的行程下面多一段「家人走了之后」。

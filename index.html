@@ -532,6 +532,26 @@ html.guest [data-tab=money]{display:none!important}
 .list li.leg .legh::before{content:'';width:2px;height:22px;background:var(--line);margin:0 6px 0 2px}
 .list li.leg .legb{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px;margin:6px 0 4px 10px}
 .list li.leg .legb .btn{min-height:42px;font-size:13px;padding:4px 6px;justify-content:center;text-align:center;line-height:1.2}
+.nearby{margin-top:10px;border:1.5px solid #cfd8dc;border-radius:10px;background:#fafbfc}
+.nearby summary{cursor:pointer;padding:9px 12px;font-weight:700;color:#37474f;font-size:16px}
+.nearby ul{list-style:none;margin:0;padding:0 10px 6px}
+.nearby li{display:block;border-top:1px solid var(--line);padding:9px 0;grid-template-columns:none}
+.nearby .nbm{display:block;font-size:14px;color:#555;margin-top:2px}
+.nearby .acts{margin-top:6px}
+.btn.nbheart.on{background:#ffebee;border-color:#e57373}
+.slot{margin:6px 0;font-size:15px;color:#1d4e3a;background:#eef7f1;border-radius:8px;padding:6px 10px}
+.slot.far{color:#6b5a2a;background:#faf5e8}
+.slot .slotgo{margin-left:6px;padding:4px 10px;min-height:0;font-size:14px}
+[data-theme=night] .nearby{background:#1c2226;border-color:#37474f}[data-theme=night] .nearby summary{color:#cfd8dc}[data-theme=night] .nearby .nbm{color:#aaa}
+[data-theme=night] .slot{background:#16261e;color:#b9e2c8}[data-theme=night] .slot.far{background:#2a2416;color:#f1dfae}
+.mcard.mine{border:2px dashed #8e24aa;background:#fbf5fc}
+.mcard.mine h3{color:#5b1470}
+.mybars{list-style:none;margin:6px 0 12px;padding:0}
+.mybars li{position:relative;display:flex;justify-content:space-between;gap:8px;padding:8px 10px;margin:4px 0;border-radius:8px;background:#fff;overflow:hidden;font-size:16px}
+.mybars li i{position:absolute;left:0;bottom:0;height:4px;background:#8e24aa;border-radius:2px}
+.mybars .mbv{font-weight:700;white-space:nowrap}
+.myday{margin:12px 0 4px;font-weight:700;color:#5b1470}
+[data-theme=night] .mcard.mine{background:#21162a;border-color:#8e24aa}[data-theme=night] .mcard.mine h3,[data-theme=night] .myday{color:#e1bee7}[data-theme=night] .mybars li{background:#2a1f31}
 </style>
 </head>
 <body>
@@ -642,6 +662,20 @@ html.guest [data-tab=money]{display:none!important}
         <p>谁先付了钱就记在这里，网页会自动算好谁要还谁多少。金额都用人民币。<span class="en">Whoever pays, log it here and the page works out who owes whom. Amounts in RMB.</span></p>
       </div>
       <div id="mstate"></div>
+      <div class="mcard mine" id="mycard" hidden>
+        <h3>🔒 我们两个的花费<span class="en">Just us two — our spending</span></h3>
+        <p class="exm">只有管理码看得到，家人和朋友都看不到。只记在广州花的钱，跟上面的家人分账分开。<span class="en">Only visible with the admin code — family and friends can’t see it. Guangzhou spending only, separate from the family bills.</span></p>
+        <label>内容<span class="en">What for</span><input id="myTitle" maxlength="40" placeholder="例如：高第街 包包"></label>
+        <label>金额（人民币 ¥）<span class="en">Amount (RMB ¥)</span><input id="myAmt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+        <p class="per" id="myRm"></p>
+        <div class="lbl2">类别<span class="en">Category</span></div>
+        <div class="pchips" id="myCats"></div>
+        <label>哪一天<span class="en">Which day</span><select id="myDay"></select></label>
+        <button class="btn pick wide" id="mySave" type="button">✓ 记下来 Save</button>
+        <div class="err" id="myErr"></div>
+        <div id="mySum"></div>
+        <div id="myList"></div>
+      </div>
       <div class="mcard">
         <h3>① 一起去的人<span class="en">People on the trip</span></h3>
         <div class="pchips" id="people"></div>
@@ -736,7 +770,7 @@ html.guest [data-tab=money]{display:none!important}
         <li><b>押金要检查：</b>有些会先收押金（例如 ¥99），还了之后看钱有没有退回支付宝，有时候会停在小程序余额里，要自己按「提现」。<span class="en">Deposits: some charge a deposit (e.g. ¥99). After returning, check it came back — sometimes it sits in the mini-app balance and you must tap “withdraw”.</span></li>
         <li><b>自己的充电宝：</b>只能随身带，不能放托运行李。<span class="en">Your own power bank: carry-on only, never in checked bags.</span></li>
         <li><b>护照随身带：</b>酒店入住、珠江夜游、部分景点都要看护照。<span class="en">Always carry your passport: hotels, the night cruise and some attractions check it.</span></li>
-        <li><b>景点预约：</b>广东省博物馆、广州市文化馆、粤剧艺术博物馆要先预约，进场时带护照。会提前帮大家订好。<span class="en">Guangdong Museum, Guangzhou Culture Centre and the Cantonese Opera Art Museum need booking; bring your passport. These will be booked for everyone.</span></li>
+        <li><b>景点预约：</b>广东省博物馆、佛山祖庙要先预约，陈家祠要先买票，进场时带护照。会提前帮大家订好。<span class="en">Guangdong Museum and Foshan Ancestral Temple need booking; buy Chen Clan Hall tickets ahead; bring your passport. These will be booked for everyone.</span></li>
         <li><b>扫码点餐：</b>很多餐厅桌上有二维码，用支付宝扫来点菜付款。<span class="en">Many restaurants use a table QR code: scan with Alipay to order and pay.</span></li>
         <li><b>其他：</b>公厕不一定有纸，带包纸巾；自来水不要直接喝；中国吃饭不用给小费。<span class="en">Bring tissues (toilets may have no paper), don’t drink tap water, no tipping needed.</span></li>
       </ul>
@@ -808,7 +842,7 @@ const B=(z,e)=>`<span class="zh">${z}</span><span class="en inl"> ${e}</span>`;
 const ZE=(z,e)=>e?`<span class="zh">${esc(z)}</span><span class="en">${esc(e)}</span>`:esc(z);
 const ZI=(z,e)=>e?`<span class="zh">${esc(z)}</span><span class="en inl"> ${esc(e)}</span>`:esc(z);
 const ADDR=(z,e)=>`<span class="addr">${esc(z)}</span>${e?`<span class="en">${esc(e)}</span>`:''}`;
-function priceEn(p){if(!p||p==='—')return '';const W={'看海鲜时价':'Seafood at market price','看款式，先问价':'Depends on the design — ask first','偏贵，先问价':'Pricey — ask first','先问价':'Ask the price first','批发价，要砍价':'Wholesale prices — bargain','批发价':'Wholesale prices','便宜':'Cheap','免费':'Free','坐船另外收费':'Boat rides cost extra','看套餐，先问价':'Depends on the package — ask first','进镇免费；留耕堂等馆联票约 ¥15–30':'Free to enter; halls combo ticket about ¥15–30','¥239 不含照片；¥399 含照片和修图':'¥239 makeup only; ¥399 with photos & editing','建构 + 甲片约 ¥128':'Builder gel + extensions about ¥128','鱼皮约 ¥25':'Fish skin about ¥25','榴莲酥约 ¥16 / 份':'Durian puffs about ¥16 a box','蛋挞约 ¥12 / 个':'Egg tarts about ¥12 each'};if(W[p])return W[p];
+function priceEn(p){if(!p||p==='—')return '';const W={'看海鲜时价':'Seafood at market price','看款式，先问价':'Depends on the design — ask first','偏贵，先问价':'Pricey — ask first','先问价':'Ask the price first','批发价，要砍价':'Wholesale prices — bargain','批发价':'Wholesale prices','便宜':'Cheap','免费':'Free','坐船另外收费':'Boat rides cost extra','看套餐，先问价':'Depends on the package — ask first','进镇免费；留耕堂等馆联票约 ¥15–30':'Free to enter; halls combo ticket about ¥15–30','¥239 不含照片；¥399 含照片和修图':'¥239 makeup only; ¥399 with photos & editing','建构 + 甲片约 ¥128':'Builder gel + extensions about ¥128','鱼皮约 ¥25':'Fish skin about ¥25','榴莲酥约 ¥16 / 份':'Durian puffs about ¥16 a box','蛋挞约 ¥12 / 个':'Egg tarts about ¥12 each','包包约 ¥35–68':'Bags about ¥35–68','约 ¥30–90 一双':'About ¥30–90 a pair','看店':'Varies by shop','有全场 ¥9.9 的店':'Some shops: everything ¥9.9','有 ¥10 一顶':'Some at ¥10 each','约 ¥19–39 一件':'About ¥19–39 a piece','100 元 4 件':'4 items for ¥100','一套约 ¥100–300':'About ¥100–300 an outfit','中价':'Mid-range','亲民':'Affordable','平价':'Budget','零售约 ¥25–150':'Retail about ¥25–150','工厂店 ¥25 起；29 / 39 一口价':'Factory shops from ¥25; fixed ¥29 / ¥39','平均约 ¥38 一件，特价区有 ¥10–19':'About ¥38 a piece; clearance ¥10–19','约 ¥100–500':'About ¥100–500','本甲 ¥138–158':'Natural nails ¥138–158'};if(W[p])return W[p];
   const e=p.replace(/^头疗约\s*/,'Head spa about ').replace(/^双人团购\s*/,'Group deal for 2: ').replace(/^约\s*/,'About ').replace(/\s*以内$/,' or less').replace(/\s*一只$/,' each').replace(/\s*一盅$/,' a bowl');return /[\u4e00-\u9fff]/.test(e)?'':e}
 const PR=p=>ZI(p,priceEn(p));
 const amapUrl=(kw,city)=>`https://uri.amap.com/search?keyword=${encodeURIComponent(kw)}&city=${encodeURIComponent(city||'广州')}&callnative=1`;
@@ -850,7 +884,7 @@ function showTab(t){
   if(t==='plan'&&map)setTimeout(()=>map.invalidateSize(),50);
   if(t==='plan'&&typeof renderToday==='function')renderToday();
   if(t==='eat')loadVotes();
-  if(t==='money')loadMoney();
+  if(t==='money'){loadMoney();if(role==='admin')loadMine()}
   if(t==='near')setTimeout(renderExplore,30);
 }
 tabBtns.forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);setHash()});
@@ -944,6 +978,39 @@ function dayPlaces(d){ // ordered unique places with number
 }
 function mealFor(d,it){return MEALS_.find(m=>m.day===d.id&&m.time===it.time)}
 
+/* ---------- 这附近还可以逛 / 最顺路 ---------- */
+const NEAR_CATS=['shop','hotelwalk','gift','nails','hair','photo'];
+const NOSTOP=new Set(['hotel','hotel2','airport','aphotel','gzs','szn','gzn','gze']);
+const walkMinKm=km=>Math.max(1,Math.round(km*1000*1.25/75));
+const isHeart=id=>{try{return !!mkOf(id).heart}catch(e){return false}};
+function nearbyOf(pl){
+  return EXPLORE.filter(x=>x.lat&&NEAR_CATS.includes(x.cat)&&!(pl.short&&x.name.includes(pl.short)))
+    .map(x=>({x,km:distKm(pl,x)})).filter(o=>o.km<=1).sort((a,b)=>a.km-b.km).slice(0,8);
+}
+function nearbyHtml(pl){
+  const L=nearbyOf(pl);if(!L.length)return '';
+  return `<details class="nearby"><summary>🛍️ ${B(`这附近还可以逛（${L.length}）`,`Nearby to browse (${L.length})`)}</summary><ul>${L.map(({x,km})=>{const k=catOf(x.cat),h=isHeart(x.id);return `<li><div class="nbn">${k.icon} <b>${esc(x.name)}</b>${en(x.en)}<span class="nbm">🚶 ${B(`走路约 ${walkMinKm(km)} 分钟`,`~${walkMinKm(km)} min walk`)}${x.price&&x.price!=='—'?` · 💰 ${PR(x.price)}`:''}</span></div><div class="acts"><a class="btn amap" href="${amapUrl(x.kw,x.city)}" target="_blank" rel="noopener">📍 ${B('高德','Amap')}</a><button class="btn onmap" type="button" data-goex="${esc(x.id)}">🔎 ${B('看介绍','Details')}</button><button class="btn nbheart${h?' on':''}" type="button" data-nbheart="${esc(x.id)}" aria-pressed="${h}">${h?'❤️':'🤍'} ${B('想去','Want to go')}</button></div></li>`}).join('')}</ul></details>`;
+}
+function bestSlot(x){
+  if(!x.lat)return null;let best=null;
+  D.forEach(d=>d.items.forEach(it=>{const k=it.place;if(!k||NOSTOP.has(k)||!P[k])return;const km=distKm(P[k],x);if(km<=1.5&&(!best||km<best.km))best={d,pl:P[k],km,priv:!!(d.priv||it.priv)}}));
+  return best;
+}
+function slotHtml(x){
+  if(!x.lat)return '';const b=bestSlot(x),out=[];
+  if(b&&b.km<0.15)out.push(`<div class="slot">📅 ${B(`已经在行程里：${b.d.date}（${b.d.wd}）「${b.pl.short||b.pl.name}」${b.priv?' 🔒':''}`,`Already in the plan: ${b.d.date} (${b.d.wde}) ${b.pl.en||''}${b.priv?' 🔒':''}`)} <button class="btn slotgo" type="button" data-goday="${b.d.id}">${B('看那天 →','See that day →')}</button></div>`);
+  else if(b)out.push(`<div class="slot">📅 ${B(`最顺路：${b.d.date}（${b.d.wd}）「${b.pl.short||b.pl.name}」附近，走路约 ${walkMinKm(b.km)} 分钟${b.priv?' 🔒':''}`,`Best fit: ${b.d.date} (${b.d.wde}) near ${b.pl.en||''}, ~${walkMinKm(b.km)} min walk${b.priv?' 🔒':''}`)} <button class="btn slotgo" type="button" data-goday="${b.d.id}">${B('看那天 →','See that day →')}</button></div>`);
+  if(P.hotel){const hk=distKm(P.hotel,x);if(hk<=1.2)out.push(`<div class="slot">🏨 ${B(`离酒店走路约 ${walkMinKm(hk)} 分钟，早上出门前或晚饭后去`,`~${walkMinKm(hk)} min walk from the hotel — go before heading out or after dinner`)}</div>`)}
+  if(!out.length&&NEAR_CATS.includes(x.cat))out.push(`<div class="slot far">📅 ${B('离行程的地方都比较远，要专门安排时间去','Not near any stop — needs its own trip')}</div>`);
+  return out.join('');
+}
+function goEx(id){
+  const x=EXPLORE.find(e=>e.id===id);if(!x)return;
+  showTab('near');setHash();exCat=x.cat;exTag='';exQ.value='';[fOpen,fLocal,fHeart,fHideV].forEach(f=>{if(f)f.checked=false});
+  renderExplore();
+  setTimeout(()=>{const c=document.getElementById('ex-'+id);if(c){const dd=c.querySelector('details');if(dd)dd.open=true;c.scrollIntoView({behavior:'smooth',block:'start'});c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),2000)}
+    const mk=exMk[id];if(mk){exMap.setView(mk.getLatLng(),17);mk.openPopup()}},250);
+}
 function renderDay(id){
   if(id!=='all'&&!D.some(d=>d.id===id))id=(D.find(d=>d.ymd===todayStr)||D[0]).id;
   dayId=id;
@@ -954,6 +1021,7 @@ function renderDay(id){
   routeStops(d).forEach(s=>{if(!order.includes(s.k))order.push(s.k)});
   const numbered=order.filter(k=>k!=='hotel'&&k!=='hotel2');
   const numOf=k=>numbered.includes(k)?numbered.indexOf(k)+1:0;
+  const seenNb=new Set();
   let prevK=(d.items.find(it=>it.place&&P[it.place])||{}).place==='airport'?null:(d.start||'hotel'),prevI=-1,privHd=false;
   const items=d.items.map((it,idx)=>{
     const pl=it.place&&P[it.place], n=pl?numOf(it.place):0, isHotel=it.place==='hotel';
@@ -963,9 +1031,10 @@ function renderDay(id){
     const body=it.split?`<div class="split">${it.split.map(s=>`<div><b>${esc(s.zh)}</b>${en(s.en)}<div style="margin-top:4px">${esc(s.note_zh)}${en(s.note_en)}</div></div>`).join('')}</div>`
       :(it.note_zh?`<div class="d">${esc(it.note_zh)}${en(it.note_en)}</div>`:'');
     const opts=Array.isArray(it.opts)&&it.opts.length?`<div class="popts">${it.opts.map((o,j)=>`<div class="popt${o.beef?' beef':''}"><div class="pn"><span class="pk">${j+1}</span><b>${esc(o.name)}</b>${o.beef?`<span class="pb">🐮 ${B('牛','Beef')}</span>`:''}${en(o.en)}</div>${o.note?`<div class="d">${esc(o.note)}${en(o.note_en)}</div>`:''}<div class="acts">${o.amap?amapBtn(o.amap,o.city||'广州'):''}<a class="btn xhs" href="${xhsUrl((o.amap||o.name).split(' ')[0]+' '+(o.city||'广州'))}" target="_blank" rel="noopener">📕 ${B('看照片','Photos')}</a></div></div>`).join('')}</div>`:'';
+    const nb=pl&&!NOSTOP.has(it.place)&&!seenNb.has(it.place)?(seenNb.add(it.place),nearbyHtml(pl)):'';
     const m=(it.eat||it.vote)&&mealFor(d,it);
     const acts=[pl&&!opts?amapBtn(pl.amap,pl.city):'', m?`<button class="btn vote" data-meal="${m.id}">${m.kind==='go'?'🗳️ '+(m.decided?B('看决定','See choice'):B('投票：怎么去','Vote: how to go')):'🍜 '+(m.decided?B('看餐厅','See place'):B('选餐厅','Vote'))}</button>`:''].join('');
-    return hd+leg+`<li class="${it.key?'key':''}${it.priv?' privit':''}"><div class="t">${esc(it.time)}</div><div><div class="what">${n?`<span class="num">${n}</span>`:''}${it.eat?`<span class="food">${B('吃','Eat')}</span>`:''}${esc(it.zh)}${en(it.en)}</div>${body}${opts}${acts?`<div class="acts">${acts}</div>`:''}</div></li>`;
+    return hd+leg+`<li class="${it.key?'key':''}${it.priv?' privit':''}"><div class="t">${esc(it.time)}</div><div><div class="what">${n?`<span class="num">${n}</span>`:''}${it.eat?`<span class="food">${B('吃','Eat')}</span>`:''}${esc(it.zh)}${en(it.en)}</div>${body}${opts}${acts?`<div class="acts">${acts}</div>`:''}${nb}</div></li>`;
   }).join('');
   const dm=MEALS_.filter(m=>m.day===d.id);
   const ms=dm.length?`<div class="mealsum"><h3>🍜 这天吃什么<span class="en">Meals today</span></h3><ul>${dm.map(m=>`<li><b>${esc(m.time)} ${esc(m.zh)}</b> · <span data-lead="${m.id}">${leadText(m)}</span><br><button class="btn vote" style="margin-top:6px" data-meal="${m.id}">${m.decided?B('看餐厅','See place'):B('看选项、投票','Options & vote')}</button></li>`).join('')}</ul></div>`:'';
@@ -1012,7 +1081,10 @@ function renderAll(){
   dayEl.querySelector('.ovdays').onclick=e=>{const b=e.target.closest('button');if(b){renderDay(b.dataset.id);setHash();dayEl.scrollIntoView({behavior:'smooth'})}};
 }
 
-dayEl.addEventListener('click',e=>{const b=e.target.closest('[data-meal]');if(b)openMeal(b.dataset.meal)});
+dayEl.addEventListener('click',e=>{const b=e.target.closest('[data-meal]');if(b){openMeal(b.dataset.meal);return}
+  const g=e.target.closest('[data-goex]');if(g){goEx(g.dataset.goex);return}
+  const h=e.target.closest('[data-nbheart]');if(h){const id=h.dataset.nbheart,on=!isHeart(id);setMark(id,'heart',on?1:0);
+    document.querySelectorAll(`[data-nbheart="${id}"]`).forEach(x=>{x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);x.innerHTML=`${on?'❤️':'🤍'} ${B('想去','Want to go')}`})}});
 
 /* ---------- voting ---------- */
 const CFG=window.TRIP_CONFIG||{};
@@ -1116,7 +1188,7 @@ const USEFUL=[['🚻 厕所 Toilet','公共厕所'],['🔋 充电宝 Power bank'
 const MORE_KW={all:[['🍜 美食','美食'],['🥟 早茶','早茶'],['🍮 糖水','糖水'],['🧋 奶茶','奶茶']],dimsum:[['🥟 早茶','早茶'],['🥟 点心','点心']],meal:[['🍲 粤菜','粤菜'],['🍜 美食','美食']],claypot:[['🍚 煲仔饭','煲仔饭'],['🔥 啫啫煲','啫啫煲']],noodle:[['🍥 肠粉','肠粉'],['🍜 云吞面','云吞面']],dessert:[['🍮 糖水','糖水'],['🍧 甜品','甜品'],['🥛 双皮奶','双皮奶']],snack:[['🍡 小吃','小吃']],drink:[['🧋 奶茶','奶茶'],['☕ 咖啡','咖啡'],['🍵 凉茶','凉茶']],gift:[['🎁 手信','手信'],['🥮 饼店','饼店']],shop:[['🛍️ 商场','商场'],['🏬 超市','超市']],late:[['🌙 宵夜','宵夜'],['🍲 砂锅粥','砂锅粥'],['🍢 烧烤','烧烤']],nails:[['💅 美甲','美甲'],['👁️ 美睫','美睫']],hair:[['💇 理发','理发店'],['💆 洗头头疗','头疗'],['✂️ 男士理发','男士理发']]};
 const DP_CITY={'广州':4,'深圳':7,'佛山':208};
 const CATS=(typeof EXPLORE_CATS!=='undefined'?EXPLORE_CATS:[]);
-const CATC={dimsum:'#a11d1a',meal:'#b8610a',claypot:'#7a3e00',noodle:'#1f4fa8',dessert:'#b0336b',snack:'#6a3d9a',drink:'#0f7c86',gift:'#1d6b3a',shop:'#555',late:'#2b2d6e',nails:'#c2185b',hair:'#5d4037',photo:'#8e24aa',village:'#6d4c2f',mine:'#d4a017',other:'#7a6a3a'};
+const CATC={dimsum:'#a11d1a',meal:'#b8610a',claypot:'#7a3e00',noodle:'#1f4fa8',dessert:'#b0336b',snack:'#6a3d9a',drink:'#0f7c86',gift:'#1d6b3a',shop:'#555',late:'#2b2d6e',nails:'#c2185b',hair:'#5d4037',hotelwalk:'#00796b',photo:'#8e24aa',village:'#6d4c2f',mine:'#d4a017',other:'#7a6a3a'};
 const navUrl=sp=>{const [la,ln]=toGcj(sp.lat,sp.lng);return `https://uri.amap.com/navigation?to=${ln.toFixed(6)},${la.toFixed(6)},${encodeURIComponent(sp.name)}&mode=walk&policy=1&coordinate=gaode&callnative=1`};
 const markerUrl=sp=>{const [la,ln]=toGcj(sp.lat,sp.lng);return `https://uri.amap.com/marker?position=${ln.toFixed(6)},${la.toFixed(6)}&name=${encodeURIComponent(sp.name)}&coordinate=gaode&callnative=1`};
 const CATS_X=CATS.concat([{id:'other',icon:'📌',zh:'其他',en:'Other'}]);
@@ -1257,13 +1329,14 @@ function markRow(x){const m=mkOf(x.id);return `<div class="mkrow">
   <button type="button" class="mkb" data-mk="tags" data-id="${esc(x.id)}">🏷️ ${B('标签','Tags')}</button>
   ${(m.tags||[]).map(t=>`<button type="button" class="tagchip" data-tagf="${esc(t)}">#${esc(t)}</button>`).join('')}
 </div>`}
-const OLBL={village:['看：','See: '],photo:['拍：','Shoot: '],hair:['做：','Get: '],nails:['做：','Get: '],shop:['买：','Buy: ']};
+const OLBL={village:['看：','See: '],photo:['拍：','Shoot: '],hair:['做：','Get: '],nails:['做：','Get: '],shop:['买：','Buy: '],hotelwalk:['买：','Buy: ']};
 function exCard(x){
   if(x.spot)return spotCard(x);
   const k=catOf(x.cat),m=mkOf(x.id);return `<article class="ex ${m.v?'been':''}" id="ex-${esc(x.id)}" style="--cc:${CATC[x.cat]||'#999'}">
     <div class="exh"><span class="exi">${k.icon}</span><div class="exn">${m.heart?'❤️ ':''}${esc(x.name)}${en(x.en)}</div><span class="st ${x._st.k}">${esc(x._st.zh)}<span class="en"> ${esc(x._st.en)}</span></span></div>
     <div class="tags">${vibeTag(x.vibe)}${x.price&&x.price!=='—'?`<span class="exm">💰 ${PR(x.price)}</span>`:''}${x._d!=null?`<span class="dist">📍 ${distText(x._d)}${x.approx?' ≈':''}</span>`:''}${m.v?`<span class="exm">✓ ${B('去过了','Been')}</span>`:''}</div>
     ${x.go?`<div class="exo"><b>🚇 ${B('怎么去：','Getting there: ')}</b>${ZI(x.go,x.go_en)}</div>`:''}
+    ${slotHtml(x)}
     ${x.order?`<div class="exo"><b>${B(...(OLBL[x.cat]||['点：','Try: ']))}</b>${ZI(x.order,x.order_en)}</div>`:''}
     ${x.avoid?`<div class="avoid">⚠️ ${ZE(x.avoid,x.avoid_en)}</div>`:''}
     <div class="exq"><a class="btn amap" href="${amapUrl(x.kw,x.city)}" target="_blank" rel="noopener">📍 ${B('高德','Amap')}</a><a class="btn xhs" href="${xhsUrl(x.kw.split(' ')[0]+' '+(x.city||''))}" target="_blank" rel="noopener">📕 ${B('看照片','Photos')}</a>${x.lat?`<button class="btn onmap" type="button" data-onmap="${esc(x.id)}">🗺️ ${B('地图','Map')}</button>`:''}</div>
@@ -1331,6 +1404,7 @@ function onListClick(e){
       setMark(id,'tags',[...new Set(s.split(/[,，、#]+/).map(t=>t.trim()).filter(Boolean).map(t=>t.slice(0,16)))])}
     else setMark(id,k,!m[k]?1:0);
     renderExplore();return}
+  const gd=e.target.closest('[data-goday]');if(gd){showTab('plan');renderDay(gd.dataset.goday);setHash();dayEl.scrollIntoView({behavior:'smooth'});return}
   const m=e.target.closest('[data-onmap]');if(m){const mk=exMk[m.dataset.onmap];if(mk){document.getElementById('exmap').scrollIntoView({behavior:'smooth',block:'center'});exMap.setView(mk.getLatLng(),17);mk.openPopup()}}
 }
 document.getElementById('exlist').addEventListener('click',onListClick);
@@ -1806,6 +1880,67 @@ async function loadPriv(){
 function dropPriv(){try{localStorage.removeItem('gz_priv')}catch(e){}
   if(privSig){privSig='';unPriv();drawChips();renderDay(dayId);if(typeof renderToday==='function')renderToday()}}
 
+
+/* ---------- 🔒 我们两个的花费（只有管理码） ---------- */
+const MYCATS=[['food','🍜','吃喝','Food & drinks'],['shop','🛍️','买东西','Shopping'],['go','🚇','交通','Transport'],['fun','🎟️','玩乐门票','Fun & tickets'],['beauty','💇','美容','Hair & beauty'],['gift','🎁','手信','Gifts'],['other','📌','其他','Other']];
+const MYDAYS=[];for(let d=13;d<=23;d++)MYDAYS.push('2026-12-'+d);
+let mine=[],myPend=[],myCat='food';
+try{mine=JSON.parse(localStorage.getItem('gz_mine')||'[]');myPend=JSON.parse(localStorage.getItem('gz_mine_p')||'[]')}catch(e){}
+const myEl=id=>document.getElementById(id);
+
+const mdLabel=ymd=>{const d=new Date(ymd+'T12:00:00');return `${d.getMonth()+1}/${d.getDate()}（${'日一二三四五六'[d.getDay()]}）`};
+const mdLabelEn=ymd=>{const d=new Date(ymd+'T12:00:00');return `${d.getMonth()+1}/${d.getDate()} ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]}`};
+function mySaveLocal(){try{localStorage.setItem('gz_mine',JSON.stringify(mine));localStorage.setItem('gz_mine_p',JSON.stringify(myPend))}catch(e){}}
+function myInit(){
+  const t=cnYmd(),def=MYDAYS.includes(t)?t:MYDAYS[1];
+  myEl('myDay').innerHTML=MYDAYS.map(d=>`<option value="${d}" ${d===def?'selected':''}>${mdLabel(d)} ${mdLabelEn(d)}</option>`).join('');
+  myCatsDraw();
+}
+function myCatsDraw(){myEl('myCats').innerHTML=MYCATS.map(([k,i,z,e])=>`<button type="button" class="pchip ${k===myCat?'on':''}" aria-pressed="${k===myCat}" data-mycat="${k}">${i} ${z}<span class="en inl"> ${e}</span></button>`).join('')}
+async function loadMine(){
+  if(role!=='admin'||!sb){renderMine();return}
+  await flushMine();
+  const {data,error}=await sb.from('my_spend').select('*').order('created_at',{ascending:false});
+  if(error){myEl('myErr').innerHTML=/relation|does not exist|PGRST205/i.test(error.message||'')?'还没开启：要先在 Supabase 跑一次 supabase-mine.sql。<br>Not set up yet — run supabase-mine.sql in Supabase first.':'';renderMine();return}
+  myEl('myErr').innerHTML='';mine=data||[];mySaveLocal();renderMine();
+}
+async function flushMine(){
+  if(!sb||!myPend.length)return;const left=[];
+  for(const r of myPend){const {error}=await sb.from('my_spend').insert(r);if(error)left.push(r)}
+  myPend=left;mySaveLocal();
+}
+function renderMine(){
+  if(role!=='admin'){myEl('mycard').hidden=true;return}
+  myEl('mycard').hidden=false;if(!myEl('myDay').options.length)myInit();
+  const all=mine.concat(myPend.map(x=>Object.assign({pending:true},x)));
+  const cents=x=>Math.round(Number(x.amount)*100),total=all.reduce((a,x)=>a+cents(x),0);
+  const byCat={},byDay={};all.forEach(x=>{byCat[x.cat]=(byCat[x.cat]||0)+cents(x);byDay[x.day]=(byDay[x.day]||0)+cents(x)});
+  const top=Math.max(1,...Object.values(byCat));
+  myEl('mySum').innerHTML=all.length?`<div class="tot"><div>一共花了 Total<b>${yuan(total)}</b><span class="exm">约 ${rm(total/100)}</span></div><div>记录 Records<b>${all.length}</b></div></div>
+    <div class="lbl2">每一类<span class="en">By category</span></div>
+    <ul class="mybars">${MYCATS.filter(([k])=>byCat[k]).sort((a,b)=>byCat[b[0]]-byCat[a[0]]).map(([k,i,z,e])=>`<li><span class="mbn">${i} ${z}<span class="en inl"> ${e}</span></span><span class="mbv">${yuan(byCat[k])} · ${Math.round(byCat[k]*100/total)}%</span><i style="width:${Math.round(byCat[k]*100/top)}%"></i></li>`).join('')}</ul>
+    <div class="lbl2">每一天<span class="en">By day</span></div>
+    <ul class="mybars days">${MYDAYS.filter(d=>byDay[d]).map(d=>`<li><span class="mbn">${mdLabel(d)}<span class="en inl"> ${mdLabelEn(d)}</span></span><span class="mbv">${yuan(byDay[d])} · ${rm(byDay[d]/100)}</span></li>`).join('')}</ul>`
+    :`<p class="exm">还没有记录。<span class="en">No records yet.</span></p>`;
+  const days=[...new Set(all.map(x=>x.day))].sort().reverse();
+  myEl('myList').innerHTML=all.length?`<div class="lbl2">全部记录<span class="en">All records</span></div>`+days.map(d=>`<div class="myday">${mdLabel(d)}<span class="en inl"> ${mdLabelEn(d)}</span></div><ul class="tlist">${all.filter(x=>x.day===d).map(x=>{const c=MYCATS.find(m=>m[0]===x.cat)||MYCATS[6];return `<li><div><b>${c[1]} ${esc(x.title)}</b>${x.pending?` <span class="exm">📶 ${B('等网络上传','waiting to upload')}</span>`:''}<div class="exm">${c[2]}<span class="en inl"> ${c[3]}</span></div></div><div class="amt">${yuan(cents(x))}<small>${rm(cents(x)/100)}</small></div>${x.pending?'':`<button class="btn small del" type="button" data-mydel="${x.id}" aria-label="删除 Delete">🗑️</button>`}</li>`}).join('')}</ul>`).join(''):'';
+}
+myEl('myAmt').addEventListener('input',()=>{const v=parseFloat(myEl('myAmt').value);myEl('myRm').innerHTML=v>0?`≈ ${rm(v)}`:''});
+myEl('mycard').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-mycat]');if(c){myCat=c.dataset.mycat;myCatsDraw();return}
+  const d=e.target.closest('[data-mydel]');if(d){const x=mine.find(m=>String(m.id)===d.dataset.mydel);if(!x||!confirm(`删除「${x.title}」？\nDelete this record?`))return;
+    const {error}=await sb.from('my_spend').delete().eq('id',x.id);if(error){myEl('myErr').innerHTML='删不到，请再试一次。<br>Couldn’t delete — try again.';return}
+    mine=mine.filter(m=>m!==x);mySaveLocal();renderMine();return}
+  if(e.target.closest('#mySave')){
+    const t=myEl('myTitle').value.trim(),a=parseFloat(myEl('myAmt').value);
+    if(!t||!(a>0)){myEl('myErr').innerHTML='请写内容和金额。<br>Please fill in what for and the amount.';return}
+    const r={title:t.slice(0,40),amount:a.toFixed(2),cat:myCat,day:myEl('myDay').value};
+    myEl('myErr').innerHTML='';myEl('myTitle').value='';myEl('myAmt').value='';myEl('myRm').innerHTML='';
+    const {error}=sb?await sb.from('my_spend').insert(r):{error:1};
+    if(error){myPend.push(r);mySaveLocal();renderMine();myEl('myErr').innerHTML='📶 现在上传不到，先存在这支手机，有网络时会自动上传。<br>Saved on this phone; it will upload when you’re online.';return}
+    loadMine();
+  }
+});
 /* ---------- 🔒 家人码 / 朋友链接 access ---------- */
 const lockH=document.getElementById('lockh'),lockP=document.getElementById('lockp'),lockF=document.getElementById('lockform');
 const PAGES=[['plan','📅','行程','Plan'],['eat','🍜','吃什么（只看选项）','Food options'],['near','🔍','发现','Explore'],['tips','🎒','出发前','Tips']];
@@ -1826,7 +1961,7 @@ function setRole(r,why,pages){
   if(r==='friend'){if(!rolePages.includes(tab))showTab('plan');renderDay(dayId);renderToday();if(rolePages.includes('eat'))renderMeals();if(tab==='near')renderExplore()}
   if(isFam()&&!wasFam){loadVotes();syncSpots();if(tab==='money')loadMoney()}
   renderFam();
-  if(r==='admin')loadPriv();else dropPriv();
+  if(r==='admin'){loadPriv();loadMine()}else{dropPriv();mine=[];myPend=[];try{localStorage.removeItem('gz_mine');localStorage.removeItem('gz_mine_p')}catch(e){};renderMine()}
 }
 const notSetUp=err=>err&&/PGRST202|check_access|check_code|function/i.test((err.code||'')+(err.message||''));
 async function resolveRole(){
@@ -1913,7 +2048,7 @@ setInterval(()=>{
   if(!isFam()||document.hidden||navigator.onLine===false||!sb)return;
   if(tab==='eat'||tab==='plan')loadVotes();
   if(tab==='near')syncSpots();
-  if(tab==='money'){const a=document.activeElement,pm=document.getElementById('p-money');const busy=(a&&pm.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))||document.getElementById('exTitle').value||document.getElementById('exAmt').value;if(!busy)loadMoney()}
+  if(tab==='money'){const a=document.activeElement,pm=document.getElementById('p-money');const busy=(a&&pm.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName))||document.getElementById('exTitle').value||document.getElementById('exAmt').value;if(!busy)loadMoney();const mb=(a&&document.getElementById('mycard').contains(a)&&/INPUT|SELECT/.test(a.tagName))||document.getElementById('myTitle').value||document.getElementById('myAmt').value;if(role==='admin'&&!mb)loadMine()}
 },25000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&role!==undefined)resolveRole()});
 
