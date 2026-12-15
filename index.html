@@ -285,6 +285,7 @@ html[data-uilang=both] .legacy .en.inl,html[data-uilang=en] .legacy .en.inl{disp
 .per{font-size:.85rem;font-weight:800;color:var(--red);margin-top:8px}
 .hintsm{font-size:.75rem;color:var(--mute);margin:-2px 0 6px 2px}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:95;font-weight:700;font-size:.9rem;max-width:90vw;text-align:center}
+.gol{display:block;margin-top:6px;padding:5px 10px;border-radius:10px;background:#F3E4D2;color:#6E2F28;font-size:.86rem;font-weight:700;line-height:1.35;white-space:normal}
 </style>
 </head>
 <body>
@@ -603,7 +604,7 @@ async function doVote(m,k){
 /* ---------- 更多 ---------- */
 const HOTEL_ADDR={hotel:['越秀区文明路38号','38 Wenming Road, Yuexiu'],hotel2:['越秀区惠福东路455号景腾商业大厦5楼','5F, 455 Huifu East Road, Yuexiu']};
 function bestSlot(x){if(x.lat==null)return null;let best=null;
-  D.forEach(d=>stopsOf(d).forEach(s=>{if(!s.pl||s.pl.lat==null||/hotel|airport/.test(s.it.place||''))return;const km=distKm(s.pl,x);if(!best||km<best.km)best={d,s,km}}));return best}
+  D.forEach(d=>stopsOf(d).forEach(s=>{if(!s.pl||s.pl.lat==null||/hotel|airport/.test(s.it.place||''))return;if(x.cat==='bar'&&(s.it.time||'')<'17:00')return;const km=distKm(s.pl,x);if(!best||km<best.km)best={d,s,km}}));return best}
 
 let marks={};try{marks=JSON.parse(LS.get('gz_marks','{}'))||{}}catch(e){}
 const isHeart=id=>!!(marks[id]&&marks[id].heart);
@@ -730,10 +731,10 @@ function renderPlan(){
   const row=s=>{const it=s.it,pk=s.pk;let sub;
     if(pk&&pk.o)sub=pk.how==='done'?Ti('已决定','Decided'):pk.how==='tie'?Ti('平手，先放这家','Tie — showing this one'):Ti('最多票','Most votes');
     else if(s.m&&isFam()&&!s.m.decided&&s.m.kind!=='go')sub=`<span class="vote">${Ti('还没投 · 按这里选','Not voted — tap to choose')}</span>`;
-    else sub=Ti(cut(it.note_zh||'',40),cut(it.note_en||'',70));
+    else sub=it.go_zh?'':Ti(cut(it.note_zh||'',40),cut(it.note_en||'',70));
     let cls='';if(ti>=0){if(s.i===ti){cls='cur';sub=`${Ti('现在在这里','You are here')}`}else if(s.i<ti)cls='done';else if(s.i===ti+1)cls='nx'}
     const ph=it.priv&&!privShown?(privShown=true,`<div class="privtag">🔒 ${T(d.priv_hd_zh||'家人走了之后（只有你们看得到）',d.priv_hd_en||'After the family leaves (only you two)')}</div>`):'';
-    return ph+`<button class="tr ${cls}" data-stop="${d.id}:${s.i}"><span class="tm">${esc(it.time||'')}</span><span class="lnr"><i></i></span><div class="tx"><b>${it.priv?'🔒 ':''}${T(s.name,s.nameEn)}</b>${sub?`<small>${sub}</small>`:''}</div></button>`};
+    return ph+`<button class="tr ${cls}" data-stop="${d.id}:${s.i}"><span class="tm">${esc(it.time||'')}</span><span class="lnr"><i></i></span><div class="tx"><b>${it.priv?'🔒 ':''}${T(s.name,s.nameEn)}</b>${sub?`<small>${sub}</small>`:''}${it.go_zh?`<span class="gol">${T(it.go_zh,it.go_en)}</span>`:''}</div></button>`};
   const secs=[['am','上午','Morning'],['pm','下午','Afternoon'],['ev','晚上','Evening']].filter(([k])=>grp[k].length);
   box.innerHTML=hdr(esc(dLabel(d)),T(d.title,d.title_en),chips,{back:'plan-all',backL:Ti('全部行程','Whole trip'),side:`<button class="pillbtn" data-act="daymap" style="height:38px">${svg('map')} ${Ti('地图','Map')}</button>`})+`<div class="body">
     ${d.passport_zh?`<div class="pp" style="margin:0 0 4px">🛂 ${T(d.passport_zh,d.passport_en)}</div>`:''}${d.sub?`<p class="meta" style="margin:8px 4px 0">${T(d.sub,d.sub_en)}</p>`:''}
@@ -784,7 +785,7 @@ function openStop(did,i){openSheet(()=>{
   const nb=s.kind!=='hotel'&&s.kind!=='go'?nearbyOf(s.pl):[];const m=s.m;
   SB(`<div class="sh-t">${esc(dLabel(d))} · ${esc(it.time||'')}</div><div class="sh-nm">${T(s.name,s.nameEn)}</div>
   ${s.pk&&s.pk.o?`<div class="tags"><span class="${s.pk.how==='done'?'g':''}">${s.pk.how==='done'?Ti('已决定','Decided'):s.pk.how==='tie'?Ti('平手','Tie'):Ti(`最多票 · ${s.pk.n} 票`,`Most votes · ${s.pk.n}`)}</span></div>`:''}
-  ${it.note_zh?`<div class="sh-ds">${T(it.note_zh,it.note_en)}</div>`:''}
+  ${it.go_zh?`<span class="gol" style="margin:8px 0;font-size:.95rem">${T(it.go_zh,it.go_en)}</span>`:''}${it.note_zh?`<div class="sh-ds">${T(it.note_zh,it.note_en)}</div>`:''}
   ${(it.split||[]).map(g=>`<div class="grp"><b>${T(g.zh,g.en)}</b><div>${T(g.note_zh,g.note_en)}</div></div>`).join('')}
   ${s.pk&&s.pk.o?`<dl class="kv"><dt>${Ti('吃什么','Dishes')}</dt><dd>${T(s.pk.o.dishes,s.pk.o.dishes_en)}</dd><dt>${Ti('每人','Each')}</dt><dd>${esc(LANG==='en'?priceEn(s.pk.o.price)||s.pk.o.price:s.pk.o.price)}</dd><dt>${Ti('地址','Address')}</dt><dd>${esc(s.pk.o.addr)}</dd></dl>`:''}
   ${s.pl&&s.pl.lat!=null?`<a class="bb" href="${navUrl(s.pl)}" target="_blank" rel="noopener">🧭 ${Ti('从我这里去','Go from here')}</a><div class="row2">${pv&&pv!==s?`<a href="${fromToUrl(pv.pl,s.pl)}" target="_blank" rel="noopener">${Ti('上一站怎么走','From last stop')}</a>`:''}<a href="${appleUrl(s.pl)}" target="_blank" rel="noopener">${Ti('苹果地图','Apple Maps')}</a></div>`:''}
@@ -850,8 +851,11 @@ function checkWho(){const w=$('who');
   w.hidden=false;let sel='';
   w.innerHTML=`<div style="font-size:.9rem;font-weight:800;color:var(--hd2)">${Ti('第一次打开','First time here')}</div><h2>${Ti('你是谁？','Who are you?')}</h2><p>${Ti('选一次就好，以后投票和分账都用这个名字。','Pick once — voting and bills will use this name.')}</p>
   ${people.length?`<div class="pick" style="margin-top:20px">${people.map(p=>`<button data-who="${esc(p.name)}">${esc(p.name)}</button>`).join('')}</div><button class="okb" id="whoOk">${Ti('就是我','That’s me')}</button>`
+   :moneyErr?`<p style="margin-top:18px;color:#fff;font-weight:800">${Ti('拿不到名单，可能是网络不好。','Couldn’t load the names — the connection may be weak.')}</p><button class="okb" id="whoRetry">${Ti('再试一次','Try again')}</button>`
+   :!peopleLoaded?`<p style="margin-top:18px;color:#fff;font-weight:800">${Ti('正在拿名单…','Loading names…')}</p>`
    :role==='admin'?`<p style="margin-top:18px;color:#fff;font-weight:800">${Ti('名单还没有名字。先去「分账」最下面加家人的名字。','No names yet — add the family’s names at the bottom of Bills.')}</p><button class="okb" id="whoAdd">${Ti('去加名字','Add names')}</button>`
    :`<p style="margin-top:18px;color:#fff;font-weight:800">${peopleLoaded?Ti('名单还没准备好，请等一下再打开。','The name list isn’t ready yet — please check back soon.'):Ti('正在拿名单…','Loading names…')}</p>`}`;
+  const wr=$('whoRetry');if(wr){wr.onclick=()=>{moneyErr='';checkWho();loadMoney()};return}
   const wa=$('whoAdd');if(wa){wa.onclick=()=>{w.hidden=true;whoSkip=true;showTab('money')};return}
   if(!people.length)return;
   w.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{sel=b.dataset.who;w.querySelectorAll('[data-who]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
@@ -860,7 +864,7 @@ function checkWho(){const w=$('who');
 
 /* ---------- 分账 money ---------- */
 async function loadMoney(){if(!sb||!isFam())return;
-  const [a,b]=await Promise.all([sb.from('trip_people').select('*').order('created_at'),sb.from('expenses').select('*').order('created_at',{ascending:false})]);
+  let a,b;try{[a,b]=await Promise.all([sb.from('trip_people').select('*').order('created_at'),sb.from('expenses').select('*').order('created_at',{ascending:false})])}catch(e){a={error:e};b={}}
   if(a.error||b.error){moneyErr=S('读不到分账资料，请检查网络。','Could not load bills.');}else{moneyErr='';people=a.data||[];expenses=b.data||[];peopleLoaded=true}
   if(tab==='money')renderMoney();checkWho()}
 async function loadSettings(){if(!sb||!isFam())return;try{const {data,error}=await sb.from('trip_settings').select('key,value');if(!error&&data){const r=data.find(x=>x.key==='rm_mode');rmMode=r?r.value:null;if(tab==='money')renderMoney()}}catch(e){}}
@@ -964,7 +968,7 @@ function openState(hours){if(!hours)return null;if(hours==='全天')return {k:'o
   for(const [a,b] of segs){const nn=(n<a&&b>1440&&n+1440<b)?n+1440:n;if(nn>=a&&nn<b){return b-nn<=45?{k:'closing',zh:`快关门 · ${fm(b)} 关`,en:`Closing ${fm(b)}`}:{k:'open',zh:`营业中 · 到 ${fm(b)}`,en:`Open till ${fm(b)}`}}}
   const nx=segs.map(s=>s[0]).filter(a=>a>n).sort((x,y)=>x-y)[0];return {k:'closed',zh:nx!==undefined?`休息中 · ${fm(nx)} 开`:'今天已关门',en:nx!==undefined?`Opens ${fm(nx)}`:'Closed now'}}
 function timeSuggest(){const t=cnNow();if(t<630)return ['早餐 / 早茶时间','Breakfast & dim sum time',['dimsum','noodle']];if(t<840)return ['午饭时间','Lunch time',['meal','claypot','noodle','dimsum']];
-  if(t<1020)return ['下午茶时间 · 推荐糖水、小吃','Afternoon tea · desserts & snacks',['dessert','drink','snack','dimsum']];if(t<1260)return ['晚饭时间','Dinner time',['meal','claypot','dimsum']];return ['宵夜时间','Late-night snacks',['late','dessert','snack']]}
+  if(t<1020)return ['下午茶时间 · 推荐糖水、小吃','Afternoon tea · desserts & snacks',['dessert','drink','snack','dimsum']];if(t<1260)return ['晚饭时间','Dinner time',['meal','claypot','dimsum','bar']];return ['宵夜 · 听歌时间','Late-night snacks & live music',['late','bar','dessert','snack']]}
 const origin=()=>myPos||P.hotel;
 function exList(){const o=origin();let L2=EXP.filter(x=>exCat==='all'||(exCat==='heart'?isHeart(x.id):x.cat===exCat));
   if(exFilt.want)L2=L2.filter(x=>wantN(x.id)>0);if(exFilt.local)L2=L2.filter(x=>x.vibe==='local');if(exFilt.hide)L2=L2.filter(x=>!isVisited(x.id));
