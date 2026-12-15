@@ -399,8 +399,8 @@ let mealSwap={};try{mealSwap=JSON.parse(localStorage.getItem('gz_mswap')||'{}')|
 const SWAP_CATS=['dimsum','meal','claypot','noodle','dessert','snack','late','drink'];
 function exToOpt(x,k){return {key:k,name:x.name,en:x.en,vibe:x.vibe,price:x.price||'',dishes:x.order||'',dishes_en:x.order_en||'',addr:x.area||'',addr_en:x.area_en||'',note:x.says||'',note_en:x.says_en||'',amap:x.kw||x.name,city:x.city,lat:x.lat,lng:x.lng,approx:x.approx,src:x.src,hours:x.hours,ecat:x.cat,cat:x.cat==='dessert'?'dessert':x.cat==='drink'?'drink':'eat',swapped:x.id,nonear:true}}
 function applySwap(){MEALS_.forEach(m=>{const sw=mealSwap[m.id]||{};m.options=m._orig.map(o=>{const x=sw[o.key]&&EXP.find(e=>e.id===sw[o.key]);return x?exToOpt(x,o.key):Object.assign({},o)});
-  Object.keys(sw).sort().forEach(k=>{if(m._orig.some(o=>o.key===k))return;const x=EXP.find(e=>e.id===sw[k]);if(x){const o=exToOpt(x,k);o.added=true;m.options.push(o)}})})}
-const nextKey=m=>'ABCDEFGHIJKLMN'.split('').find(c=>!m.options.some(o=>o.key===c));
+  Object.keys(sw).sort().forEach(k=>{if(m._orig.some(o=>o.key===k))return;const x=EXP.find(e=>e.id===sw[k]);if(x){const o=exToOpt(x,k);o.added=true;m.options.push(o)}});if(m._decRaw!==undefined){const k=m._decRaw&&slotOf(m,m._decRaw);if(k)m.decided=k;else delete m.decided}})}
+const nextKey=m=>'ABCDEFGHIJKLMN'.split('').find(c=>!m.options.some(o=>o.key===c)&&!m._orig.some(o=>o.key===c));
 applySwap();
 /* 双击不要放大（两只手指放大还可以）No double-tap zoom; pinch still works */
 (()=>{let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('.leaflet-container,.maplibregl-map,#viewer,input,textarea,select'))e.preventDefault();last=n},{passive:false});
@@ -492,10 +492,13 @@ let votes=[],decOk=false,loading=false;
 let voter=LS.get('gz_voter','');
 MEALS_.forEach(m=>{m._fd=m.decided});
 
-function tally(m){const c={};m.options.forEach(o=>c[o.key]=[]);votes.filter(v=>v.meal_id===m.id).forEach(v=>{if(c[v.option])c[v.option].push(v.voter)});return c}
+function tally(m){const c={};m.options.forEach(o=>c[o.key]=[]);votes.filter(v=>v.meal_id===m.id).forEach(v=>{const k=slotOf(m,v.option);if(k&&c[k])c[k].push(v.voter)});return c}
 function leader(m){if(m.decided)return {done:true,o:m.options.find(o=>o.key===m.decided)};
   const c=tally(m);let best=0,keys=[];for(const k in c){const n=c[k].length;if(n>best){best=n;keys=[k]}else if(n===best&&n>0)keys.push(k)}return {best,keys}}
-const myVote=m=>(votes.find(v=>v.meal_id===m.id&&v.voter===voter)||{}).option;
+/* 票跟着店走：换进来的店存 x:店id，原本的店存字母 */
+const vkey=(m,k)=>{const o=m.options.find(x=>x.key===k);return o&&o.swapped?'x:'+o.swapped:k};
+const slotOf=(m,op)=>{if(!op)return null;if(op.startsWith('x:')){const o=m.options.find(x=>x.swapped===op.slice(2));return o?o.key:null}const o=m.options.find(x=>x.key===op);return o&&!o.swapped?op:null};
+const myVote=m=>slotOf(m,(votes.find(v=>v.meal_id===m.id&&v.voter===voter)||{}).option);
 function pickOf(m){ // which restaurant goes into the plan
   if(!m||!isFam())return null;const l=leader(m);
   if(l.done&&l.o)return {o:l.o,how:'done'};
@@ -514,7 +517,7 @@ async function loadVotes(){
   if(!sb||!isFam()||loading)return;loading=true;
   try{const [{data,error},dq]=await Promise.all([sb.from('votes').select('meal_id,option,voter'),sb.from('meal_decisions').select('meal_id,option')]);
     if(!error&&Array.isArray(data))votes=data;
-    if(!dq.error&&Array.isArray(dq.data)){decOk=true;const dm={};dq.data.forEach(r=>dm[r.meal_id]=r.option);MEALS_.forEach(m=>{const v=dm[m.id]||m._fd;if(v)m.decided=v;else delete m.decided})}
+    if(!dq.error&&Array.isArray(dq.data)){decOk=true;const dm={};dq.data.forEach(r=>dm[r.meal_id]=r.option);MEALS_.forEach(m=>{const v=dm[m.id]||m._fd;m._decRaw=v||null;const k=v&&slotOf(m,v);if(k)m.decided=k;else delete m.decided})}
   }catch(e){}
   loading=false;rerender(true);
 }
@@ -683,8 +686,8 @@ const firstDish=o=>{const z=String(o.dishes||'').split(/[、，,]/)[0],e=String(
 async function doVote(m,k){
   if(!sb)return;
   if(!voter){const v=prompt(S('先写你的名字（例如：妈妈）','Your name first (e.g. Mum)'));if(!v||!v.trim())return;voter=v.trim();LS.set('gz_voter',voter)}
-  const prev=votes.slice();votes=votes.filter(v=>!(v.meal_id===m.id&&v.voter===voter)).concat([{meal_id:m.id,option:k,voter}]);rerender();
-  const {error}=await sb.from('votes').upsert({meal_id:m.id,option:k,voter},{onConflict:'meal_id,voter'});
+  const prev=votes.slice();votes=votes.filter(v=>!(v.meal_id===m.id&&v.voter===voter)).concat([{meal_id:m.id,option:vkey(m,k),voter}]);rerender();
+  const {error}=await sb.from('votes').upsert({meal_id:m.id,option:vkey(m,k),voter},{onConflict:'meal_id,voter'});
   if(error){votes=prev;rerender();toast(S('投票没成功，请检查网络再试','Vote failed — check your connection'))}else toast(S('✓ 投好了','✓ Voted'),1500);
 }
 
@@ -917,7 +920,7 @@ function optTags(m,o){const t=[];if(o.vibe==='local')t.push(['','🏠 本地人�
   const k=detour(m,o);if(k!==null)t.push([k<=0.6?'g':'',k<=0.6?'顺路':`多走 ${k.toFixed(1)} 公里`,k<=0.6?'On the way':`+${k.toFixed(1)} km`]);
   if(o.tag)t.unshift(['',o.tag,o.tag_en||o.tag]);
   return t.length?`<div class="tags">${t.map(([c,z,e])=>`<span class="${c}">${Ti(z,e)}</span>`).join('')}</div>`:''}
-function optBox(m,o){const fam=isFam(),mine=fam&&myVote(m)===o.key,dec=fam&&m.decided===o.key,vn=fam&&!m.decided?votes.filter(v=>v.meal_id===m.id&&v.option===o.key).length:0;
+function optBox(m,o){const fam=isFam(),mine=fam&&myVote(m)===o.key,dec=fam&&m.decided===o.key,vn=fam&&!m.decided?votes.filter(v=>v.meal_id===m.id&&slotOf(m,v.option)===o.key).length:0;
   return `<button class="o${mine?' mine':''}${dec?' dec':''}" data-opt="${m.id}:${o.key}">${mine?`<span class="ck">${svg('check')}</span>`:''}<b>${esc(o.name.replace(/（.*?）/g,''))}${isWarn(o)?' ⚠':''}</b><small>${m.kind==='go'?T(o.time,o.time_en):firstDish(o)}</small>${m.kind==='go'?'':wantTag(o,'white-space:normal')}<span class="pr">${esc(m.kind==='go'?'':(LANG==='en'?priceEn(o.price)||o.price:o.price||'').replace(/^约\s*/,''))}${dec?' ✓':''}</span>${vn?`<span class="vc">${vn} ${Ti('票','votes')}</span>`:''}</button>`}
 function leadText(m){if(!isFam())return '';const l=leader(m);if(l.done&&l.o)return `<em style="color:var(--ok)">${Ti('已决定','Decided')}</em>`;if(!l.best)return '';
   if(l.keys.length>1)return `<em>${Ti('平手','Tie')}</em>`;const o=m.options.find(x=>x.key===l.keys[0]);return `<em>${Ti('领先：','Leading: ')}${esc(o.name.replace(/（.*?）/g,''))}</em>`}
@@ -959,9 +962,9 @@ function openOpt(mid,k){openSheet(()=>{
   const swb=$('swapBtn');if(swb)swb.onclick=()=>swapPicker(m,k);
   const usb=$('unswapBtn');if(usb)usb.onclick=()=>saveSwap(m,k,null);
   const db=$('decBtn');if(db)db.onclick=async()=>{if(!confirm(S(`这一餐定「${o.name}」？全家都会看到，投票会关掉。`,`Book "${o.name}"? Everyone will see it and voting closes.`)))return;
-    const {error}=await sb.from('meal_decisions').upsert({meal_id:m.id,option:o.key,decided_at:new Date().toISOString()});if(error)toast(S('没定成功，请检查网络','Could not save'));await loadVotes()};
+    const {error}=await sb.from('meal_decisions').upsert({meal_id:m.id,option:vkey(m,o.key),decided_at:new Date().toISOString()});if(error)toast(S('没定成功，请检查网络','Could not save'));await loadVotes()};
 })}
-async function saveSwap(m,k,xid){const n=(votes||[]).filter(v=>v.meal_id===m.id&&v.option===k).length;
+async function saveSwap(m,k,xid){const n=(votes||[]).filter(v=>v.meal_id===m.id&&slotOf(m,v.option)===k).length;
   const x=xid&&EXP.find(e=>e.id===xid),name=x?x.name:(m._orig.find(o=>o.key===k)||{}).name,isAdd=!m._orig.some(o=>o.key===k);
   if(!confirm(isAdd?(xid?S(`加「${name}」做选项 ${k}？全家都会看到。`,`Add "${name}" as option ${k}?`):S(`拿掉选项 ${k}？`,`Remove option ${k}?`)+(n?S(`\n这个选项有 ${n} 票，会不见。`,`\nIts ${n} vote(s) will be dropped.`):'')):S(`${k} 换成「${name}」？全家都会看到。`,`Make ${k} "${name}"? Everyone will see it.`)+(n?S(`\n注意：${k} 现在有 ${n} 票，换了以后这些票会算在新的店。`,`\n${k} already has ${n} vote(s); they will count for the new place.`):'')))return;
   const nx=JSON.parse(JSON.stringify(mealSwap));nx[m.id]=nx[m.id]||{};if(xid)nx[m.id][k]=xid;else delete nx[m.id][k];if(!Object.keys(nx[m.id]).length)delete nx[m.id];
