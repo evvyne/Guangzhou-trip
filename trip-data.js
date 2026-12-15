@@ -24,19 +24,19 @@
 
 const TRIP = {
   "places": {
-    "hotel":    {"short": "🏨 宜致酒店", "en": "Yizhi Hotel", "name": "宜致酒店（北京路步行街店）", "lat": 23.1216, "lng": 113.2706, "amap": "宜致酒店(广州北京路步行街店)", "city": "广州", "approx": true},
+    "hotel":    {"short": "🏨 宜致酒店", "en": "Yizhi Hotel", "name": "宜致酒店（北京路步行街店）", "lat": 23.1247, "lng": 113.2718, "amap": "宜致酒店(广州北京路步行街店)", "addr": "越秀区文明路38号", "city": "广州", "approx": true},
     "hotel2":   {"short": "🏨 波普格酒店", "en": "PLOG Hotel", "name": "波普格酒店 PLOG（惠福东路455号景腾商业大厦5楼）", "lat": 23.121177, "lng": 113.266597, "amap": "波普格酒店 惠福东路", "city": "广州"},
     "airport":  {"short": "白云机场", "en": "Airport", "name": "白云机场 T2", "lat": 23.3921, "lng": 113.3014, "amap": "广州白云国际机场T2航站楼", "city": "广州"},
     "cmh":      {"short": "中山纪念堂", "en": "Sun Yat-sen Hall", "name": "中山纪念堂", "lat": 23.1334886, "lng": 113.2646612, "amap": "中山纪念堂", "city": "广州"},
     "yuexiu":   {"short": "越秀公园", "en": "Yuexiu Park", "name": "越秀公园", "lat": 23.140349, "lng": 113.268062, "amap": "越秀公园", "city": "广州"},
     "liuhua":   {"short": "流花湖公园", "en": "Liuhua Lake", "name": "流花湖公园", "lat": 23.13618, "lng": 113.24982, "amap": "流花湖公园", "city": "广州"},
-    "bjl":      {"short": "北京路", "en": "Beijing Road", "name": "北京路步行街", "lat": 23.127168, "lng": 113.268742, "amap": "北京路步行街", "city": "广州"},
+    "bjl":      {"short": "北京路", "en": "Beijing Road", "name": "北京路步行街", "lat": 23.127168, "lng": 113.268742, "amap": "北京路步行街主入口（中山路口）", "city": "广州", "navfix": true, "navtip": "老巷岔路多，主入口牌坊进去就是千年古道和老街"},
     "tianzi":   {"short": "天字码头", "en": "Tianzi Pier", "name": "天字码头", "lat": 23.1147692, "lng": 113.2710021, "amap": "天字码头", "city": "广州"},
-    "chenjia":  {"short": "陈家祠", "en": "Chen Clan Academy", "name": "陈家祠", "lat": 23.1298714, "lng": 113.2401119, "amap": "陈家祠", "city": "广州"},
+    "chenjia":  {"short": "陈家祠", "en": "Chen Clan Academy", "name": "陈家祠", "lat": 23.1298714, "lng": 113.2401119, "amap": "陈家祠正门（中山七路）", "city": "广州", "navfix": true, "navtip": "直接搜容易导到侧巷或停车场；地铁 1 号线陈家祠站 D 口出来直达"},
     "sxj":      {"short": "上下九", "en": "Shangxiajiu", "name": "上下九步行街", "lat": 23.11395, "lng": 113.24668, "amap": "上下九步行街", "city": "广州"},
     "ssh":      {"short": "十三行", "en": "Shisanhang", "name": "十三行服装批发（新中国大厦一带）", "lat": 23.1112, "lng": 113.2515, "amap": "十三行新中国大厦", "city": "广州", "approx": true},
-    "shamian":  {"short": "沙面", "en": "Shamian Island", "name": "沙面", "lat": 23.1067982, "lng": 113.2447706, "amap": "沙面岛", "city": "广州"},
-    "yqf":      {"short": "永庆坊", "en": "Yongqingfang", "name": "永庆坊", "lat": 23.11481, "lng": 113.23737, "amap": "永庆坊", "city": "广州"},
+    "shamian":  {"short": "沙面", "en": "Shamian Island", "name": "沙面", "lat": 23.1067982, "lng": 113.2447706, "amap": "沙面岛东入口（黄沙站）", "city": "广州", "navfix": true, "navtip": "沙面范围很长，容易导到桥对面；地铁 1/6 号线黄沙站 E/F 口出来过桥就是"},
+    "yqf":      {"short": "永庆坊", "en": "Yongqingfang", "name": "永庆坊", "lat": 23.11481, "lng": 113.23737, "amap": "永庆坊主入口（恩宁路）", "city": "广州", "navfix": true, "navtip": "片区很大，直接搜容易带到停车场或居民区，主入口进去才是骑楼老街和月亮桥"},
     "gzs":      {"short": "广州南站", "en": "Guangzhou South Stn", "name": "广州南站", "lat": 22.989053, "lng": 113.269698, "amap": "广州南站", "city": "广州"},
     "dongmen":  {"short": "东门", "en": "Dongmen", "name": "东门步行街", "lat": 22.54661, "lng": 114.11946, "amap": "东门步行街", "city": "深圳"},
     "igc":      {"short": "天汇广场 igc", "en": "igc (Tianhui Plaza)", "name": "天汇广场igc", "lat": 23.1197, "lng": 113.3365, "amap": "天汇广场igc", "city": "广州", "approx": true},
@@ -48,7 +48,7 @@ const TRIP = {
     "jxnail":   {"short": "锦喜美甲", "en": "JX Nail", "name": "白云万象汇", "lat": 23.1905, "lng": 113.2690, "amap": "百信领寓", "city": "广州", "approx": true},
     "huaxia":   {"short": "华厦大酒店（乐陶轩）", "en": "Huaxia Hotel (Le Tao Xuan)", "name": "华厦大酒店", "lat": 23.1155, "lng": 113.2705, "amap": "广州华厦大酒店", "city": "广州", "approx": true},
     "julong":   {"short": "聚龙古村", "en": "Julong Village", "name": "聚龙古村（荔湾芳村）", "lat": 23.0963, "lng": 113.2349, "amap": "聚龙村 荔湾区", "city": "广州", "approx": true},
-    "xihua":    {"short": "西华路", "en": "Xihua Road", "name": "西华路（吃货一条街，陈家祠北边）", "lat": 23.1310, "lng": 113.2490, "amap": "西华路", "city": "广州", "approx": true},
+    "xihua":    {"short": "西华路", "en": "Xihua Road", "name": "西华路（吃货一条街，陈家祠北边）", "lat": 23.1310, "lng": 113.2490, "amap": "西华路（中山七路口段）", "city": "广州", "approx": true, "navfix": true, "navtip": "直接搜容易导到居民区，这个定位才是老店扎堆那条"},
     "ronghua":  {"short": "荣华楼", "en": "Wing Wah Lau", "name": "荣华楼", "lat": 23.1248, "lng": 113.2492, "amap": "荣华楼 龙津东路", "city": "广州", "approx": true},
     "nantou":   {"short": "南头古城", "en": "Nantou Old Town", "name": "南头古城", "lat": 22.540857, "lng": 113.920009, "amap": "南头古城", "city": "深圳"},
     "szbay":    {"short": "深圳湾公园", "en": "Shenzhen Bay Park", "name": "深圳湾公园", "lat": 22.506537, "lng": 113.95348, "amap": "深圳湾公园", "city": "深圳"},
@@ -56,9 +56,10 @@ const TRIP = {
     "yide":     {"short": "一德路", "en": "Yide Road", "name": "一德路", "lat": 23.11323, "lng": 113.25965, "amap": "一德路", "city": "广州"},
     "yuntai":   {"short": "云台花园", "en": "Yuntai Garden", "name": "白云山 云台花园", "lat": 23.157333, "lng": 113.294057, "amap": "云台花园", "city": "广州"},
     "shanding": {"short": "白云山山顶", "en": "Baiyun Mtn top", "name": "白云山 山顶公园", "lat": 23.172004, "lng": 113.300079, "amap": "白云山山顶公园", "city": "广州"},
-    "church":   {"short": "圣心大教堂", "en": "Sacred Heart Cathedral", "name": "石室圣心大教堂", "lat": 23.1150769, "lng": 113.2645959, "amap": "石室圣心大教堂", "city": "广州"},
-    "gdm":      {"short": "省博物馆", "en": "Guangdong Museum", "name": "广东省博物馆", "lat": 23.114825, "lng": 113.326861, "amap": "广东省博物馆", "city": "广州"},
+    "church":   {"short": "圣心大教堂", "en": "Sacred Heart Cathedral", "name": "石室圣心大教堂", "lat": 23.1150769, "lng": 113.2645959, "amap": "石室圣心大教堂正门（一德路）", "city": "广州", "navfix": true, "navtip": "只搜名字会导到侧巷居民区，正门广场拍全景最好"},
+    "gdm":      {"short": "省博物馆", "en": "Guangdong Museum", "name": "广东省博物馆", "lat": 23.114825, "lng": 113.326861, "amap": "广东省博物馆西门（珠江东路）", "city": "广州", "navfix": true, "navtip": "直接搜常跳到停车场侧门，西门散客通道就是检票入口"},
     "hxs":      {"short": "海心沙", "en": "Haixinsha", "name": "海心沙", "lat": 23.1114573, "lng": 113.3246734, "amap": "海心沙亚运公园", "city": "广州"},
+    "gaodi":    {"short": "高第街", "en": "Gaodi Street", "name": "高第街", "lat": 23.1192, "lng": 113.2684, "amap": "高第街", "city": "广州"},
     "zumiao":   {"short": "佛山祖庙", "en": "Foshan Temple", "name": "佛山祖庙", "lat": 23.029002, "lng": 113.1130549, "amap": "佛山祖庙", "city": "佛山"},
     "lntd":     {"short": "岭南天地", "en": "Lingnan Tiandi", "name": "岭南天地", "lat": 23.029824, "lng": 113.115466, "amap": "岭南天地", "city": "佛山"},
     "qhy":      {"short": "清晖园", "en": "Qinghui Garden", "name": "清晖园", "lat": 22.835628, "lng": 113.255053, "amap": "清晖园", "city": "佛山"},
@@ -144,7 +145,8 @@ const TRIP = {
         {"time": "18:30", "zh": "晚餐", "en": "Dinner", "note_zh": "珠江新城（海心沙附近）", "note_en": "Zhujiang New Town, near Haixinsha", "eat": true},
         {"time": "19:45", "go_zh": "🚇 吃饭的地方 → 珠江新城站 · 3 号线 1 站到体育西路站 → 出站就是天河城、天环 · 约 15 分钟", "go_en": "🚇 Dinner spot → Zhujiang New Town · Line 3, 1 stop to Tiyu Xilu → Teemall and Parc Central right outside · about 15 min", "zh": "天河城 + 天环：看圣诞布置", "en": "Teemall + Parc Central: Christmas displays", "note_zh": "两个商场在天河路两边，面对面。天河城有冬日圣诞小镇，天环有很大的金色圣诞旋转木马装置，晚上亮灯最好拍", "note_en": "The two malls face each other across Tianhe Road. Teemall has a winter Christmas village; Parc Central has a huge golden carousel display — best photos after dark", "place": "teemall"},
         {"time": "20:45", "go_zh": "🚶 天环 → 沿天河路往东走，经过正佳广场到万菱汇（石牌桥地铁口）· 约 15 分钟", "go_en": "🚶 Parc Central → walk east along Tianhe Road past Grandview to OneLink Walk (Shipaiqiao station) · about 15 min", "zh": "万菱汇：逛商场", "en": "OneLink Walk (Wanlinghui) mall", "note_zh": "天河路上，石牌桥地铁口，对面是太古汇。潮流品牌和首店多，商场大约 22:00 关", "note_en": "On Tianhe Road at Shipaiqiao station, opposite Taikoo Hui. Lots of trendy brands and first-in-city shops; malls close around 22:00", "place": "wlh"},
-        {"time": "21:45", "go_zh": "🚇 万菱汇 → 石牌桥站 · 3 号线 1 站到体育西路，换 1 号线（往西塱方向）5 站到公园前站 → 走回宜致酒店 · 约 35 分钟", "go_en": "🚇 OneLink Walk → Shipaiqiao · Line 3, 1 stop to Tiyu Xilu, Line 1 (towards Xilang) 5 stops to Gongyuanqian → walk to the hotel · about 35 min", "zh": "回酒店", "en": "Back to the hotel", "note_zh": "累的话打车约 20 分钟", "note_en": "Or a taxi, about 20 min", "place": "hotel"}
+        {"time": "21:45", "go_zh": "🚇 万菱汇 → 石牌桥站 · 3 号线 1 站到体育西路，换 1 号线（往西塱方向）5 站到公园前站 → 走到高第街 · 约 35 分钟", "go_en": "🚇 OneLink Walk → Shipaiqiao · Line 3, 1 stop to Tiyu Xilu, Line 1 (towards Xilang) 5 stops to Gongyuanqian → walk to the hotel · about 35 min", "zh": "高第街尾货夜市（想去的人）", "en": "Gaodi Street night clearance market (optional)", "note_zh": "累的话打车约 20 分钟", "note_en": "Or a taxi, about 20 min", "place": "gaodi"},
+        {"time": "22:30", "go_zh": "🚶 高第街 → 宜致酒店 · 走路约 5 分钟", "go_en": "🚶 Gaodi Street → hotel · about 5 min walk", "zh": "回酒店", "en": "Back to the hotel", "place": "hotel"}
       ]
     },
     {
@@ -154,7 +156,7 @@ const TRIP = {
       "items": [
         {"time": "08:30", "zh": "早餐", "en": "Breakfast", "note_zh": "肠粉或粥", "note_en": "Rice rolls or congee", "eat": true},
         {"time": "09:00", "go_zh": "🚇 地铁的话：宜致酒店 → 公园前站 · 1 号线到西塱，换广佛线到祖庙站 → 走到祖庙 · 约 1 小时", "go_en": "🚇 By metro: Hotel → Gongyuanqian · Line 1 to Xilang, Guangfo Line to Zumiao → walk to Ancestral Temple · about 1 h", "zh": "去佛山", "en": "To Foshan", "note_zh": "坐地铁还是坐车，在「吃什么」页投票决定（价钱都写在里面）。地铁：1 号线到西朗，换广佛线到祖庙站，大约 1 小时", "note_en": "Metro or cars — vote on the Food page (prices are listed there). Metro: Line 1 to Xilang, Guangfo Line to Zumiao, about 1 hour", "vote": true},
-        {"time": "10:00", "zh": "佛山祖庙", "en": "Foshan Ancestral Temple", "note_zh": "看醒狮和功夫表演", "note_en": "Lion dance and kung fu show", "place": "zumiao"},
+        {"time": "10:00", "zh": "佛山祖庙", "en": "Foshan Ancestral Temple", "note_zh": "醒狮表演 10:00", "note_en": "Lion dance at 10:00", "alt_zh": "当天决定进不进去。不进去的话：门口外面看看 → 走 5 分钟到岭南天地，看简氏别墅、龙塘诗社、李众胜堂等老房子，陈永才剪纸艺苑看剪纸。免费，10:00 开，午餐本来就在这里。", "alt_en": "Decide on the day. If not going in: look from outside, walk 5 min to Lingnan Tiandi for the old houses and the paper-cutting studio. Free, opens 10:00, lunch is there anyway.", "place": "zumiao"},
         {"time": "12:00", "zh": "午餐：岭南天地", "en": "Lunch at Lingnan Tiandi", "note_zh": "吃轻一点，鱼腐、云吞面、点心，留肚子给顺德", "note_en": "Light lunch: fish puffs, wonton noodles, dim sum", "eat": true, "place": "lntd"},
         {"time": "13:30", "go_zh": "🚇 地铁的话：祖庙站 · 广佛线到东平，换佛山 3 号线到大良站 → 清晖园一带 · 约 1 小时", "go_en": "🚇 By metro: Zumiao · Guangfo Line to Dongping, Foshan Line 3 to Daliang → Qinghui Garden area · about 1 h", "zh": "去顺德", "en": "To Shunde", "note_zh": "看投票结果：坐车约 40 分钟；地铁是广佛线到东平站，换 3 号线到大良，大约 1 小时", "note_en": "Depends on the vote: about 40 min by car; by metro, Guangfo Line to Dongping, then Foshan Line 3 to Daliang, about 1 hour"},
         {"time": "14:30", "zh": "清晖园", "en": "Qinghui Garden", "note_zh": "17:00 停止入园", "note_en": "Last entry 17:00", "place": "qhy"},

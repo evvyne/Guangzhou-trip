@@ -176,7 +176,7 @@ html.guest .fam-only{display:none!important}
 .links a{background:var(--field);border-radius:12px;padding:10px 0;text-align:center;font-weight:800;font-size:.75rem}
 .adm{border:2px dashed var(--red);border-radius:16px;padding:10px 12px;margin-top:14px}
 .adm small{display:block;font-size:.7rem;font-weight:800;color:var(--red);margin-bottom:6px}
-.adm button{width:100%;min-height:48px;border-radius:14px;background:var(--ink);color:var(--cream);font-weight:900}
+.adm button{width:100%;min-height:52px;border-radius:14px;background:#B3261E;color:#fff;font-weight:900;font-size:1rem;box-shadow:0 2px 6px rgba(0,0,0,.25)}.adm button+button{margin-top:8px}
 .vt{font-size:.88rem;margin-top:8px}
 .bar{height:10px;border-radius:6px;background:var(--field);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--red)}
 .nx{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:.85rem;color:var(--mute)}.nx b{color:var(--ink);font-size:1rem;display:block;margin-top:2px}
@@ -289,6 +289,7 @@ html[data-uilang=both] .legacy .en.inl,html[data-uilang=en] .legacy .en.inl{disp
 .gol{display:block;margin-top:6px;padding:5px 10px;border-radius:10px;background:#F3E4D2;color:#6E2F28;font-size:.86rem;font-weight:700;line-height:1.35;white-space:normal}
 .bkd{display:grid;grid-template-columns:22px 1fr;gap:4px 6px;margin:8px 0 6px;font-size:.88rem}.bkd dt{margin:0}.bkd dd{margin:0}
 .lg{display:block;color:var(--mute);line-height:1.45;margin-top:3px}.rk{min-width:26px;height:26px;border-radius:13px;background:var(--cream);color:var(--red);font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.bkc,.bkc b,.bkc dd,.bkc dt{color:#2A1A16!important}.bkc .meta{color:#5B4A44!important}
 </style>
 </head>
 <body>
@@ -379,7 +380,7 @@ html[data-uilang=both] .legacy .en.inl,html[data-uilang=en] .legacy .en.inl{disp
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
-<script src="lib/supabase-2.120.1.js"></script>
+<script src="supabase-2.120.1.js"></script>
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')</script>
 <script src="config.js"></script>
 <script src="trip-data.js"></script>
@@ -396,7 +397,9 @@ const EXP=typeof EXPLORE!=='undefined'?EXPLORE:[];
 let mealSwap={};try{mealSwap=JSON.parse(localStorage.getItem('gz_mswap')||'{}')||{}}catch(e){}
 const SWAP_CATS=['dimsum','meal','claypot','noodle','dessert','snack','late','drink'];
 function exToOpt(x,k){return {key:k,name:x.name,en:x.en,vibe:x.vibe,price:x.price||'',dishes:x.order||'',dishes_en:x.order_en||'',addr:x.area||'',addr_en:x.area_en||'',note:x.says||'',note_en:x.says_en||'',amap:x.kw||x.name,city:x.city,lat:x.lat,lng:x.lng,approx:x.approx,src:x.src,hours:x.hours,ecat:x.cat,cat:x.cat==='dessert'?'dessert':x.cat==='drink'?'drink':'eat',swapped:x.id,nonear:true}}
-function applySwap(){MEALS_.forEach(m=>{const sw=mealSwap[m.id]||{};m.options=m._orig.map(o=>{const x=sw[o.key]&&EXP.find(e=>e.id===sw[o.key]);return x?exToOpt(x,o.key):Object.assign({},o)})})}
+function applySwap(){MEALS_.forEach(m=>{const sw=mealSwap[m.id]||{};m.options=m._orig.map(o=>{const x=sw[o.key]&&EXP.find(e=>e.id===sw[o.key]);return x?exToOpt(x,o.key):Object.assign({},o)});
+  Object.keys(sw).sort().forEach(k=>{if(m._orig.some(o=>o.key===k))return;const x=EXP.find(e=>e.id===sw[k]);if(x){const o=exToOpt(x,k);o.added=true;m.options.push(o)}})})}
+const nextKey=m=>'ABCDEFGHIJKLMN'.split('').find(c=>!m.options.some(o=>o.key===c));
 applySwap();
 /* 双击不要放大（两只手指放大还可以）No double-tap zoom; pinch still works */
 (()=>{let last=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-last<350&&!e.target.closest('.leaflet-container,.maplibregl-map,#viewer,input,textarea,select'))e.preventDefault();last=n},{passive:false});
@@ -447,7 +450,7 @@ function tLat(x,y){let r=-100+2*x+3*y+.2*y*y+.1*x*y+.2*Math.sqrt(Math.abs(x));r+
 function tLng(x,y){let r=300+x+2*y+.1*x*x+.1*x*y+.1*Math.sqrt(Math.abs(x));r+=(20*Math.sin(6*x*Math.PI)+20*Math.sin(2*x*Math.PI))*2/3;r+=(20*Math.sin(x*Math.PI)+40*Math.sin(x/3*Math.PI))*2/3;r+=(150*Math.sin(x/12*Math.PI)+300*Math.sin(x/30*Math.PI))*2/3;return r}
 function toGcj(lat,lng){if(outOfChina(lat,lng))return [lat,lng];const a=6378245,ee=.00669342162296594323;let dLat=tLat(lng-105,lat-35),dLng=tLng(lng-105,lat-35);
   const rad=lat/180*Math.PI;let m=Math.sin(rad);m=1-ee*m*m;const sm=Math.sqrt(m);dLat=dLat*180/((a*(1-ee))/(m*sm)*Math.PI);dLng=dLng*180/(a/sm*Math.cos(rad)*Math.PI);return [lat+dLat,lng+dLng]}
-function navUrl(pl,mode){if(!pl)return '#';if(pl.lat==null||pl.approx)return amapUrl(pl.amap||pl.name,pl.city);const [la,ln]=toGcj(pl.lat,pl.lng);
+function navUrl(pl,mode){if(!pl)return '#';if(pl.lat==null||pl.approx||pl.navfix)return amapUrl(pl.amap||pl.name,pl.city);const [la,ln]=toGcj(pl.lat,pl.lng);
   return `https://uri.amap.com/navigation?to=${ln.toFixed(6)},${la.toFixed(6)},${encodeURIComponent(pl.amap||pl.name)}&mode=${mode||'walk'}&policy=1&coordinate=gaode&callnative=1`}
 function distKm(A,B){const r=Math.PI/180,x=(B.lat-A.lat)*r,y=(B.lng-A.lng)*r,h=Math.sin(x/2)**2+Math.cos(A.lat*r)*Math.cos(B.lat*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 const walkMin=km=>Math.max(3,Math.round(km*1.3/4.2*60));
@@ -571,6 +574,19 @@ function kindOf(it,m){
   if(/买|逛|清仓|手信|批发|商场|十三行|沙河/.test(z))return 'shop';
   return 'see';
 }
+/* 早上在哪家酒店楼下集合：哪家离第一站近就在哪家（差不多近就宜致，家人人多） */
+function meetOf(d){if(d.priv||d.meet===false||!P.hotel||!P.hotel2)return null;
+  for(const it of d.items){const m=mealFor(d,it),pk=m&&m.kind!=='go'?pickOf(m):null;
+    let pl=pk&&pk.o&&pk.o.lat!=null?pk.o:(it.place&&P[it.place]);
+    if(!pl||pl.lat==null||it.place==='hotel'||it.place==='hotel2')continue;
+    if(it.place==='airport')return null;
+    const a=distKm(P.hotel,pl),b=distKm(P.hotel2,pl);
+    const k=b<a-0.15?'hotel2':'hotel',f=d.items.find(x=>x.time)||{};
+    return {k,pl:P[k],other:P[k==='hotel'?'hotel2':'hotel'],time:f.time||'',walk:walkMin(distKm(P.hotel,P.hotel2))}}
+  return null}
+const meetName=h=>h===P.hotel2?S('波普格酒店','PLOG Hotel'):S('宜致酒店','Yizhi Hotel');
+function meetBox(d){const mt=meetOf(d);if(!mt)return'';const nm=x=>x===P.hotel2?'PLOG':S('宜致','Yizhi');
+  return `<div class="pp" style="margin:0 0 4px">🏨 ${esc(mt.time)} ${Ti('前','before')}：${nm(mt.other)} → <b>${nm(mt.pl)}</b></div>`}
 function stopsOf(d){
   const st=d.items.map((it,i)=>{
     const m=mealFor(d,it),pk=m&&m.kind!=='go'?pickOf(m):null;
@@ -583,8 +599,10 @@ function stopsOf(d){
   });
   // 投票选了店以后，去那家店、从那家店走的路线自动改
   const moved=s=>{if(!s||!s.pk||!s.pk.o||s.pk.o.lat==null)return false;const op=s.it.place&&P[s.it.place];return !op||op.lat==null||distKm(op,s.pl)>0.5};
+  const mt=meetOf(d),hk=mt?mt.k:(d.start||'hotel');let firstGo=true;
   st.forEach(s=>{s.go=s.it.go_zh?{zh:s.it.go_zh,en:s.it.go_en}:null;
-    const pv=prevWithPlace(st,s.i)||(s.i===0||!st.slice(0,s.i).some(x=>x.pl&&x.pl.lat!=null)?{pl:P[d.start||'hotel'],name:(P[d.start||'hotel']||{}).short}:null);
+    if(s.go&&firstGo){firstGo=false;if(hk==='hotel2')s.go={zh:s.go.zh.replace(/宜致酒店(门口)?/,'波普格酒店楼下'),en:(s.go.en||'').replace(/^(\S+ )(By metro: )?Hotel( door)?/,'$1$2PLOG Hotel')}}
+    const pv=prevWithPlace(st,s.i)||(s.i===0||!st.slice(0,s.i).some(x=>x.pl&&x.pl.lat!=null)?{pl:P[hk],name:(P[hk]||{}).short}:null);
     let a=null,b=null;
     if(moved(s)&&pv&&pv.pl&&pv.pl.lat!=null){a=pv.pl;b=s.pl}
     else if(s.pl&&s.pl.lat!=null&&pv&&moved(pv)&&(s.it.go_zh||distKm(pv.pl,s.pl)>0.08)){a=pv.pl;b=s.pl}
@@ -594,7 +612,14 @@ function stopsOf(d){
     s.go={zh:z,en:e,auto:true,km,from:a,orig:s.it.go_zh?{zh:s.it.go_zh,en:s.it.go_en}:null}});
   return st;
 }
-function todayIdx(d){const i=d.items.findIndex((it,j)=>!isDone(d.id+':'+j));return i<0?d.items.length:i}
+/* 睡觉、回酒店、休息这些不用按完成 */
+/* 只有景点、地点、吃饭、美甲拍照剪发这些才有「完成」；回酒店、check-in、休息、坐车坐地铁都不用 */
+const restIt=(it,d)=>{const m=d?mealFor(d,it):null,z=it.zh||'';if(m&&m.kind==='go')return true;
+  if(/^(坐地铁)?回(到)?酒店(?!附近)|睡|休息|收拾行李|退房|check.?in/i.test(z))return true;
+  if(/^(叫|坐|去|回广州|回到|抵达|到机场|起飞|起床|全家去|酒店门口|餐厅门口)/.test(z))return true;
+  return !m&&/^(hotel|hotel2|aphotel)$/.test(it.place||'')&&!/附近/.test(z)};
+function todayIdx(d){const open=j=>!isDone(d.id+':'+j);
+  const i=d.items.findIndex((it,j)=>open(j)&&(!restIt(it,d)||!d.items.some((x,k)=>k>j&&!restIt(x,d)&&open(k))));return i<0?d.items.length:i}
 const curDay=()=>D.find(d=>d.ymd===cnYmd());
 function nextWithPlace(st,i){for(let j=i+1;j<st.length;j++)if(st[j].pl&&st[j].pl.lat!=null)return st[j];return null}
 function prevWithPlace(st,i){for(let j=i-1;j>=0;j--)if(st[j].pl&&st[j].pl.lat!=null)return st[j];return null}
@@ -670,7 +695,11 @@ const isAdmin=()=>role==='admin';
 /* 完成 done stops：要你自己按「完成」才算去过（存在这部手机里） */
 let doneS={};try{doneS=JSON.parse(LS.get('gz_doneset','{}'))||{}}catch(e){}
 const isDone=k=>!!doneS[k];
-function setDone(k,on){if(on)doneS[k]=1;else delete doneS[k];LS.set('gz_doneset',JSON.stringify(doneS))}
+/* 完成：只有你（管理员）按；存到 trip_settings 的 done_stops，家人的手机跟着显示进度 */
+let doneT=null;
+function setDone(k,on){if(on)doneS[k]=1;else delete doneS[k];LS.set('gz_doneset',JSON.stringify(doneS));
+  if(role==='admin'&&sb){clearTimeout(doneT);doneT=setTimeout(()=>{sb.from('trip_settings').upsert({key:'done_stops',value:doneS}).then(()=>{},()=>{})},600)}}
+const canDone=()=>role==='admin';
 const isPastStop=(d,it)=>{const t=cnYmd();if(d.ymd<t)return true;if(d.ymd>t)return false;const m=toMin(it.time);return m!==null&&m<cnNow()-30};
 function missedSlot(m){const pl=m.place&&P[m.place];if(!pl||pl.lat==null)return null;const today=cnYmd();let best=null;
   D.forEach(d=>{if(d.priv&&!isAdmin())return;if(d.ymd<today||d.ymd<=m.ymd)return;stopsOf(d).forEach(s=>{if(!s.pl||s.pl.lat==null||/airport/.test(s.it.place||''))return;const km=distKm(s.pl,pl);if(!best||km<best.km)best={d,s,km}})});
@@ -678,7 +707,7 @@ function missedSlot(m){const pl=m.place&&P[m.place];if(!pl||pl.lat==null)return 
   if(best.km<=1.5)return Ti(`${best.d.date}「${clean(best.s.it.zh)}」${best.s.it.time||''} 附近，走路约 ${walkMin(best.km)} 分钟`,`${best.d.date} near “${clean(best.s.it.en||best.s.it.zh)}” ${best.s.it.time||''}, ${walkMin(best.km)} min walk`)+(nearHotel?Ti('；也在酒店旁边，哪天回酒店都能顺路去',' — also close to the hotel, any evening works'):'');
   if(nearHotel)return Ti('在酒店旁边：哪天早上出发前或晚上回酒店后顺路去','Next to the hotel: drop in any morning or evening');
   return Ti(`离后面的行程都比较远（最近是 ${best.d.date}「${clean(best.s.it.zh)}」），要专门安排`,`Far from the rest of the plan (closest: ${best.d.date} “${clean(best.s.it.en||best.s.it.zh)}”)`)}
-function pendingStops(){const t=cnYmd(),out=[];D.forEach(d=>{if(d.ymd>=t||(d.priv&&!isAdmin()))return;stopsOf(d).forEach(s=>{const k=d.id+':'+s.i;if(isDone(k)||/hotel|airport/.test(s.it.place||''))return;out.push({d,s,k})})});return out}
+function pendingStops(){const t=cnYmd(),out=[];D.forEach(d=>{if(d.ymd>=t||(d.priv&&!isAdmin()))return;stopsOf(d).forEach(s=>{const k=d.id+':'+s.i;if(isDone(k)||restIt(s.it,d)||/hotel|airport/.test(s.it.place||''))return;out.push({d,s,k})})});return out}
 function missedCard(){const ps=pendingStops();if(!ps.length)return '';
   return `<div class="card"><h3>⏳ ${Ti(`之前还没按完成（${ps.length}）`,`Not marked done yet (${ps.length})`)}</h3><p class="meta" style="margin:0 0 6px">${Ti('去过了就按 ✅；没去到的会建议哪天顺路补去','Tap ✅ if you went; otherwise see when to fit it in')}</p>${ps.slice(0,15).map(({d,s,k})=>{const sg=missedSlot({place:s.it.place,ymd:d.ymd});return `<div style="display:flex;gap:6px;align-items:center"><button class="ln" style="flex:1" data-stop="${esc(k)}"><div class="bd"><b>${T(s.name,s.nameEn)}</b><small>${esc(d.date)} ${esc(s.it.time||'')}${sg?' · 👉 '+sg:''}</small></div></button><button data-qdone="${esc(k)}" style="flex:none;width:48px;height:48px;border-radius:14px;background:var(--field);font-size:1.2rem" aria-label="done">✅</button></div>`}).join('')}${ps.length>15?`<p class="meta">${Ti(`还有 ${ps.length-15} 个，在「行程」页看`,`${ps.length-15} more in Plan`)}</p>`:''}</div>`}
 const isHeart=id=>!!(marks[id]&&marks[id].heart);
@@ -777,13 +806,13 @@ function renderToday(){
   const target=cur&&cur.pl&&cur.pl.lat!=null?cur:null;
   box.innerHTML=hdr(esc(dLabel(d)),T(d.title,d.title_en),'',{tall:1})+`<div class="body" style="padding-top:0">
   ${cur?`<div class="now"><div class="t">${i===0?Ti('第一站','FIRST STOP'):Ti('现在','NOW')} · ${esc(cur.it.time||'')}</div><h2>${T(cur.name,cur.nameEn)}</h2><p>${cur.it.note_zh?T(cut(cur.it.note_zh,60),cut(cur.it.note_en,110)):''}</p>
-    <div class="row2">${cur.m&&isFam()&&!cur.pk&&cur.m.kind!=='go'?`<button class="p" data-meal="${cur.m.id}">${Ti('选餐厅','Choose')}</button>`:target?`<a class="p" href="${navUrl(target.pl)}" target="_blank" rel="noopener">${svg('nav')} ${Ti('带我去','Take me')}</a>`:`<button class="p" data-stop="${d.id}:${cur.i}">${Ti('看详情','Details')}</button>`}<button id="tdDone">${svg('check')} ${Ti('完成','Done')}</button></div>
-    ${i>0?`<button class="lnk" id="tdBack">↩ ${Ti('回上一站','Back one stop')}</button>`:''}</div>`
-  :`<div class="now"><h2>🎉 ${Ti('今天的行程都完成了','All done for today')}</h2><button class="lnk" id="tdReset">↺ ${Ti('重新开始今天','Start today again')}</button></div>`}
-  ${d.passport_zh?`<div class="pp">🛂 ${T(d.passport_zh,d.passport_en)}</div>`:''}
+    <div class="row2">${cur.m&&isFam()&&!cur.pk&&cur.m.kind!=='go'?`<button class="p" data-meal="${cur.m.id}">${Ti('选餐厅','Choose')}</button>`:target?`<a class="p" href="${navUrl(target.pl)}" target="_blank" rel="noopener">${svg('nav')} ${Ti('带我去','Take me')}</a>`:`<button class="p" data-stop="${d.id}:${cur.i}">${Ti('看详情','Details')}</button>`}${restIt(cur.it,d)||!canDone()?'':`<button id="tdDone">${svg('check')} ${Ti('完成','Done')}</button>`}</div>
+    ${i>0&&canDone()?`<button class="lnk" id="tdBack">↩ ${Ti('回上一站','Back one stop')}</button>`:''}</div>`
+  :`<div class="now"><h2>🎉 ${Ti('今天的行程都完成了','All done for today')}</h2>${canDone()?`<button class="lnk" id="tdReset">↺ ${Ti('重新开始今天','Start today again')}</button>`:''}</div>`}
+  ${i===0?meetBox(d):''}${d.passport_zh?`<div class="pp">🛂 ${T(d.passport_zh,d.passport_en)}</div>`:''}
   <div class="tiles">${rolePages.includes('near')?`<button class="hl" data-more="near"><b>📍 ${Ti('附近逛逛','Nearby')}</b><small>${Ti('我身边好吃好买的','Food & shops near me')}</small></button>`:''}
   <button data-goplan="${d.id}"><b>${Ti('接下来 ›','Coming up ›')}</b><small>${after.length?after.map(s=>`${esc(s.it.time||'')} ${esc(cut(LANG==='en'?(s.nameEn||s.name):s.name,LANG==='en'?20:9))}`).join('<br>'):Ti('没有了','Nothing left')}</small></button></div>
-  ${missedCard()}${mealsToday(d)}${wxLine(d.ymd)}</div>`;
+  ${mealsToday(d)}${wxLine(d.ymd)}</div>`;
   const dn=$('tdDone');if(dn)dn.onclick=()=>{setDone(d.id+':'+i,true);renderToday()};
   box.querySelectorAll('[data-qdone]').forEach(b=>b.onclick=e=>{e.stopPropagation();setDone(b.dataset.qdone,true);toast(S('✅ 记下完成了','✅ Marked done'));renderToday()});
   const bk=$('tdBack');if(bk)bk.onclick=()=>{let j=Math.min(i,d.items.length)-1;while(j>=0&&!isDone(d.id+':'+j))j--;if(j>=0)setDone(d.id+':'+j,false);renderToday()};
@@ -812,10 +841,10 @@ function renderPlan(){
     else sub=s.go?'':Ti(cut(it.note_zh||'',40),cut(it.note_en||'',70));
     const dk=d.id+':'+s.i;let cls=isDone(dk)?'done':'';if(ti>=0){if(s.i===ti){cls='cur';sub=`${Ti('现在在这里','You are here')}`}else if(s.i===ti+1&&!isDone(dk))cls='nx'}
     const ph=it.priv&&!privShown?(privShown=true,`<div class="privtag">🔒 ${T(d.priv_hd_zh||'家人走了之后（只有你们看得到）',d.priv_hd_en||'After the family leaves (only you two)')}</div>`):'';
-    return ph+`<button class="tr ${cls}" data-stop="${d.id}:${s.i}"><span class="tm">${esc(it.time||'')}</span><span class="lnr"><i></i></span><div class="tx"><b>${it.priv?'🔒 ':''}${T(s.name,s.nameEn)}${isDone(d.id+':'+s.i)?` <span style="color:var(--ok);font-size:.8em">✅</span>`:isPastStop(d,it)&&s.i!==ti?` <span style="color:var(--warn);font-size:.8em">⏳ ${Ti('还没按完成','not done')}</span>`:''}</b>${sub?`<small>${sub}</small>`:''}${s.go?`<span class="gol${s.go.auto?' auto':''}">${T(s.go.zh,s.go.enn)}</span>`:''}</div></button>`};
+    return ph+`<button class="tr ${cls}" data-stop="${d.id}:${s.i}"><span class="tm">${esc(it.time||'')}</span><span class="lnr"><i></i></span><div class="tx"><b>${it.priv?'🔒 ':''}${T(s.name,s.nameEn)}${restIt(it,d)||!canDone()?'':isDone(d.id+':'+s.i)?` <span style="color:var(--ok);font-size:.8em">✅</span>`:isPastStop(d,it)&&s.i!==ti?` <span style="color:var(--warn);font-size:.8em">⏳ ${Ti('还没按完成','not done')}</span>`:''}</b>${sub?`<small>${sub}</small>`:''}${s.go?`<span class="gol${s.go.auto?' auto':''}">${T(s.go.zh,s.go.enn)}</span>`:''}</div></button>`};
   const secs=[['am','上午','Morning'],['pm','下午','Afternoon'],['ev','晚上','Evening']].filter(([k])=>grp[k].length);
   box.innerHTML=hdr(esc(dLabel(d)),T(d.title,d.title_en),chips,{back:'plan-all',backL:Ti('全部行程','Whole trip'),side:`<button class="pillbtn" data-act="daymap" style="height:38px">${svg('map')} ${Ti('地图','Map')}</button>`})+`<div class="body">
-    ${d.passport_zh?`<div class="pp" style="margin:0 0 4px">🛂 ${T(d.passport_zh,d.passport_en)}</div>`:''}${d.sub?`<p class="meta" style="margin:8px 4px 0">${T(d.sub,d.sub_en)}</p>`:''}
+    ${meetBox(d)}${d.passport_zh?`<div class="pp" style="margin:0 0 4px">🛂 ${T(d.passport_zh,d.passport_en)}</div>`:''}${d.sub?`<p class="meta" style="margin:8px 4px 0">${T(d.sub,d.sub_en)}</p>`:''}
     ${secs.map(([k,z,e])=>`<div class="sec">${Ti(z,e)}</div><div class="tlc">${grp[k].map(row).join('')}</div>`).join('')}</div>`;
   const c=box.querySelector('.chips [aria-pressed=true]');if(c)c.scrollIntoView({inline:'center',block:'nearest'});
 }
@@ -866,13 +895,13 @@ function openStop(did,i){openSheet(()=>{
   ${s.go?`<span class="gol${s.go.auto?' auto':''}" style="margin:8px 0;font-size:.95rem">${T(s.go.zh,s.go.en)}</span>${s.go.auto&&s.go.km>=1.5?`<a class="bb" href="${fromToUrl(s.go.from,s.pl,'bus')}" target="_blank" rel="noopener">🚇 ${Ti('地铁怎么坐（高德）','Metro route (Amap)')}</a>`:''}${s.go.orig?`<details class="nb"><summary>${Ti('原本写的路线','Original route')} ›</summary><div class="meta">${T(s.go.orig.zh,s.go.orig.en)}</div></details>`:''}`:''}${it.note_zh?`<div class="sh-ds">${T(it.note_zh,it.note_en)}</div>`:''}
   ${(it.split||[]).map(g=>`<div class="grp"><b>${T(g.zh,g.en)}</b><div>${T(g.note_zh,g.note_en)}</div></div>`).join('')}
   ${s.pk&&s.pk.o?`<dl class="kv"><dt>${Ti('吃什么','Dishes')}</dt><dd>${T(s.pk.o.dishes,s.pk.o.dishes_en)}</dd><dt>${Ti('每人','Each')}</dt><dd>${esc(LANG==='en'?priceEn(s.pk.o.price)||s.pk.o.price:s.pk.o.price)}</dd><dt>${Ti('地址','Address')}</dt><dd>${esc(s.pk.o.addr)}</dd></dl>`:''}
-  ${s.pl&&s.pl.lat!=null?`<a class="bb" href="${navUrl(s.pl)}" target="_blank" rel="noopener">🧭 ${Ti('从我这里去','Go from here')}</a><div class="row2">${pv&&pv!==s?`<a href="${fromToUrl(pv.pl,s.pl)}" target="_blank" rel="noopener">${Ti('上一站怎么走','From last stop')}</a>`:''}<a href="${appleUrl(s.pl)}" target="_blank" rel="noopener">${Ti('苹果地图','Apple Maps')}</a></div>`:''}
+  ${s.it.alt_zh&&role==='admin'?`<div class="grp"><b>🔒 ${Ti('备选（只有你看得到）','Backup (only you see this)')}</b><br>${esc(LANG==='en'&&s.it.alt_en||s.it.alt_zh).replace(/\n/g,'<br>')}</div>`:''}${s.pl&&s.pl.navfix?`<div class="grp">📍 ${LANG==='en'?`Navigation searches “${esc(s.pl.amap)}” — the right entrance.`:`导航搜：<b>${esc(s.pl.amap)}</b><br><small>${esc(s.pl.navtip||'')}（小红书帖子「十二月来广州，别乱用手机导航」）</small>`}</div>`:''}${s.pl&&s.pl.lat!=null?`<a class="bb" href="${navUrl(s.pl)}" target="_blank" rel="noopener">🧭 ${Ti('从我这里去','Go from here')}</a><div class="row2">${pv&&pv!==s?`<a href="${fromToUrl(pv.pl,s.pl)}" target="_blank" rel="noopener">${Ti('上一站怎么走','From last stop')}</a>`:''}<a href="${appleUrl(s.pl)}" target="_blank" rel="noopener">${Ti('苹果地图','Apple Maps')}</a></div>`:''}
   ${m&&isFam()&&m.kind!=='go'?`<button class="bb" style="background:var(--field);color:var(--ink)" data-meal="${m.id}">${s.pk?Ti('换一家 / 看投票','Change / see votes'):Ti('选餐厅 / 投票','Choose a restaurant')}</button>`:''}
   ${m&&m.kind==='go'&&isFam()?`<button class="bb" style="background:var(--field);color:var(--ink)" data-meal="${m.id}">${Ti('怎么去：看投票','How to go: vote')}</button>`:''}
   ${Array.isArray(it.opts)&&it.opts.length?`<div class="sec" style="margin-left:0">${Ti('可以选','OPTIONS')}</div>${it.opts.map(o=>`<div class="grp"><b>${esc(o.name)}</b>${o.beef?` <span class="tg" style="background:#FDE7D8;color:#9A3412">🐮 ${Ti('有牛','Beef')}</span>`:''}${o.note?`<div>${T(o.note,o.note_en)}</div>`:''}${o.amap?`<a class="lnk" href="${amapUrl(o.amap,o.city)}" target="_blank" rel="noopener">${Ti('地图','Map')} ›</a>`:''}</div>`).join('')}`:''}
   ${s.pl&&s.pl.lat!=null?`<div class="links" style="grid-template-columns:repeat(2,1fr)"><a href="${xhsUrl((s.pl.amap||s.pl.name).split(' ')[0]+' '+(s.pl.city||'广州'))}" target="_blank" rel="noopener">${Ti('看照片','Photos')}</a><a href="${amapUrl(s.pl.amap||s.pl.name,s.pl.city)}" target="_blank" rel="noopener">${Ti('看地图','Map')}</a></div>`:''}
   ${nb.length?`<details class="nb"><summary>${Ti(`附近还可以逛（${nb.length}）`,`Also nearby (${nb.length})`)} ›</summary>${nb.map(r=>`<button class="ln" data-ex="${r.x.id}"><span style="font-size:1.3rem">${catOf(r.x.cat).icon}</span><div class="bd"><b>${T(r.x.name,r.x.en)}</b><small>${Ti(`走路约 ${walkMin(r.km)} 分钟`,`${walkMin(r.km)} min walk`)}${r.x.price?' · '+esc(r.x.price):''}</small></div>${svg('chev')}</button>`).join('')}</details>`:''}
-  <button class="bb" id="missBtn" style="${isDone(d.id+':'+i)?'background:var(--field);color:var(--ink)':'background:var(--ok)'}">${isDone(d.id+':'+i)?'↩︎ '+Ti('取消「完成」','Undo done'):'✅ '+Ti('我完成了这一站','I’ve done this stop')}</button>${!isDone(d.id+':'+i)&&isPastStop(d,it)?`<p class="meta" style="margin:4px 0 0">⏳ ${Ti('还没按完成。','Not marked done.')}${(()=>{const sg=missedSlot({place:it.place,ymd:d.ymd});return sg?Ti('没去到的话：','If missed: ')+sg:''})()}</p>`:''}
+  ${restIt(it,d)||!canDone()?'':`<button class="bb" id="missBtn" style="${isDone(d.id+':'+i)?'background:var(--field);color:var(--ink)':'background:var(--ok)'}">${isDone(d.id+':'+i)?'↩︎ '+Ti('取消「完成」','Undo done'):'✅ '+Ti('我完成了这一站','I’ve done this stop')}</button>${!isDone(d.id+':'+i)&&isPastStop(d,it)?`<p class="meta" style="margin:4px 0 0">⏳ ${Ti('还没按完成。','Not marked done.')}${(()=>{const sg=missedSlot({place:it.place,ymd:d.ymd});return sg?Ti('没去到的话：','If missed: ')+sg:''})()}</p>`:''}`}
   ${lg?`<div class="nx">${Ti('下一站','Next')} · ${lg}<b>${esc(nx.it.time||'')} ${T(nx.name,nx.nameEn)}</b><button class="lnk" data-stop="${d.id}:${nx.i}">${Ti('看下一站','Open next stop')} ›</button></div>`:''}`);
   {const mb=$('missBtn');if(mb)mb.onclick=()=>{const k=d.id+':'+i,on=!isDone(k);setDone(k,on);toast(on?S('✅ 记下完成了','✅ Marked done'):S('已取消完成','Undone'));closeSheet();rerender()}}
 })}
@@ -889,20 +918,24 @@ function leadText(m){if(!isFam())return '';const l=leader(m);if(l.done&&l.o)retu
   if(l.keys.length>1)return `<em>${Ti('平手','Tie')}</em>`;const o=m.options.find(x=>x.key===l.keys[0]);return `<em>${Ti('领先：','Leading: ')}${esc(o.name.replace(/（.*?）/g,''))}</em>`}
 function mealBox(m,collapse){const pk=pickOf(m);
   if(collapse&&pk&&pk.o&&(m.decided||myVote(m)))return `<button class="mline" data-meal="${m.id}">${mealPill(m)}<div class="bd"><b>${svg('check')} ${esc(pk.o.name.replace(/（.*?）/g,''))}</b><small>${esc(m.time)} · ${m.decided?Ti('已决定','Decided'):myVote(m)?Ti('你投了','You voted'):''}</small></div><span class="lnk">${Ti('换一家','Change')}</span></button>`;
-  return `<div class="meal"><div class="h">${mealPill(m)}<span>${esc(m.time)}</span>${leadText(m)}</div><div class="g3"${m.options.length<3?` style="grid-template-columns:repeat(${m.options.length},minmax(0,1fr))"`:''}>${optsSorted(m).map(o=>optBox(m,o)).join('')}</div></div>`}
+  return `<div class="meal"><div class="h">${mealPill(m)}<span>${esc(m.time)}</span>${leadText(m)}</div><div class="g3"${m.options.length<3?` style="grid-template-columns:repeat(${m.options.length},minmax(0,1fr))"`:''}>${optsSorted(m).map(o=>optBox(m,o)).join('')}</div>${role==='admin'&&m.kind!=='go'&&!m.decided?`<div class="adm" style="margin-top:10px;padding:8px"><button data-addopt="${m.id}">➕ ${Ti('加一个选项','Add an option')}</button></div>`:''}</div>`}
 function renderEat(){
   const box=$('pg-eat'),fam=isFam();
-  if(!eatView)eatView=fam?(curDay()?'all':'todo'):'all';if(!fam)eatView='all';
-  const todo=MEALS_.filter(m=>!m.decided&&!myVote(m)),done=MEALS_.filter(m=>m.decided||myVote(m));
-  const chips=fam?`<div class="chips">${[['todo',`还没投 ${todo.length}`,`To vote ${todo.length}`],['done',`已投 ${done.length}`,`Voted ${done.length}`],['all','全部','All']].map(([k,z,e])=>`<button data-ev="${k}" aria-pressed="${eatView===k}">${Ti(z,e)}</button>`).join('')}</div>`:'';
-  const list=eatView==='todo'?todo:eatView==='done'?done:MEALS_;
-  let h='';D.forEach(d=>{const ms=list.filter(m=>m.day===d.id);if(!ms.length)return;h+=`<div class="dlabel">${esc(dLabel(d))} · ${T(d.title,d.title_en)}</div>`+ms.map(m=>mealBox(m,eatView!=='todo')).join('')});
+  const today=cnYmd(),LIVE=MEALS_.filter(m=>{const d=D.find(x=>x.id===m.day);return !d||d.ymd>=today});
+  const todo=LIVE.filter(m=>!m.decided&&!myVote(m));
+  const days=D.filter(d=>LIVE.some(m=>m.day===d.id));
+  if(!eatView||!days.some(d=>d.id===eatView))eatView=(days.find(d=>d.ymd===today)||days[0]||{}).id;
+  /* 一天一天看：上面按日期 */
+  const chips=days.length?`<div class="chips">${days.map(d=>{const n=fam?todo.filter(m=>m.day===d.id).length:0;return `<button data-ev="${d.id}" aria-pressed="${eatView===d.id}">${esc(d.date.split('/')[1])}${d.ymd===today?' '+Ti('今天','Today'):''}${n?` · ${n}`:''}</button>`}).join('')}</div>`:'';
+  const dd=D.find(d=>d.id===eatView),ms=LIVE.filter(m=>m.day===eatView);
+  const h=dd&&ms.length?`<div class="dlabel">${esc(dLabel(dd))} · ${T(dd.title,dd.title_en)}</div>`+ms.map(m=>mealBox(m,false)).join(''):'';
   box.innerHTML=hdr(fam?(todo.length?Ti(`${voter?esc(voter)+'，':''}还有 ${todo.length} 餐要投`,`${todo.length} meals to vote`):Ti('全部投好了','All voted')):Ti('只看选项','Options only'),Ti('吃什么？','What to eat?'),chips)+`<div class="body">${h||`<div class="empty">${eatView==='todo'?Ti('全部都投了，谢谢！','All voted — thank you!'):Ti('还没有','Nothing yet')}</div>`}</div>`;
 }
 function openMealSheet(id){openSheet(()=>{const m=MEALS_.find(x=>x.id===id);if(!m){closeSheet();return}const d=D.find(x=>x.id===m.day);
   SB(`<div class="sh-t">${esc(d?dLabel(d):'')} · ${esc(m.time)}</div><div class="sh-nm">${T(m.zh,m.en)}</div><div class="meta">${T(m.area,m.area_en)}</div><div class="tags">${leadText(m).replace(/<\/?em[^>]*>/g,'')?`<span>${leadText(m).replace(/<\/?em[^>]*>/g,'')}</span>`:''}</div>
   <div class="g3" style="margin-top:12px${m.options.length<3?`;grid-template-columns:repeat(${m.options.length},minmax(0,1fr))`:''}">${optsSorted(m).map(o=>optBox(m,o)).join('')}</div><p class="meta" style="margin-top:10px">${Ti('按一家看详情、投票','Tap one to see details and vote')}</p>${m.kind==='go'?'':`<div class="sec" style="margin-left:0">${Ti('从最顺路排到最不顺路','Most to least convenient')}</div>${optsSorted(m).map((o,i)=>`<button class="ln" data-opt="${m.id}:${o.key}" style="align-items:flex-start"><span class="rk">${i+1}</span><div class="bd"><b>${esc(o.key)} · ${esc(o.name.replace(/（.*?）/g,''))}</b>${legLine(m,o)}</div></button>`).join('')}`}
-  ${m.decided&&decOk&&role==='admin'&&!m._fd?`<div class="adm"><small>🔒 ${Ti('只有你看得到','Only you see this')}</small><button data-undec="${m.id}">${Ti('取消决定，重新投','Undo decision')}</button></div>`:''}`)})}
+  ${role==='admin'&&m.kind!=='go'&&!m.decided?`<div class="adm"><small>🔒 ${Ti('只有你看得到','Only you see this')}</small><button data-addopt="${m.id}">➕ ${Ti('加一个选项','Add an option')}</button><p class="meta" style="margin:8px 0 0">${Ti('要换掉某一家：按那一家，下面有「🔁 换成别的店」。','To replace one: tap it, then “Swap”.')}</p></div>`:''}${m.decided&&decOk&&role==='admin'&&!m._fd?`<div class="adm"><small>🔒 ${Ti('只有你看得到','Only you see this')}</small><button data-undec="${m.id}">${Ti('取消决定，重新投','Undo decision')}</button></div>`:''}`)})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-addopt]');if(!b)return;const m=MEALS_.find(x=>x.id===b.dataset.addopt);const k=m&&nextKey(m);if(k)swapPicker(m,k)});
 function openOpt(mid,k){openSheet(()=>{
   const m=MEALS_.find(x=>x.id===mid),o=m&&m.options.find(x=>x.key===k);if(!o){closeSheet();return}
   const d=D.find(x=>x.id===m.day),fam=isFam(),c=fam?tally(m):null,mine=fam&&myVote(m)===k,GO=m.kind==='go',tot=c?Object.values(c).reduce((a,v)=>a+v.length,0):0;
@@ -914,7 +947,7 @@ function openOpt(mid,k){openSheet(()=>{
   ${fam&&!m.decided?`<div class="vt">${c[k].length} ${Ti('票','votes')}${c[k].length?' · '+c[k].map(esc).join('、'):''}</div><div class="bar"><i style="width:${tot?Math.round(c[k].length/tot*100):0}%"></i></div>
     <button class="bb" id="voteBtn" ${mine?'style="background:var(--ok)"':''}>${mine?svg('check')+' '+Ti('你投了这家','You voted for this'):Ti('投这家','Vote for this')}</button>`:''}
   ${fam&&m.decided===k?`<div class="bb" style="background:var(--ok)">${svg('check')} ${Ti('就是这家','This one is booked')}</div>`:''}
-  ${role==='admin'&&!GO&&!m.decided?`<div class="adm"><small>🔒 ${Ti('只有你看得到','Only you see this')}</small><button id="swapBtn">🔁 ${Ti(`把 ${k} 换成别的店`,`Swap option ${k}`)}</button>${o.swapped?`<button id="unswapBtn">↩︎ ${Ti('换回原来的','Restore original')}</button>`:''}</div>`:''}
+  ${role==='admin'&&!GO&&!m.decided?`<div class="adm"><small>🔒 ${Ti('只有你看得到','Only you see this')}</small><button id="swapBtn">🔁 ${Ti(`把 ${k} 换成别的店`,`Swap option ${k}`)}</button>${o.swapped?`<button id="unswapBtn">${o.added?'🗑 '+Ti('拿掉这个选项','Remove this option'):'↩︎ '+Ti('换回原来的','Restore original')}</button>`:''}</div>`:''}
   ${fam&&decOk&&!m.decided&&role==='admin'?`<div class="adm"><small>🔒 ${Ti('只有你看得到','Only you see this')}</small><button id="decBtn">${GO?Ti('就这样去（全家都会看到）','Go with this (everyone sees it)'):Ti('定这家（全家都会看到，投票会关掉）','Book this (everyone sees it; voting closes)')}</button></div>`:''}
   ${GO?'':`<div style="margin-top:6px">${linkBtns({name:o.name,amap:o.amap,city:o.city,lat:o.lat,lng:o.lng,approx:o.approx},o.amap,fam&&!m.decided)}</div>`}`);
   const vb=$('voteBtn');if(vb)vb.onclick=()=>doVote(m,k);
@@ -924,17 +957,18 @@ function openOpt(mid,k){openSheet(()=>{
     const {error}=await sb.from('meal_decisions').upsert({meal_id:m.id,option:o.key,decided_at:new Date().toISOString()});if(error)toast(S('没定成功，请检查网络','Could not save'));await loadVotes()};
 })}
 async function saveSwap(m,k,xid){const n=(votes||[]).filter(v=>v.meal_id===m.id&&v.option===k).length;
-  const x=xid&&EXP.find(e=>e.id===xid),name=x?x.name:(m._orig.find(o=>o.key===k)||{}).name;
-  if(!confirm(S(`${k} 换成「${name}」？全家都会看到。`,`Make ${k} "${name}"? Everyone will see it.`)+(n?S(`\n注意：${k} 现在有 ${n} 票，换了以后这些票会算在新的店。`,`\n${k} already has ${n} vote(s); they will count for the new place.`):'')))return;
+  const x=xid&&EXP.find(e=>e.id===xid),name=x?x.name:(m._orig.find(o=>o.key===k)||{}).name,isAdd=!m._orig.some(o=>o.key===k);
+  if(!confirm(isAdd?(xid?S(`加「${name}」做选项 ${k}？全家都会看到。`,`Add "${name}" as option ${k}?`):S(`拿掉选项 ${k}？`,`Remove option ${k}?`)+(n?S(`\n这个选项有 ${n} 票，会不见。`,`\nIts ${n} vote(s) will be dropped.`):'')):S(`${k} 换成「${name}」？全家都会看到。`,`Make ${k} "${name}"? Everyone will see it.`)+(n?S(`\n注意：${k} 现在有 ${n} 票，换了以后这些票会算在新的店。`,`\n${k} already has ${n} vote(s); they will count for the new place.`):'')))return;
   const nx=JSON.parse(JSON.stringify(mealSwap));nx[m.id]=nx[m.id]||{};if(xid)nx[m.id][k]=xid;else delete nx[m.id][k];if(!Object.keys(nx[m.id]).length)delete nx[m.id];
   if(sb){const {error}=await sb.from('trip_settings').upsert({key:'meal_swap',value:nx});if(error){toast(S('没换成功，请检查网络','Could not save'),3000);return}}
-  mealSwap=nx;localStorage.setItem('gz_mswap',JSON.stringify(nx));applySwap();toast(S('✅ 换好了','✅ Swapped'));openOpt(m.id,k);rerender(true)}
-function swapPicker(m,k){let q='';const city=(m._orig[0]&&m._orig[0].city)||'广州',used=m.options.map(o=>o.swapped).filter(Boolean);
-  const draw=()=>{const L=EXP.filter(x=>SWAP_CATS.includes(x.cat)&&!x.pricey&&(x.city||'广州')===city&&!used.includes(x.id)&&(!q||(x.name+(x.area||'')+(x.says||'')).includes(q)));
-    const dt=x=>{const l=legsOf(m,x);return l?l.det:99};L.sort((a,b)=>dt(a)-dt(b));
+  mealSwap=nx;localStorage.setItem('gz_mswap',JSON.stringify(nx));applySwap();toast(S('✅ 好了','✅ Done'));if(m.options.some(o=>o.key===k))openOpt(m.id,k);else openMealSheet(m.id);rerender(true)}
+const CATS_FOR={b:['dimsum','noodle','snack'],t:['dessert','snack','drink','dimsum'],s:['dessert','snack','drink','dimsum'],l:['meal','claypot','noodle','dimsum','snack'],d:['meal','claypot','noodle','dimsum'],n:['late','snack','dessert','drink']};
+function swapPicker(m,k){let q='';const city=(m._orig[0]&&m._orig[0].city)||'广州',used=m.options.map(o=>o.swapped).concat(m.options.map(o=>o.name)).filter(Boolean),cats=CATS_FOR[m.id.slice(-1)]||SWAP_CATS,isAdd=!m.options.some(o=>o.key===k);
+  const draw=()=>{const L=EXP.filter(x=>(q?SWAP_CATS:cats).includes(x.cat)&&!x.pricey&&!(+((String(x.price||'').match(/\d+/)||[0])[0])>=100)&&(x.city||'广州')===city&&!used.includes(x.id)&&!used.includes(x.name)&&(!q||(x.name+(x.area||'')+(x.says||'')).includes(q)));
+    const dt=x=>{const l=legsOf(m,x);return l?Math.min(l.ka,l.kb)+l.det*0.3:99};L.sort((a,b)=>dt(a)-dt(b));
     $('swList').innerHTML=L.length?L.slice(0,80).map(x=>`<button class="ln" data-swx="${x.id}" style="align-items:flex-start"><span style="font-size:1.3rem">${catOf(x.cat).icon}</span><div class="bd"><b>${esc(x.name)}</b><small>${esc(x.area||'')}${x.price?' · '+esc(x.price):''}</small>${legLine(m,x)}${x.says?`<small style="display:block">「${esc(cut(x.says,60))}」</small>`:''}<small style="display:block;color:var(--mute)">${srcLbl(x.src)}</small></div></button>`).join(''):`<div class="empty">${Ti('没有符合的','Nothing matches')}</div>`};
-  openSheet(()=>{if($('swList'))return;SB(`<button class="lnk" id="swBack">${svg('back')} ${Ti('返回','Back')}</button><div class="sh-nm">🔁 ${Ti(`${mealLabel(m)} · 把 ${k} 换成…`,`Swap ${k} for…`)}</div><p class="meta">${Ti(`现在 ${k} 是「${esc((m.options.find(o=>o.key===k)||{}).name||'')}」。从最顺路排到最不顺路。先看详情和来源，按一家就换。人均 ¥100+ 的不能当选项，所以不在这里。`,`Tap a place to swap it in. ¥100+ places aren’t listed.`)}</p><input class="inp" id="swQ" placeholder="${esc(S('搜店名、地区、网友说的…','Search…'))}" autocomplete="off"><div id="swList" style="margin-top:8px"></div>`);
-    $('swBack').onclick=()=>openOpt(m.id,k);$('swQ').oninput=e=>{q=e.target.value.trim();draw()};
+  openSheet(()=>{if($('swList'))return;SB(`<button class="lnk" id="swBack">${svg('back')} ${Ti('返回','Back')}</button><div class="sh-nm">${isAdd?'➕ '+Ti(`${mealLabel(m)} · 加一个选项（${k}）`,`Add option ${k}`):'🔁 '+Ti(`${mealLabel(m)} · 把 ${k} 换成…`,`Swap ${k} for…`)}</div><p class="meta">${Ti(`${isAdd?'':`现在 ${k} 是「${esc((m.options.find(o=>o.key===k)||{}).name||'')}」。`}离上一站或下一站最近的排前面。先看详情和来源，按一家就选。人均 ¥100+ 的不能当选项，所以不在这里。`,`Tap a place to swap it in. ¥100+ places aren’t listed.`)}</p><input class="inp" id="swQ" placeholder="${esc(S('搜店名、地区、网友说的…','Search…'))}" autocomplete="off"><div id="swList" style="margin-top:8px"></div>`);
+    $('swBack').onclick=()=>isAdd?openMealSheet(m.id):openOpt(m.id,k);$('swQ').oninput=e=>{q=e.target.value.trim();draw()};
     $('swList').onclick=e=>{const b=e.target.closest('[data-swx]');if(b)saveSwap(m,k,b.dataset.swx)};draw()})}
 $('sheet').addEventListener('click',async e=>{const u=e.target.closest('[data-undec]');if(!u)return;
   if(!confirm(S('取消这一餐的决定，重新投票？','Undo and reopen voting?')))return;const {error}=await sb.from('meal_decisions').delete().eq('meal_id',u.dataset.undec);if(error)toast(S('没成功，请检查网络','Could not undo'));loadVotes()});
@@ -965,7 +999,7 @@ async function loadMoney(){if(!isFam())return;if(!sb){moneyErr=S('连不上服�
   if(!a.error&&a.data)LS.set('gz_people',JSON.stringify(a.data.map(p=>({name:p.name,rate:p.rate}))));
   if(a.error||b.error){moneyErr=S('读不到分账资料，请检查网络。','Could not load bills.');}else{moneyErr='';people=a.data||[];expenses=b.data||[];peopleLoaded=true}
   if(tab==='money'&&!typing('pg-money')&&!$('sheet').classList.contains('on'))renderMoney();checkWho()}
-async function loadSettings(){if(!sb||!isFam())return;try{const {data,error}=await sb.from('trip_settings').select('key,value');if(!error&&data){const r=data.find(x=>x.key==='rm_mode');rmMode=r?r.value:null;const bk=data.find(x=>x.key==='bookings');if(bk&&bk.value&&typeof bk.value==='object'){bookSt=bk.value;localStorage.setItem('gz_books',JSON.stringify(bookSt));if(tab==='more'&&moreView==='book')renderBook()}const ms=data.find(x=>x.key==='meal_swap');if(ms&&ms.value&&typeof ms.value==='object'){const was=JSON.stringify(mealSwap);mealSwap=ms.value;localStorage.setItem('gz_mswap',JSON.stringify(mealSwap));if(was!==JSON.stringify(mealSwap)){applySwap();rerender(true)}}if(tab==='money')renderMoney()}}catch(e){}}
+async function loadSettings(){if(!sb||!isFam())return;try{const {data,error}=await sb.from('trip_settings').select('key,value');if(!error&&data){const r=data.find(x=>x.key==='rm_mode');rmMode=r?r.value:null;const ds=data.find(x=>x.key==='done_stops');if(ds&&ds.value&&typeof ds.value==='object'&&JSON.stringify(ds.value)!==JSON.stringify(doneS)){doneS=ds.value;LS.set('gz_doneset',JSON.stringify(doneS));rerender(true)}const bk=data.find(x=>x.key==='bookings');if(bk&&bk.value&&typeof bk.value==='object'){bookSt=bk.value;localStorage.setItem('gz_books',JSON.stringify(bookSt));if(tab==='more'&&moreView==='book')renderBook()}const ms=data.find(x=>x.key==='meal_swap');if(ms&&ms.value&&typeof ms.value==='object'){const was=JSON.stringify(mealSwap);mealSwap=ms.value;localStorage.setItem('gz_mswap',JSON.stringify(mealSwap));if(was!==JSON.stringify(mealSwap)){applySwap();rerender(true)}}if(tab==='money')renderMoney()}}catch(e){}}
 const rateOf=n=>{const p=people.find(x=>x.name===n);return p&&p.rate?Number(p.rate):null};
 const myRate=()=>rateOf(voter)||parseFloat(LS.get('gz_rate','0.62'))||0.62;
 function splitCents(total,names){const n=names.length,base=Math.floor(total/n),r=total-base*n;return names.map((p,i)=>[p,base+(i<r?1:0)])}
@@ -1148,6 +1182,8 @@ function renderMore(){const box=$('pg-more');if(moreView==='codes'){renderCodes(
     <div class="card"><h3>${Ti('换一个码','Use another code')}</h3><p class="meta" style="margin:0 0 8px">${Ti('你现在用的是：','You are using: ')}<b>${role==='admin'?Ti('管理码','admin code'):role==='family'?Ti('家人码','family code'):Ti('朋友码','friend code')}</b></p><div class="row2" style="margin-top:0"><input class="inp" id="newCode" autocomplete="off" placeholder="${esc(S('输入码','Enter a code'))}" style="flex:2"><button class="p" id="useCode">${Ti('换','Switch')}</button></div></div></div>`;
     $('useCode').onclick=()=>{let v=$('newCode').value.trim();const mm=v.match(/k=([^&\s]+)/);if(mm)v=decodeURIComponent(mm[1]);if(!v)return;LS.set('gz_code',v);LS.set('gz_role',null);LS.set('gz_voter',null);location.hash='';location.reload()};return}
   if(moreView==='book'&&role==='admin'){renderBook();return}
+  if(moreView==='pending'&&canDone()){const box=$('pg-more');box.innerHTML=hdr(Ti('按 ✅ 记下去过了','Tap ✅ when done'),Ti('之前还没完成','Not done yet'),'',{back:'tab-today',backL:Ti('今天','Today')})+`<div class="body">${missedCard()||`<div class="empty">${Ti('全部都完成了 👍','All done 👍')}</div>`}</div>`;
+    box.querySelectorAll('[data-qdone]').forEach(b=>b.onclick=e=>{e.stopPropagation();setDone(b.dataset.qdone,true);toast(S('✅ 记下完成了','✅ Marked done'));renderMore()});return}
   moreView='near';renderMore();
 }
 /* 要预约的：按一下＝订好了（青色）；再按会先问，确定后变红色＝没订/取消了。存在本机 + trip_settings 的 bookings */
@@ -1171,7 +1207,7 @@ function renderBook(){const box=$('pg-more');if(!box)return;
   const lab={ok:['✅ 订好了','#E0F4F2','#0E7C74','#2BB3A6'],no:['❌ 还没订 / 取消了','#FBE4E2','#B3261E','#E0645B'],'':['⏳ 要订','#FFF1E0','#B5651D','#F0C9A0']};
   const n=BOOKS.filter(b=>bookOf(b)==='ok').length;
   box.innerHTML=hdr(Ti('只有你看得到','Only you'),Ti('要预约的','Bookings'),'',{back:'tab-today',backL:Ti('今天','Today')})+`<div class="body"><p class="meta" style="margin:4px 4px 10px">${Ti(`订好了 ${n} / ${BOOKS.length}。按一下＝订好了（变青色）；再按会先问你，确定后变红色。`,`${n}/${BOOKS.length} booked. Tap to mark booked; tap again to unmark.`)}</p>${BOOKS.map(b=>{const st=bookOf(b),[l,bg,fg,bd]=lab[st];
-    return `<button class="card bk" data-bk="${b.id}" style="display:block;width:100%;text-align:left;border:2px solid ${bd};background:${st?bg:'var(--card)'};margin-bottom:10px">
+    return `<button class="card bk${st?' bkc':''}" data-bk="${b.id}" style="display:block;width:100%;text-align:left;border:2px solid ${bd};background:${st?bg:'var(--card)'};margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:1.05rem">${esc(b.t)}</b><span class="tg" style="background:${bg};color:${fg};border:1px solid ${bd};white-space:nowrap">${l}</span></div>
       <dl class="bkd"><dt>🗓</dt><dd>${esc(b.when)}</dd><dt>📍</dt><dd>${esc(b.where)}</dd><dt>💰</dt><dd>${esc(b.price)}</dd>${b.tip?`<dt>💡</dt><dd>${esc(b.tip)}</dd>`:''}</dl>
       <small class="meta">${Ti('来源：','Source: ')}${esc(b.src)}</small></button>`}).join('')}</div>`;
@@ -1316,7 +1352,7 @@ async function viewPhoto(key,thumb){viewImg(thumb||'');try{const {data,error}=aw
 /* ---------- menu & global clicks ---------- */
 function openMenu(){const m=$('menu'),adm=role==='admin';
   m.innerHTML=`${rolePages.includes('near')?`<button data-more="near">📍 ${Ti('附近逛逛','Nearby')}</button>`:''}${isFam()||rolePages.includes('tips')?`<button data-more="info">📖 ${Ti('实用资料','Useful info')}<small>${Ti('电话、航班','Phones, flights')}</small></button>`:''}<button data-act="conv">💱 ${Ti('换算 ¥ ⇄ RM','Convert ¥ ⇄ RM')}</button><button data-more="set">⚙️ ${Ti('设定','Settings')}${isFam()&&voter?`<small>${Ti('我是：','Me: ')}${esc(voter)}</small>`:''}</button>
-  ${adm?`<hr><button data-more="book">🔒 ${Ti('要预约的','Bookings')}<small>${Ti('只有你','Only you')}</small></button><button data-more="codes">🔒 ${Ti('家人码 / 朋友链接','Codes & links')}<small>${Ti('只有你','Only you')}</small></button>`:''}`;
+  ${canDone()?(()=>{const n=pendingStops().length;return `<button data-more="pending">⏳ ${Ti('之前还没完成','Not done yet')}${n?` (${n})`:''}<small>${Ti('去过了就按 ✅','Tap ✅ if you went')}</small></button>`})():''}${adm?`<hr><button data-more="book">🔒 ${Ti('要预约的','Bookings')}<small>${Ti('只有你','Only you')}</small></button><button data-more="codes">🔒 ${Ti('家人码 / 朋友链接','Codes & links')}<small>${Ti('只有你','Only you')}</small></button>`:''}`;
   m.hidden=false;$('scrim').classList.add('on')}
 function closeMenu(){if($('menu').hidden)return;$('menu').hidden=true;if(!$('sheet').classList.contains('on'))$('scrim').classList.remove('on')}
 $('scrim').addEventListener('click',closeMenu);
