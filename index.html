@@ -669,6 +669,7 @@ function showTab(t){
 function openMore(v){moreView=v;showTab('more')}
 document.querySelector('.nav').onclick=e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)};
 function setHash(){const h=tab==='plan'&&planView==='day'&&planDay?'plan-'+planDay:tab==='more'?'more-'+moreView:tab;if(location.hash.slice(1)!==h)history.replaceState(history.state,'','#'+h)}
+const typing=id=>{const a=document.activeElement,b=$(id);return !!(a&&b&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&b.contains(a))};
 function rerender(){paintStatic();
   if(tab==='today')renderToday();else if(tab==='plan')renderPlan();else if(tab==='eat')renderEat();else if(tab==='money')renderMoney();else renderMore();
   if(sheetFn&&$('sheet').classList.contains('on'))sheetFn();
@@ -866,7 +867,7 @@ function checkWho(){const w=$('who');
 async function loadMoney(){if(!sb||!isFam())return;
   let a,b;try{[a,b]=await Promise.all([sb.from('trip_people').select('*').order('created_at'),sb.from('expenses').select('*').order('created_at',{ascending:false})])}catch(e){a={error:e};b={}}
   if(a.error||b.error){moneyErr=S('读不到分账资料，请检查网络。','Could not load bills.');}else{moneyErr='';people=a.data||[];expenses=b.data||[];peopleLoaded=true}
-  if(tab==='money')renderMoney();checkWho()}
+  if(tab==='money'&&!typing('pg-money'))renderMoney();checkWho()}
 async function loadSettings(){if(!sb||!isFam())return;try{const {data,error}=await sb.from('trip_settings').select('key,value');if(!error&&data){const r=data.find(x=>x.key==='rm_mode');rmMode=r?r.value:null;if(tab==='money')renderMoney()}}catch(e){}}
 const rateOf=n=>{const p=people.find(x=>x.name===n);return p&&p.rate?Number(p.rate):null};
 const myRate=()=>rateOf(voter)||parseFloat(LS.get('gz_rate','0.62'))||0.62;
@@ -949,7 +950,7 @@ function converter(){openSheet(()=>{const r=myRate();SB(`<div class="sh-nm">¥ �
 
 /* ---------- wants (大家想去) ---------- */
 let wants=[];
-async function loadWants(){if(!sb||!isFam())return;try{const {data,error}=await sb.from('wants').select('place_id,person');if(!error&&data){wants=data;if(tab==='more')renderMore()}}catch(e){}}
+async function loadWants(){if(!sb||!isFam())return;try{const {data,error}=await sb.from('wants').select('place_id,person');if(!error&&data){wants=data;if(tab==='more'&&moreView==='near'&&!typing('pg-more'))renderMore()}}catch(e){}}
 const wantN=id=>wants.filter(w=>w.place_id===id).length;
 const iWant=id=>wants.some(w=>w.place_id===id&&w.person===voter);
 async function toggleWant(id){if(!sb||!voter)return;const on=iWant(id);
@@ -1009,7 +1010,7 @@ function renderMore(){const box=$('pg-more');if(moreView==='codes'){renderCodes(
     <div class="card"><h3>${Ti('白天 / 夜晚','Day / Night')}</h3><div class="seg3">${[['day','白天','Day'],['night','夜晚','Night'],['auto','跟手机','Auto']].map(([k,z,e])=>`<button data-th="${k}" aria-pressed="${th===k}">${Ti(z,e)}</button>`).join('')}</div></div>
     <div class="card"><h3>${Ti('换一个码','Use another code')}</h3><p class="meta" style="margin:0 0 8px">${Ti('你现在用的是：','You are using: ')}<b>${role==='admin'?Ti('管理码','admin code'):role==='family'?Ti('家人码','family code'):Ti('朋友码','friend code')}</b></p><div class="row2" style="margin-top:0"><input class="inp" id="newCode" autocomplete="off" placeholder="${esc(S('输入码','Enter a code'))}" style="flex:2"><button class="p" id="useCode">${Ti('换','Switch')}</button></div></div></div>`;
     $('useCode').onclick=()=>{let v=$('newCode').value.trim();const mm=v.match(/k=([^&\s]+)/);if(mm)v=decodeURIComponent(mm[1]);if(!v)return;LS.set('gz_code',v);LS.set('gz_role',null);LS.set('gz_voter',null);location.hash='';location.reload()};return}
-  if(moreView==='book'&&role==='admin'){const B=[['广东省博物馆','12/18 · 14:00–15:00','约好了',0],['佛山祖庙','12/19 · 提前 3 天约','要约',1],['陈家祠','12/16 · 现场买票','买票',1],['水上茶居','12/20 · 要先订','要订',1],['珠江夜游','要先订','要订',1],['花城苑（12/18 午餐，如果选这家）','常常满座','要订',1]];
+  if(moreView==='book'&&role==='admin'){const B=[['广东省博物馆','12/18 · 14:00–15:00','约好了',0],['佛山祖庙','12/19 · 提前 3 天约','要约',1],['陈家祠','12/16 · 现场买票','买票',1],['珠江夜游','要先订','要订',1],['花城苑（12/18 午餐，如果选这家）','常常满座','要订',1]];
     box.innerHTML=hdr(Ti('只有你看得到','Only you'),Ti('要预约的','Bookings'),'',{back:'tab-today',backL:Ti('今天','Today')})+`<div class="body"><div class="card">${B.map(([t,s,p,w])=>`<div class="ln"><div class="bd"><b>${esc(t)}</b><small>${esc(s)}</small></div><span class="tg${w?'':' mu'}" style="${w?'':'background:#E3F1E8;color:var(--ok)'}">${esc(p)}</span></div>`).join('')}</div></div>`;return}
   moreView='near';renderMore();
 }
@@ -1064,7 +1065,8 @@ const baseUrl=()=>location.origin+location.pathname.replace(/(index|old|preview)
 const shareMsg=c=>`广州行程 Guangzhou trip\n${baseUrl()}\n码 Code：${c}\n（打开网址，输入码就可以看 Open the link and enter the code）`;
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast(S('📋 已复制','📋 Copied'),1800)}catch(e){prompt(S('复制这个','Copy this'),t)}}
 const pgChips=(sel,code)=>PAGES.map(([k,ic,z,e])=>k==='plan'?`<button aria-pressed="true" disabled>${ic} ${Ti(z,e)}</button>`:`<button aria-pressed="${sel.includes(k)}" data-pg="${k}" data-code="${esc(code)}">${ic} ${Ti(z,e)}</button>`).join('');
-let newPages=['plan'];
+let newPages=['plan'],fDraft='';
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='fLabel')fDraft=e.target.value});
 async function renderCodes(){const box=$('pg-more');
   box.innerHTML=hdr(Ti('只有你看得到','Only you'),Ti('家人码 / 朋友链接','Codes & links'),'',{back:'tab-today',backL:Ti('今天','Today')})+`<div class="body" id="codesBody"><div class="empty">${Ti('正在拿资料…','Loading…')}</div></div>`;
   if(role!=='admin'||!sb){$('codesBody').innerHTML=`<div class="empty">${Ti('只有管理员可以用','Admin only')}</div>`;return}
@@ -1079,7 +1081,7 @@ async function renderCodes(){const box=$('pg-more');
       <div class="fld"><small>${Ti('换管理码（至少 8 个字，不要和家人码一样）','New admin code (8+ characters, not the family code)')}</small><div class="row2" style="margin-top:0"><input class="inp" id="newAdm" maxlength="40" autocomplete="off" style="flex:2"><button class="p" id="saveAdm">${Ti('保存','Save')}</button></div></div>
     </details></div>`:''}
   <div class="card"><h3>👀 ${Ti('给朋友看','Friend links')}</h3><p class="meta" style="margin:0 0 8px">${Ti('选他可以看哪几页，会做一个 6 位数字的朋友码。投票、分账、记下的地点、定了哪家永远只有家人看得到。看完了按「关掉」。','Pick the pages they can see. Votes, bills, places and bookings stay family-only.')}</p>
-    <input class="inp" id="fLabel" maxlength="30" placeholder="${esc(S('给谁的？例如：大学朋友','Who for? e.g. Uni friends'))}"><div class="pick" id="newPg">${pgChips(newPages,'')}</div><button class="bb" id="fMake">＋ ${Ti('做一个朋友链接','New friend link')}</button>
+    <input class="inp" id="fLabel" maxlength="30" value="${esc(fDraft)}" placeholder="${esc(S('给谁的？例如：大学朋友','Who for? e.g. Uni friends'))}"><div class="pick" id="newPg">${pgChips(newPages,'')}</div><button class="bb" id="fMake">＋ ${Ti('做一个朋友链接','New friend link')}</button>
     ${fl.error?`<p class="meta">${Ti('读不到朋友链接，等一下再试。','Can’t load friend links right now.')}</p>`:''}
     ${L2.map(f=>{const u=baseUrl()+'#k='+encodeURIComponent(f.code);return `<div class="fl ${f.active?'':'off'}"><b>${esc(f.label||S('朋友','Friend'))}</b> <span class="tg ${f.active?'':'mu'}">${f.active?Ti('打开中','On'):Ti('关掉了','Off')}</span><div class="fcode">${esc(f.code)}</div><div class="pick">${pgChips(f.pages||['plan'],f.code)}</div>
       <div class="row2">${f.active?`<button class="p" data-copy="${esc(shareMsg(f.code))}">📋 ${Ti('复制网址＋码','Copy site + code')}</button><button data-copy="${esc(u)}">🔗 ${Ti('只复制链接','Link only')}</button>`:''}</div><div class="row2"><button data-fset="${esc(f.code)}" data-on="${f.active?0:1}">${f.active?'⛔ '+Ti('关掉','Switch off'):'✅ '+Ti('再打开','Switch on')}</button><button data-fdel="${esc(f.code)}">🗑️ ${Ti('删','Delete')}</button></div></div>`}).join('')}</div>`;
@@ -1098,14 +1100,14 @@ $('pg-more').addEventListener('click',async e=>{if(moreView!=='codes')return;
     if(adm){tripCode=v;LS.set('gz_code',v);toast(S('✅ 管理码换好了','✅ Admin code changed'),3000);setTimeout(()=>location.reload(),1500);return}
     toast(S('✅ 家人码换好了，记得把新的家人链接发进家人群','✅ Family code changed — share the new link'),3500);renderCodes();return}
   if(e.target.closest('#fMake')){const lb=($('fLabel').value||'').trim();const {data,error}=await sb.rpc('make_friend_link',{lbl:lb,pgs:newPages});
-    if(error){toast(S('做不到，请检查网络再试','Could not make it'),3000);return}newPages=['plan'];await renderCodes();copyText(shareMsg(data));return}
+    if(error){toast(S('做不到，请检查网络再试','Could not make it'),3000);return}newPages=['plan'];fDraft='';await renderCodes();copyText(shareMsg(data));return}
   const fs=e.target.closest('[data-fset]');if(fs){await sb.rpc('set_friend_link',{c:fs.dataset.fset,turn_on:fs.dataset.on==='1'});renderCodes();return}
   const fd=e.target.closest('[data-fdel]');if(fd){if(!confirm(S('删掉这个朋友链接？','Delete this friend link?')))return;await sb.rpc('delete_friend_link',{c:fd.dataset.fdel});renderCodes()}
 });
 
 /* ---------- 记下的地点 saved places (spots) ---------- */
 let spots=[];
-async function loadSpots(){if(!sb||!isFam())return;try{const {data,error}=await sb.from('spots').select('*').order('created_at',{ascending:true});if(!error&&Array.isArray(data)){spots=data;if(tab==='more'&&moreView==='near')renderMore()}}catch(e){}}
+async function loadSpots(){if(!sb||!isFam())return;try{const {data,error}=await sb.from('spots').select('*').order('created_at',{ascending:true});if(!error&&Array.isArray(data)){spots=data;if(tab==='more'&&moreView==='near'&&!typing('pg-more'))renderMore()}}catch(e){}}
 function addSpot(){let pos=myPos?{...myPos}:null,err='';
   const draw=()=>{SB(`<div class="sh-nm">＋ ${Ti('记下这个地点','Save this place')}</div><p class="meta">${Ti('用你现在站的位置。记下的地点全家都看得到，会放进「⭐ 大家想去」。','Uses where you are now. The whole family sees it under “⭐ Family wants”.')}</p>
     <div class="fld"><small>${Ti('叫什么','Name')}</small><input class="inp" id="spN" maxlength="60" placeholder="${esc(S('例如：好吃的糖水店','e.g. Great dessert shop'))}"></div>

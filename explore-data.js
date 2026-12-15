@@ -3,7 +3,7 @@
    ------------------------------------------------------------
    cat 类别：dimsum 早茶点心 / meal 饭菜 / claypot 煲仔饭·啫啫煲 /
              noodle 粉面肠粉 / dessert 甜品糖水 / snack 小吃 /
-             drink 喝的 / gift 手信 / shop 购物 /
+             drink 喝的 / bar 驻唱酒吧 / gift 手信 / shop 购物 /
              nails 美甲 / hair 理发 / photo 拍照妆造 / village 古村
    hours 营业时间：如 "09:00-22:00"，两段用逗号 "11:00-14:00,17:00-21:00"；
                    不知道就写 null（网页会显示「时间未确认」）
@@ -26,6 +26,7 @@ const EXPLORE_CATS = [
   {"id": "snack",   "icon": "🍡", "zh": "小吃",     "en": "Street snacks"},
   {"id": "late",    "icon": "🌙", "zh": "宵夜",     "en": "Late-night food"},
   {"id": "drink",   "icon": "🧋", "zh": "喝的",     "en": "Drinks"},
+  {"id": "bar",     "icon": "🎤", "zh": "驻唱酒吧", "en": "Bars with live singers"},
   {"id": "gift",    "icon": "🎁", "zh": "手信",     "en": "Gifts to bring home"},
   {"id": "shop",    "icon": "🛍️", "zh": "购物",     "en": "Shopping"},
   {"id": "hotelwalk", "icon": "🏨", "zh": "酒店走路就到", "en": "Walk from the hotel"},
@@ -142,6 +143,31 @@ const EXPLORE = [
   /* ---------- 喝的 ---------- */
   {"id": "ninghao", "cat": "drink", "name": "柠好手作（西华路）", "en": "Ning Hao — handmade lemon tea", "area": "西华路", "city": "广州", "lat": 23.1318, "lng": 113.2476, "approx": true, "hours": null, "vibe": "local", "price": "约 ¥15–20",
    "order": "龙眼椰子冰、抹茶", "says": "本地网友称它「西华路之光」，椰子味很香。", "kw": "柠好手作 西华路", "area_en": "Xihua Road", "order_en": "Longan coconut ice, matcha", "says_en": "Locals call it “the pride of Xihua Road” — lovely coconut flavour."},
+  {"id": "bar_ln5", "cat": "bar", "name": "岭南五号酒店 7 楼江景酒吧", "en": "LN Hotel Five rooftop bar (7F) — river view", "area": "越秀区沿江中路277号岭南五号酒店7楼，珠江边", "area_en": "7F, LN Hotel Five, 277 Yanjiang Middle Road, on the Pearl River", "city": "广州", "lat": 23.117, "lng": 113.279, "approx": true, "hours": null, "vibe": "mix", "price": "约 ¥70 一位起（看点什么）",
+   "go": "离酒店最近，打车约 5 分钟，也可以沿江边走过去", "go_en": "Closest to the hotel — about 5 min by taxi, or walk along the river",
+   "order": "坐窗边看江景，喝一杯听现场", "order_en": "Grab a window seat for the river view and a drink with live music",
+   "says": "旅客说日落时看江景很美，晚上有乐队现场，很放松。酒保说开了快十年，走安静清吧路线，适合几个人坐着聊天。", "says_en": "Travellers say the sunset river view is lovely and there is a live band at night — very relaxing. It is a quiet lounge-style bar, good for chatting.",
+   "note": "下午 17:30 开门。乐队不是每晚都有，出发前打电话问一下当晚有没有：020-89310505", "note_en": "Opens 17:30. The band may not play every night — call first to check: 020-89310505", "kw": "岭南五号酒店 酒吧"},
+  {"id": "bar_rocky", "cat": "bar", "name": "MR.ROCKY 洛奇先生（琶醍店）", "en": "Mr. Rocky — Western food & bar, Party Pier", "area": "海珠区阅江西路118号珠江琶醍，江边", "area_en": "Party Pier, 118 Yuejiang West Road, Haizhu — by the river", "city": "广州", "lat": 23.1095, "lng": 113.336, "approx": true, "hours": null, "vibe": "mix", "price": "人均约 ¥150",
+   "go": "打车约 20–25 分钟；琶醍整片都是江景餐吧，可以边走边听", "go_en": "About 20–25 min by taxi. The whole Party Pier strip is riverside bars — wander and listen",
+   "order": "一楼有乐队和歌手；二楼露天看广州塔和珠江", "order_en": "Band and singers downstairs; open-air upstairs with Canton Tower and river views",
+   "says": "网友说晚上 7 点半左右有外国歌手驻唱，还有猜歌之类的活动，有飞镖桌球。有人说以前和另一半来，现在带小孩来，都玩得开心。9 点后一楼很难找位子。", "says_en": "Foreign singers from about 7:30pm, plus games like song-guessing, darts and pool. One reviewer came as a couple and now brings the kids. Downstairs is packed after 9pm.",
+   "avoid": "招牌是牛扒，不要点牛肉的；可以点鸡、海鲜、披萨", "avoid_en": "Steak is the signature — skip the beef; chicken, seafood and pizza are fine", "kw": "洛奇先生 琶醍"},
+  {"id": "bar_qingman", "cat": "bar", "name": "清漫·派对餐吧（琶醍店）", "en": "Qingman Party Bar, Party Pier", "area": "海珠区珠江琶醍 B 区二楼", "area_en": "2F, Zone B, Party Pier, Haizhu", "city": "广州", "lat": 23.1093, "lng": 113.3368, "approx": true, "hours": "17:00-02:00", "vibe": "local", "price": "先问价 / 看团购",
+   "go": "在琶醍里面，和洛奇先生同一片", "go_en": "Inside Party Pier, same strip as Mr. Rocky",
+   "order": "听歌手现场弹唱", "order_en": "Live acoustic singers",
+   "says": "琶醍官方介绍说每天生意很好，有驻唱歌手现场弹唱。", "says_en": "Party Pier's own guide says it is busy every night, with singers playing live.",
+   "note": "派对风格，晚一点会比较吵，长辈可能早点去", "note_en": "Party vibe — gets loud later; go early if bringing the older folks", "kw": "清漫派对餐吧 琶醍"},
+  {"id": "bar_clock", "cat": "bar", "name": "THE CLOCK 时光音乐餐吧（琶醍江景店）", "en": "The Clock music bar & restaurant, Party Pier", "area": "海珠区阅江西路珠江琶醍 A 区大米仓三楼", "area_en": "3F, Rice Warehouse, Zone A, Party Pier, Haizhu", "city": "广州", "lat": 23.1097, "lng": 113.3352, "approx": true, "hours": null, "vibe": "mix", "price": "人均约 ¥124",
+   "go": "在琶醍里面，坐旁边的电梯直上三楼", "go_en": "Inside Party Pier — take the lift beside it straight to 3F",
+   "order": "露台看珠江夜景；四种芝士披萨、白汁意面、海鲜拼盘", "order_en": "Terrace river views; four-cheese pizza, cream pasta, seafood platter",
+   "says": "网友说露台看珠江夜景很美，晚上有歌手唱爵士风的歌，气氛好，表演水平普通。有人周六去刚好没表演。", "says_en": "Lovely terrace river views and jazzy singers at night; good vibe, singing is average. One person went on a Saturday and there was no show.",
+   "avoid": "菜单有牛肉（炖牛肉、牛扒、牛肋骨），不要点", "avoid_en": "Menu has beef (stew, steak, ribs) — skip those", "note": "露台位很抢手，最好先订位；先问当晚有没有驻唱", "note_en": "Terrace seats go fast — book, and ask if there is a singer that night", "kw": "THE CLOCK 时光音乐餐吧 琶醍"},
+  {"id": "bar_zapata", "cat": "bar", "name": "Zapata's 萨帕塔·墨西哥音乐餐吧（琶醍）", "en": "Zapata's Mexican music bar, Party Pier", "area": "海珠区珠江琶醍 A 区 205 铺", "area_en": "Unit 205, Zone A, Party Pier, Haizhu", "city": "广州", "lat": 23.1098, "lng": 113.335, "approx": true, "hours": null, "vibe": "mix", "price": "先问价",
+   "go": "在琶醍里面，对面就是珠江新城和广州塔", "go_en": "Inside Party Pier, facing Zhujiang New Town and Canton Tower",
+   "order": "露天座听驻唱，华语流行歌和外文歌都有", "order_en": "Open-air seats with live singers — Chinese pop and foreign songs",
+   "says": "琶醍公众号介绍说露天有驻唱，有耳熟能详的华语流行歌，也有比较小众的外文歌。", "says_en": "Party Pier's account says there are open-air singers doing familiar Chinese pop and lesser-known foreign songs.",
+   "note": "12 月晚上江边风大，坐露天要穿外套", "note_en": "Windy by the river on December nights — bring a jacket for outdoor seats", "kw": "Zapata's 萨帕塔 琶醍"},
   {"id": "licun", "cat": "drink", "name": "梨村（西华路）", "en": "Li Cun — longan coconut ice", "area": "西华路", "city": "广州", "lat": 23.1316, "lng": 113.2480, "approx": true, "hours": null, "vibe": "local", "price": "约 ¥15–20",
    "order": "龙眼冰", "says": "和柠好差不多，网友说梨村的椰子味更香一点。", "kw": "梨村 西华路", "area_en": "Xihua Road", "order_en": "Longan ice", "says_en": "Similar to Ninghao; reviewers say Licun's coconut flavour is a little stronger."},
 
