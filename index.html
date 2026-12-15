@@ -407,7 +407,8 @@ applySwap();
   document.addEventListener('dblclick',e=>{if(!e.target.closest('.leaflet-container,.maplibregl-map,#viewer'))e.preventDefault()},{passive:false})})();
 /* 来源 source labels */
 const SRC={post:['📕 小红书帖子','📕 Xiaohongshu post'],comment:['💬 小红书留言区','💬 Xiaohongshu comments'],me:['🙋 Evvyne 说的','🙋 From Evvyne'],claude:['🔎 网上查的','🔎 Found online'],xhs:['📕 小红书截图（帖子或留言）','📕 Xiaohongshu screenshot'],old:['❔ 之前加的，来源没记下','❔ Added earlier, source not noted'],guess:['🤔 估计的','🤔 Best guess']};
-const srcOf=o=>{if(!o)return null;if(o.src)return o.src;const x=EXP.find(y=>y.name===o.name);return x&&x.src||null};
+const srcBase=n=>String(n||'').replace(/[（(].*$/,'').replace(/·.*$/,'').trim();
+const srcOf=o=>{if(!o)return null;if(o.src)return o.src;const b=srcBase(o.name),x=EXP.find(y=>y.name===o.name)||EXP.find(y=>srcBase(y.name)===b||(b.length>=3&&y.name.includes(b)));return x&&x.src||(/随便|便利店|附近|买了/.test(o.name)?null:'old')};
 const srcLbl=k=>SRC[k]?Ti(SRC[k][0],SRC[k][1]):'';
 const ECATS=typeof EXPLORE_CATS!=='undefined'?EXPLORE_CATS:[];
 const $=id=>document.getElementById(id);
@@ -916,7 +917,7 @@ function openStop(did,i){openSheet(()=>{
 
 /* ---------- 吃什么 ---------- */
 function optTags(m,o){const t=[];if(o.vibe==='local')t.push(['','🏠 本地人多','🏠 Locals']);else if(o.vibe==='tourist')t.push(['','📸 游客多','📸 Touristy']);
-  if(o.queue)t.push(['',`⏳ ${o.queue}`,`⏳ ${o.queue_en||o.queue}`]);if(o.beef)t.push(['w','🐮 有牛肉，不要点','🐮 Has beef — skip it']);
+  if(o.queue){const Q={app:['⏳ 可以网上拿号','⏳ Online queue'],run:['⏳ 要排队','⏳ Expect a queue']}[o.queue]||[o.queue,o.queue_en||o.queue];t.push(['',Q[0].startsWith('⏳')?Q[0]:'⏳ '+Q[0],Q[1].startsWith('⏳')?Q[1]:'⏳ '+Q[1]])}if(o.beef)t.push(['w','🐮 有牛肉，不要点','🐮 Has beef — skip it']);
   const k=detour(m,o);if(k!==null)t.push([k<=0.6?'g':'',k<=0.6?'顺路':`多走 ${k.toFixed(1)} 公里`,k<=0.6?'On the way':`+${k.toFixed(1)} km`]);
   if(o.tag)t.unshift(['',o.tag,o.tag_en||o.tag]);
   return t.length?`<div class="tags">${t.map(([c,z,e])=>`<span class="${c}">${Ti(z,e)}</span>`).join('')}</div>`:''}
@@ -948,10 +949,10 @@ function openOpt(mid,k){openSheet(()=>{
   const m=MEALS_.find(x=>x.id===mid),o=m&&m.options.find(x=>x.key===k);if(!o){closeSheet();return}
   const d=D.find(x=>x.id===m.day),fam=isFam(),c=fam?tally(m):null,mine=fam&&myVote(m)===k,GO=m.kind==='go',tot=c?Object.values(c).reduce((a,v)=>a+v.length,0):0;
   SB(`<button class="lnk" data-meal="${m.id}">${svg('back')} ${esc(d?dLabel(d):'')} ${mealLabel(m)} ${esc(m.time)}</button>
-  <div class="sh-nm">${esc(o.name)}${isWarn(o)?' ⚠':''}</div>${LANG!=='zh'&&o.en?`<div class="meta">${esc(o.en)}</div>`:''}${optTags(m,o)}${GO?'':(()=>{const w=wantWho(o);return w.length?`<div class="vt" style="color:var(--red)">❤️ ${Ti('想去：','Want to go: ')}${w.map(esc).join('、')}</div>`:''})()}
+  <div class="sh-nm">${esc(o.name)}${isWarn(o)?' ⚠':''}</div>${!GO&&srcOf(o)?`<div style="color:var(--mute);font-size:.85rem;margin:2px 0 4px">${srcLbl(srcOf(o))}</div>`:''}${LANG!=='zh'&&o.en?`<div class="meta">${esc(o.en)}</div>`:''}${optTags(m,o)}${GO?'':(()=>{const w=wantWho(o);return w.length?`<div class="vt" style="color:var(--red)">❤️ ${Ti('想去：','Want to go: ')}${w.map(esc).join('、')}</div>`:''})()}
   <dl class="kv">${GO?`<dt>${Ti('怎么走','Route')}</dt><dd>${T(o.route,o.route_en)}</dd><dt>${Ti('多久','Time')}</dt><dd>${T(o.time,o.time_en)}</dd><dt>${Ti('价钱','Cost')}</dt><dd><b>${T(o.price,o.price_en)}</b></dd>`
     :`<dt>${Ti('吃什么','Dishes')}</dt><dd>${T(o.dishes,o.dishes_en)}</dd><dt>${Ti('每人','Each')}</dt><dd><b>${esc(LANG==='en'?priceEn(o.price)||o.price:o.price)}</b></dd><dt>${Ti('地址','Address')}</dt><dd>${esc(o.addr)}</dd>${(()=>{const L=legsOf(m,o);return L?`<dt>${Ti('上一站','From')}</dt><dd>「${esc(shortNm(L.A))}」${howFar(L.ka)}</dd><dt>${Ti('下一站','Next')}</dt><dd>「${esc(shortNm(L.B))}」${howFar(L.kb)}</dd>`:''})()}`}</dl>
-  ${o.note?`<div class="grp">💡 ${T(o.note,o.note_en)}</div>`:''}${!GO&&srcOf(o)?`<p style="color:var(--mute);font-size:.82rem;margin:6px 0">${Ti('来源：','Source: ')}${srcLbl(srcOf(o))}</p>`:''}
+  ${o.note?`<div class="grp">💡 ${T(o.note,o.note_en)}</div>`:''}
   ${fam&&!m.decided?`<div class="vt">${c[k].length} ${Ti('票','votes')}${c[k].length?' · '+c[k].map(esc).join('、'):''}</div><div class="bar"><i style="width:${tot?Math.round(c[k].length/tot*100):0}%"></i></div>
     <button class="bb" id="voteBtn" ${mine?'style="background:var(--ok)"':''}>${mine?svg('check')+' '+Ti('你投了这家','You voted for this'):Ti('投这家','Vote for this')}</button>`:''}
   ${fam&&m.decided===k?`<div class="bb" style="background:var(--ok)">${svg('check')} ${Ti('就是这家','This one is booked')}</div>`:''}
