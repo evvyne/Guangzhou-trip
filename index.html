@@ -456,6 +456,38 @@ function navUrl(pl,mode){if(!pl)return '#';if(pl.lat==null||pl.approx||pl.navfix
   return `https://uri.amap.com/navigation?to=${ln.toFixed(6)},${la.toFixed(6)},${encodeURIComponent(pl.amap||pl.name)}&mode=${mode||'walk'}&policy=1&coordinate=gaode&callnative=1`}
 function distKm(A,B){const r=Math.PI/180,x=(B.lat-A.lat)*r,y=(B.lng-A.lng)*r,h=Math.sin(x/2)**2+Math.cos(A.lat*r)*Math.cos(B.lat*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 const walkMin=km=>Math.max(3,Math.round(km*1.3/4.2*60));
+/* 地铁路线：站点按线路顺序（广州市区段），用来算坐几站、在哪换乘。坐标是大概的 */
+const MST={西塱:[23.0752,113.2366],坑口:[23.0858,113.2377],花地湾:[23.0950,113.2369],芳村:[23.1036,113.2384],黄沙:[23.1110,113.2391],长寿路:[23.1196,113.2433],陈家祠:[23.1257,113.2465],西门口:[23.1272,113.2536],公园前:[23.1250,113.2628],农讲所:[23.1266,113.2745],烈士陵园:[23.1262,113.2846],东山口:[23.1296,113.2984],杨箕:[23.1328,113.3117],体育西路:[23.1374,113.3215],体育中心:[23.1418,113.3263],广州东站:[23.1496,113.3248],
+广州火车站:[23.1488,113.2577],越秀公园:[23.1424,113.2615],纪念堂:[23.1310,113.2631],海珠广场:[23.1150,113.2658],市二宫:[23.1068,113.2696],江南西:[23.0983,113.2693],昌岗:[23.0912,113.2701],江泰路:[23.0811,113.2702],东晓南:[23.0717,113.2717],
+如意坊:[23.1159,113.2370],文化公园:[23.1096,113.2511],一德路:[23.1158,113.2585],北京路:[23.1222,113.2707],团一大广场:[23.1247,113.2821],东湖:[23.1238,113.2925],区庄:[23.1376,113.2985],黄花岗:[23.1432,113.3040],沙河顶:[23.1471,113.3070],天平架:[23.1556,113.3104],燕塘:[23.1597,113.3305],
+西村:[23.1394,113.2506],华林寺:[23.1196,113.2489],同福西:[23.1035,113.2537],凤凰新村:[23.0997,113.2575],沙园:[23.0954,113.2624],宝岗大道:[23.0926,113.2670],晓港:[23.0915,113.2802],中大:[23.0960,113.2925],鹭江:[23.0956,113.3044],客村:[23.0956,113.3184],赤岗:[23.0960,113.3329],磨碟沙:[23.0986,113.3442],
+广州塔:[23.1060,113.3237],珠江新城:[23.1193,113.3216],石牌桥:[23.1366,113.3332],岗顶:[23.1365,113.3433],林和西:[23.1438,113.3213],
+中山八:[23.1317,113.2400],西场:[23.1408,113.2433],小北:[23.1424,113.2743],淘金:[23.1420,113.2856],动物园:[23.1386,113.3082],五羊邨:[23.1223,113.3087],猎德:[23.1180,113.3330],
+体育中心南:[23.1373,113.3253],天河南:[23.1338,113.3243],黄埔大道:[23.1272,113.3248],妇儿中心:[23.1219,113.3247],花城大道:[23.1188,113.3248],大剧院:[23.1162,113.3245],海心沙:[23.1131,113.3243]};
+const MLINES={'1号线':'西塱 坑口 花地湾 芳村 黄沙 长寿路 陈家祠 西门口 公园前 农讲所 烈士陵园 东山口 杨箕 体育西路 体育中心 广州东站','2号线':'广州火车站 越秀公园 纪念堂 公园前 海珠广场 市二宫 江南西 昌岗 江泰路 东晓南','3号线':'客村 广州塔 珠江新城 体育西路 石牌桥 岗顶','3号线北延段':'体育西路 林和西 广州东站','5号线':'中山八 西场 西村 广州火车站 小北 淘金 区庄 动物园 杨箕 五羊邨 珠江新城 猎德','6号线':'如意坊 黄沙 文化公园 一德路 海珠广场 北京路 团一大广场 东湖 东山口 区庄 黄花岗 沙河顶 天平架 燕塘','8号线':'西村 陈家祠 华林寺 文化公园 同福西 凤凰新村 沙园 宝岗大道 昌岗 晓港 中大 鹭江 客村 赤岗 磨碟沙','APM线':'林和西 体育中心南 天河南 黄埔大道 妇儿中心 花城大道 大剧院 海心沙 广州塔'};
+Object.keys(MLINES).forEach(k=>MLINES[k]=MLINES[k].split(' '));
+const mPt=n=>({lat:MST[n][0],lng:MST[n][1]});
+/* 找最快的坐法：每站约 2.5 分钟，换乘约 5 分钟，加上走到站、出站走过去 */
+function metroRoute(A,B){if(!A||!B||A.lat==null||B.lat==null)return null;if((A.city&&A.city!=='广州')||(B.city&&B.city!=='广州'))return null;
+  const near=P=>P.station?[].concat(P.station).map(n=>({n,km:0.2})):Object.keys(MST).map(n=>({n,km:distKm(P,mPt(n))})).filter(x=>x.km<1.3).sort((a,b)=>a.km-b.km).slice(0,3);
+  const SA=near(A),SB_=near(B);if(!SA.length||!SB_.length)return null;
+  const adj={};Object.entries(MLINES).forEach(([ln,a])=>a.forEach((n,i)=>{adj[n]=adj[n]||[];if(i>0)adj[n].push([a[i-1],ln]);if(i<a.length-1)adj[n].push([a[i+1],ln])}));
+  let best=null;
+  SA.forEach(s=>{const wa=walkMin(s.km);
+    // Dijkstra over (station, line)
+    const dist={},prev={},q=[];const push=(k,d,p)=>{if(dist[k]===undefined||d<dist[k]){dist[k]=d;prev[k]=p;q.push([d,k])}};
+    push(s.n+'|',0,null);
+    while(q.length){q.sort((a,b)=>a[0]-b[0]);const [d,k]=q.shift();if(d>dist[k])continue;const [n,ln]=k.split('|');
+      (adj[n]||[]).forEach(([m,l])=>push(m+'|'+l,d+2.5+(ln&&ln!==l?5:0),k))}
+    SB_.forEach(e=>{if(e.n===s.n)return;Object.keys(dist).filter(k=>k.startsWith(e.n+'|')&&k!==e.n+'|').forEach(k=>{const t=wa+dist[k]+walkMin(e.km)+3;if(!best||t<best.t){
+      const path=[];let c=k;while(c){path.unshift(c);c=prev[c]}
+      const legs=[];path.slice(1).forEach(p=>{const [n,l]=p.split('|');const L=legs[legs.length-1];if(L&&L.line===l)L.to=n,L.n++;else legs.push({line:l,from:legs.length?legs[legs.length-1].to:s.n,to:n,n:1})});
+      best={t:Math.round(t),legs,from:s.n,to:e.n,wa,wb:walkMin(e.km)}}})})});
+  return best}
+const taxiMin=km=>Math.round(km*1.35/20*60)+3;
+const metroSteps=r=>r.legs.map((L,i)=>`${i?'换':''}${L.line}，${L.from} → ${L.to}（${L.n} 站）`).join('；');
+const metroStepsEn=r=>r.legs.map((L,i)=>`${i?'change to ':''}${L.line.replace('号线',' Line').replace('线',' Line')}: ${L.from} → ${L.to} (${L.n} stop${L.n>1?'s':''})`).join('; ');
+
 const toMin=s=>{const m=String(s||'').match(/(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):null};
 function cnNow(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>+((p.find(x=>x.type===t)||{}).value||0);let h=g('hour');if(h===24)h=0;return h*60+g('minute')}
 function cnYmd(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`}}
@@ -612,8 +644,8 @@ function stopsOf(d){
     if(moved(s)&&pv&&pv.pl&&pv.pl.lat!=null){a=pv.pl;b=s.pl}
     else if(s.pl&&s.pl.lat!=null&&pv&&moved(pv)&&(s.it.go_zh||distKm(pv.pl,s.pl)>0.08)){a=pv.pl;b=s.pl}
     if(!a)return;const km=distKm(a,b);if(km<0.08)return;
-    const z=km<1.5?`🚶 ${shortNm(a)} → ${shortNm(b)} · 走路约 ${walkMin(km)} 分钟（${Math.round(km*1000)} 米）`:`🚇 ${shortNm(a)} → ${shortNm(b)} · ${km.toFixed(1)} km，坐地铁或打车`;
-    const e=km<1.5?`🚶 ${a.en||shortNm(a)} → ${b.en||shortNm(b)} · ${walkMin(km)} min walk`:`🚇 ${a.en||shortNm(a)} → ${b.en||shortNm(b)} · ${km.toFixed(1)} km, metro or taxi`;
+    const z=km<1.5?`🚶 ${shortNm(a)} → ${shortNm(b)} · 走路约 ${walkMin(km)} 分钟（${Math.round(km*1000)} 米）`:(r=>r?`🚇 ${shortNm(a)} → ${shortNm(b)} · 地铁约 ${r.t} 分钟，打车约 ${taxiMin(km)} 分钟`:`🚕 ${shortNm(a)} → ${shortNm(b)} · ${km.toFixed(1)} km，打车约 ${taxiMin(km)} 分钟`)(metroRoute(a,b));
+    const e=km<1.5?`🚶 ${a.en||shortNm(a)} → ${b.en||shortNm(b)} · ${walkMin(km)} min walk`:(r=>`${r?'🚇':'🚕'} ${a.en||shortNm(a)} → ${b.en||shortNm(b)} · ${r?`metro ~${r.t} min, `:''}taxi ~${taxiMin(km)} min`)(metroRoute(a,b));
     s.go={zh:z,en:e,auto:true,km,from:a,orig:s.it.go_zh?{zh:s.it.go_zh,en:s.it.go_en}:null}});
   return st;
 }
@@ -671,10 +703,10 @@ function legsOf(m,o){
   const mh=(meetOf(d)||{}).pl,A=pv?P[pv.place]:(d.start?P[d.start]:mh||P.hotel),B=nx?P[nx.place]:(d.end?P[d.end]:mh||P.hotel);if(!A||!B)return null;
   const ka=distKm(A,o),kb=distKm(o,B);return {A,B,ka,kb,det:Math.max(0,ka+kb-distKm(A,B))};
 }
-const howFar=km=>km<1.5?Ti(`走路约 ${walkMin(km)} 分钟`,`${walkMin(km)} min walk`):Ti(`${km.toFixed(1)} km，坐地铁或打车`,`${km.toFixed(1)} km, metro or taxi`);
+const howFar=(km,A,B)=>{if(km<1.5)return Ti(`走路约 ${walkMin(km)} 分钟`,`${walkMin(km)} min walk`);const r=metroRoute(A,B);return r?Ti(`地铁约 ${r.t} 分钟，打车约 ${taxiMin(km)} 分钟`,`metro ~${r.t} min, taxi ~${taxiMin(km)} min`):Ti(`打车约 ${taxiMin(km)} 分钟`,`taxi ~${taxiMin(km)} min`)};
 const shortNm=pl=>clean(pl.short||pl.name||'').split(/[（(]/)[0];
 function legLine(m,o){const L=legsOf(m,o);if(!L)return o&&o.lat==null&&m.kind!=='go'?`<small class="lg">📍 ${Ti('没有位置，算不了远近','No location')}</small>`:'';
-  return `<small class="lg">⬅️ ${Ti('离上一站','From')}「${esc(shortNm(L.A))}」${howFar(L.ka)}<br>➡️ ${Ti('离下一站','To')}「${esc(shortNm(L.B))}」${howFar(L.kb)}</small>`}
+  return `<small class="lg">⬅️ ${Ti('离上一站','From')}「${esc(shortNm(L.A))}」${howFar(L.ka,L.A,o)}<br>➡️ ${Ti('离下一站','To')}「${esc(shortNm(L.B))}」${howFar(L.kb,o,L.B)}</small>`}
 const optsSorted=m=>m.kind==='go'?m.options.slice():m.options.slice().sort((a,b)=>{const x=legsOf(m,a),y=legsOf(m,b);return (x?x.det:99)-(y?y.det:99)});
 function detourTag(m,o){const k=detour(m,o);if(k===null)return '';return k<=0.6?`<span class="dr on">${Ti('顺路','On the way')}</span>`:`<span class="dr off">${Ti(`多走 ${k.toFixed(1)} 公里`,`+${k.toFixed(1)} km`)}</span>`}
 const MKL={b:['早餐','Breakfast'],l:['午餐','Lunch'],t:['下午茶','Snacks'],s:['点心 / 小吃','Snacks'],d:['晚餐','Dinner']};
@@ -850,7 +882,7 @@ function renderPlan(){
     else sub=s.go?'':Ti(cut(it.note_zh||'',40),cut(it.note_en||'',70));
     const dk=d.id+':'+s.i;let cls=isDone(dk)?'done':'';if(ti>=0){if(s.i===ti){cls='cur';sub=`${Ti('现在在这里','You are here')}`}else if(s.i===ti+1&&!isDone(dk))cls='nx'}
     const ph=it.priv&&!privShown?(privShown=true,`<div class="privtag">🔒 ${T(d.priv_hd_zh||'家人走了之后（只有你们看得到）',d.priv_hd_en||'After the family leaves (only you two)')}</div>`):'';
-    return ph+`<button class="tr ${cls}" data-stop="${d.id}:${s.i}"><span class="tm">${esc(it.time||'')}</span><span class="lnr"><i></i></span><div class="tx"><b>${it.priv?'🔒 ':''}${T(s.name,s.nameEn)}${restIt(it,d)||!canDone()?'':isDone(d.id+':'+s.i)?` <span style="color:var(--ok);font-size:.8em">✅</span>`:isPastStop(d,it)&&s.i!==ti?` <span style="color:var(--warn);font-size:.8em">⏳ ${Ti('还没按完成','not done')}</span>`:''}</b>${sub?`<small>${sub}</small>`:''}${s.go?`<span class="gol${s.go.auto?' auto':''}">${T(s.go.zh,s.go.enn)}</span>`:''}</div></button>`};
+    return ph+`<button class="tr ${cls}" data-stop="${d.id}:${s.i}"><span class="tm">${esc(it.time||'')}</span><span class="lnr"><i></i></span><div class="tx"><b>${it.priv?'🔒 ':''}${T(s.name,s.nameEn)}${restIt(it,d)||!canDone()?'':isDone(d.id+':'+s.i)?` <span style="color:var(--ok);font-size:.8em">✅</span>`:isPastStop(d,it)&&s.i!==ti?` <span style="color:var(--warn);font-size:.8em">⏳ ${Ti('还没按完成','not done')}</span>`:''}</b>${sub?`<small>${sub}</small>`:''}${s.go?`<span class="gol${s.go.auto?' auto':''}">${T(s.go.zh,s.go.en)}</span>`:''}</div></button>`};
   const secs=[['am','上午','Morning'],['pm','下午','Afternoon'],['ev','晚上','Evening']].filter(([k])=>grp[k].length);
   box.innerHTML=hdr(esc(dLabel(d)),T(d.title,d.title_en),chips,{back:'plan-all',backL:Ti('全部行程','Whole trip'),side:`<button class="pillbtn" data-act="daymap" style="height:38px">${svg('map')} ${Ti('地图','Map')}</button>`})+`<div class="body">
     ${meetBox(d)}${d.passport_zh?`<div class="pp" style="margin:0 0 4px">🛂 ${T(d.passport_zh,d.passport_en)}</div>`:''}${d.sub?`<p class="meta" style="margin:8px 4px 0">${T(d.sub,d.sub_en)}</p>`:''}
@@ -901,7 +933,7 @@ function openStop(did,i){openSheet(()=>{
   const nb=s.kind!=='hotel'&&s.kind!=='go'?nearbyOf(s.pl):[];const m=s.m;
   SB(`<div class="sh-t">${esc(dLabel(d))} · ${esc(it.time||'')}</div><div class="sh-nm">${T(s.name,s.nameEn)}</div>
   ${s.pk&&s.pk.o?`<div class="tags"><span class="${s.pk.how==='done'?'g':''}">${s.pk.how==='done'?Ti('已决定','Decided'):s.pk.how==='tie'?Ti('平手','Tie'):Ti(`最多票 · ${s.pk.n} 票`,`Most votes · ${s.pk.n}`)}</span></div>`:''}
-  ${s.go?`<span class="gol${s.go.auto?' auto':''}" style="margin:8px 0;font-size:.95rem">${T(s.go.zh,s.go.en)}</span>${s.go.auto&&s.go.km>=1.5?`<a class="bb" href="${fromToUrl(s.go.from,s.pl,'bus')}" target="_blank" rel="noopener">🚇 ${Ti('地铁怎么坐（高德）','Metro route (Amap)')}</a>`:''}${s.go.orig?`<details class="nb"><summary>${Ti('原本写的路线','Original route')} ›</summary><div class="meta">${T(s.go.orig.zh,s.go.orig.en)}</div></details>`:''}`:''}${it.note_zh?`<div class="sh-ds">${T(it.note_zh,it.note_en)}</div>`:''}
+  ${s.go?`<span class="gol${s.go.auto?' auto':''}" style="margin:8px 0;font-size:.95rem">${T(s.go.zh,s.go.en)}</span>${s.go.auto&&s.go.km>=1.5?(r=>r?`<div class="grp"><b>🚇 ${Ti('地铁','Metro')}</b><div>${Ti(`走到${r.from}站（${r.wa} 分钟）；${metroSteps(r)}；出站走 ${r.wb} 分钟`,`Walk to ${r.from} (${r.wa} min); ${metroStepsEn(r)}; walk ${r.wb} min`)}</div><div>${Ti(`一共约 ${r.t} 分钟`,`About ${r.t} min total`)}</div></div>`:'')(metroRoute(s.go.from,s.pl))+`<div class="grp"><b>🚕 ${Ti('打车','Taxi')}</b><div>${Ti(`约 ${taxiMin(s.go.km)} 分钟`,`About ${taxiMin(s.go.km)} min`)}</div></div>`:''}${s.go.auto&&s.go.km>=1.5?`<a class="bb" href="${fromToUrl(s.go.from,s.pl,'bus')}" target="_blank" rel="noopener">🚇 ${Ti('地铁怎么坐（高德）','Metro route (Amap)')}</a>`:''}${s.go.orig?`<details class="nb"><summary>${Ti('原本写的路线','Original route')} ›</summary><div class="meta">${T(s.go.orig.zh,s.go.orig.en)}</div></details>`:''}`:''}${it.note_zh?`<div class="sh-ds">${T(it.note_zh,it.note_en)}</div>`:''}
   ${(it.split||[]).map(g=>`<div class="grp"><b>${T(g.zh,g.en)}</b><div>${T(g.note_zh,g.note_en)}</div></div>`).join('')}
   ${s.pk&&s.pk.o?`<dl class="kv"><dt>${Ti('吃什么','Dishes')}</dt><dd>${T(s.pk.o.dishes,s.pk.o.dishes_en)}</dd><dt>${Ti('每人','Each')}</dt><dd>${esc(LANG==='en'?priceEn(s.pk.o.price)||s.pk.o.price:s.pk.o.price)}</dd><dt>${Ti('地址','Address')}</dt><dd>${esc(s.pk.o.addr)}</dd></dl>`:''}
   ${s.it.alt_zh&&role==='admin'?`<div class="grp"><b>🔒 ${Ti('备选（只有你看得到）','Backup (only you see this)')}</b><br>${esc(LANG==='en'&&s.it.alt_en||s.it.alt_zh).replace(/\n/g,'<br>')}</div>`:''}${s.pl&&s.pl.navfix?`<div class="grp">📍 ${LANG==='en'?`Navigation searches “${esc(s.pl.amap)}” — the right entrance.`:`导航搜：<b>${esc(s.pl.amap)}</b><br><small>${esc(s.pl.navtip||'')}（小红书帖子「十二月来广州，别乱用手机导航」）</small>`}</div>`:''}${s.pl&&s.pl.lat!=null?`<a class="bb" href="${navUrl(s.pl)}" target="_blank" rel="noopener">🧭 ${Ti('从我这里去','Go from here')}</a><div class="row2">${pv&&pv!==s?`<a href="${fromToUrl(pv.pl,s.pl)}" target="_blank" rel="noopener">${Ti('上一站怎么走','From last stop')}</a>`:''}<a href="${appleUrl(s.pl)}" target="_blank" rel="noopener">${Ti('苹果地图','Apple Maps')}</a></div>`:''}
@@ -951,7 +983,7 @@ function openOpt(mid,k){openSheet(()=>{
   SB(`<button class="lnk" data-meal="${m.id}">${svg('back')} ${esc(d?dLabel(d):'')} ${mealLabel(m)} ${esc(m.time)}</button>
   <div class="sh-nm">${esc(o.name)}${isWarn(o)?' ⚠':''}</div>${!GO&&srcOf(o)?`<div style="color:var(--mute);font-size:.85rem;margin:2px 0 4px">${srcLbl(srcOf(o))}</div>`:''}${LANG!=='zh'&&o.en?`<div class="meta">${esc(o.en)}</div>`:''}${optTags(m,o)}${GO?'':(()=>{const w=wantWho(o);return w.length?`<div class="vt" style="color:var(--red)">❤️ ${Ti('想去：','Want to go: ')}${w.map(esc).join('、')}</div>`:''})()}
   <dl class="kv">${GO?`<dt>${Ti('怎么走','Route')}</dt><dd>${T(o.route,o.route_en)}</dd><dt>${Ti('多久','Time')}</dt><dd>${T(o.time,o.time_en)}</dd><dt>${Ti('价钱','Cost')}</dt><dd><b>${T(o.price,o.price_en)}</b></dd>`
-    :`<dt>${Ti('吃什么','Dishes')}</dt><dd>${T(o.dishes,o.dishes_en)}</dd><dt>${Ti('每人','Each')}</dt><dd><b>${esc(LANG==='en'?priceEn(o.price)||o.price:o.price)}</b></dd><dt>${Ti('地址','Address')}</dt><dd>${esc(o.addr)}</dd>${(()=>{const L=legsOf(m,o);return L?`<dt>${Ti('上一站','From')}</dt><dd>「${esc(shortNm(L.A))}」${howFar(L.ka)}</dd><dt>${Ti('下一站','Next')}</dt><dd>「${esc(shortNm(L.B))}」${howFar(L.kb)}</dd>`:''})()}`}</dl>
+    :`<dt>${Ti('吃什么','Dishes')}</dt><dd>${T(o.dishes,o.dishes_en)}</dd><dt>${Ti('每人','Each')}</dt><dd><b>${esc(LANG==='en'?priceEn(o.price)||o.price:o.price)}</b></dd><dt>${Ti('地址','Address')}</dt><dd>${esc(o.addr)}</dd>${(()=>{const L=legsOf(m,o);return L?`<dt>${Ti('上一站','From')}</dt><dd>「${esc(shortNm(L.A))}」${howFar(L.ka,L.A,o)}</dd><dt>${Ti('下一站','Next')}</dt><dd>「${esc(shortNm(L.B))}」${howFar(L.kb,o,L.B)}</dd>`:''})()}`}</dl>
   ${o.note?`<div class="grp">💡 ${T(o.note,o.note_en)}</div>`:''}
   ${fam&&!m.decided?`<div class="vt">${c[k].length} ${Ti('票','votes')}${c[k].length?' · '+c[k].map(esc).join('、'):''}</div><div class="bar"><i style="width:${tot?Math.round(c[k].length/tot*100):0}%"></i></div>
     <button class="bb" id="voteBtn" ${mine?'style="background:var(--ok)"':''}>${mine?svg('check')+' '+Ti('你投了这家','You voted for this'):Ti('投这家','Vote for this')}</button>`:''}

@@ -3,7 +3,7 @@
    - 地图、程式库、字体：存过就直接用
    - 投票、分账、大家标的（Supabase）和网上搜索：一定要网络，不存
    一般不用改这个文件。 */
-const APP = 'gz-app-v30', LIBS = 'gz-libs-v1', MAP = 'gz-map-v1';
+const APP = 'gz-app-v31', LIBS = 'gz-libs-v1', MAP = 'gz-map-v1';
 const APP_FILES = ['./', 'index.html', 'config.js', 'trip-data.js', 'meals-data.js', 'explore-data.js', 'supabase-2.120.1.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const LIB_FILES = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
