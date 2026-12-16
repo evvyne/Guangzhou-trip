@@ -16,8 +16,7 @@
 <script>(function(){try{var de=document.documentElement,r=localStorage.getItem('gz_role')||'',k=/(^#|&)k=/.test(location.hash);if(k||!r)de.classList.add('locked');else if(r==='friend')de.classList.add('guest');
 var t=localStorage.getItem('gz_theme')||'auto';if(t==='night'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))de.dataset.theme='night';
 de.dataset.fs=localStorage.getItem('gz_pfs')||'m'}catch(e){}})();</script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="stylesheet" href="leaflet-1.9.4.css">
 <style>
 :root{--red:#97453C;--red2:#7E3830;--cream:#F3E4D2;--bg:#F6EEE3;--card:#FFFFFF;--ink:#3A2420;--mute:#8A766C;--line:#F0E2D6;--soft:#F8E9DE;--field:#F3E8DC;--ok:#2E7D4F;--warn:#B5651D;--hd:#FFF6EC;--hd2:#EBCFC2;font-size:17px}
 html[data-fs=l]{font-size:19px}html[data-fs=xl]{font-size:21px}
@@ -378,9 +377,7 @@ html[data-uilang=both] .legacy .en.inl,html[data-uilang=en] .legacy .en.inl{disp
   <div class="res" id="sres"></div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
+<script src="leaflet-1.9.4.js"></script>
 <script src="supabase-2.120.1.js"></script>
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')</script>
 <script src="config.js"></script>
@@ -396,6 +393,7 @@ MEALS_.forEach(m=>{m._orig=m.options.map(o=>Object.assign({},o))});
 const EXP=typeof EXPLORE!=='undefined'?EXPLORE:[];
 /* 换投票选项 meal swaps：你（管理员）可以把某一餐的 A/B/C 换成「附近逛逛」里的店，存在 trip_settings 的 meal_swap */
 let mealSwap={};try{mealSwap=JSON.parse(localStorage.getItem('gz_mswap')||'{}')||{}}catch(e){}
+const hrsLine=x=>{const st=x.hours?openState(x.hours):null;return `<small style="display:block">🕒 ${x.hours?esc(x.hours):Ti('营业时间没查到','Hours unknown')}${st?` · <span style="font-weight:800;color:${st.k==='open'?'var(--ok)':'var(--red)'}">${Ti(st.zh,st.en)}</span>`:''}</small>`};
 const SWAP_CATS=['dimsum','meal','claypot','noodle','dessert','snack','late','drink'];
 function exToOpt(x,k){return {key:k,name:x.name,en:x.en,vibe:x.vibe,price:x.price||'',dishes:x.order||'',dishes_en:x.order_en||'',addr:x.area||'',addr_en:x.area_en||'',note:x.says||'',note_en:x.says_en||'',amap:x.kw||x.name,city:x.city,lat:x.lat,lng:x.lng,approx:x.approx,src:x.src,hours:x.hours,ecat:x.cat,cat:x.cat==='dessert'?'dessert':x.cat==='drink'?'drink':'eat',swapped:x.id,nonear:true}}
 function applySwap(){MEALS_.forEach(m=>{const sw=mealSwap[m.id]||{};m.options=m._orig.map(o=>{const x=sw[o.key]&&EXP.find(e=>e.id===sw[o.key]);return x?exToOpt(x,o.key):Object.assign({},o)});
@@ -682,7 +680,7 @@ function openSheet(fn){if(!$('sheet').classList.contains('on'))saveY();sheetFn=f
 function closeSheet(fromPop){if(!$('sheet').classList.contains('on'))return;$('sheet').classList.remove('on');$('scrim').classList.remove('on');sheetFn=null;backY();
   if(sheetPushed&&!fromPop){sheetPushed=false;try{history.back()}catch(e){}}else sheetPushed=false}
 $('scrim').onclick=()=>closeSheet();$('sx').onclick=()=>closeSheet();
-window.addEventListener('popstate',()=>{if(!$('srch').hidden){$('srch').hidden=true}if($('sheet').classList.contains('on'))closeSheet(true)});
+window.addEventListener('popstate',()=>{if(skipPop){skipPop=false;return}if(!$('srch').hidden){$('srch').hidden=true}if($('sheet').classList.contains('on'))closeSheet(true)});
 const SB=h=>{$('sbody').innerHTML=h};
 const NEAR_CATS=['shop','hotelwalk','gift','nails','hair','photo','dessert','snack','drink'];
 function nearbyOf(pl,skipName){if(!pl||pl.lat==null)return [];return EXP.filter(x=>x.lat!=null&&NEAR_CATS.includes(x.cat)&&x.name!==skipName).map(x=>({x,km:distKm(pl,x)})).filter(r=>r.km<=1&&r.km>0.03).sort((a,b)=>a.km-b.km).slice(0,8)}
@@ -892,8 +890,8 @@ function renderPlan(){
 
 /* ---------- maps ---------- */
 const STY_DAY='https://tiles.openfreemap.org/styles/positron';
-const tiles=()=>{try{if(window.maplibregl&&L.maplibreGL&&maplibregl.supported!==false)return L.maplibreGL({style:STY_DAY,attribution:'OpenFreeMap © OpenMapTiles © OpenStreetMap'})}catch(e){}
-  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})};
+/* 高德底图：在中国打得开（openfreemap / OSM 在中国常常打不开） */
+const tiles=()=>L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=2&style=8&x={x}&y={y}&z={z}',{subdomains:'1234',maxZoom:18,attribution:'© 高德地图'});
 let bigmap=null,mapPrev=null;
 function pinIcon(lab,big,bg){const s=big?36:28;return L.divIcon({className:'',html:`<div class="pin${big?' big':''}" style="width:${s}px;height:${s}px;${bg?`background:${bg}`:''}">${lab}</div>`,iconSize:[0,0]})}
 let mapKey='';
@@ -906,8 +904,8 @@ function openMap(title,build,key){if(!window.L){toast(S('地图载入不到，�
   build(bigmap);
   if(myPos)L.circleMarker([myPos.lat,myPos.lng],{radius:8,color:'#fff',weight:3,fillColor:'#3D7BE0',fillOpacity:1}).addTo(bigmap);
 }
-let sheetUnderMap=false;
-function closeMap(fromPop){if($('mapv').hidden)return;$('mapv').hidden=true;if(sheetUnderMap){sheetUnderMap=false;$('sheet').classList.add('on');$('scrim').classList.add('on')}else backY();if(!fromPop)try{history.back()}catch(e){}}
+let sheetUnderMap=false,skipPop=false;
+function closeMap(fromPop){if($('mapv').hidden)return;$('mapv').hidden=true;if(sheetUnderMap){sheetUnderMap=false;$('sheet').classList.add('on');$('scrim').classList.add('on');if(!fromPop)skipPop=true}else backY();if(!fromPop)try{history.back()}catch(e){}}
 $('mapBack').onclick=()=>closeMap();
 function mcard(h){$('mcard').innerHTML=h;$('mcard').hidden=false}
 function dayMap(d){const st=stopsOf(d),pts=[],seen={};let n=0;
@@ -1010,13 +1008,13 @@ const CATS_FOR={b:['dimsum','noodle','snack'],t:['dessert','snack','drink','dims
 function swapPicker(m,k,near){let q='',pc='',nx=!!near,lastL=[];const nB=(EXP.map(x=>legsOf(m,x)).find(Boolean)||{}).B;const city=(m._orig[0]&&m._orig[0].city)||'广州',used=m.options.map(o=>o.swapped).concat(m.options.map(o=>o.name)).filter(Boolean),cats=CATS_FOR[m.id.slice(-1)]||SWAP_CATS,isAdd=!m.options.some(o=>o.key===k);
   const draw=()=>{const L=EXP.filter(x=>(pc?[pc]:q?SWAP_CATS:cats).includes(x.cat)&&!x.pricey&&!(+((String(x.price||'').match(/\d+/)||[0])[0])>=100)&&(x.city||'广州')===city&&!used.includes(x.id)&&!used.includes(x.name)&&(!q||(x.name+(x.area||'')+(x.says||'')).includes(q)));
     const dt=x=>{const l=legsOf(m,x);return l?(nx?l.kb:Math.min(l.ka,l.kb)+l.det*0.3):99};if(nx)for(let i=L.length-1;i>=0;i--)if(dt(L[i])>1.5)L.splice(i,1);L.sort((a,b)=>dt(a)-dt(b));lastL=L;const mb=$('swMap');if(mb)mb.hidden=!nx;
-    $('swList').innerHTML=L.length?L.slice(0,80).map(x=>`<button class="ln" data-swx="${x.id}" style="align-items:flex-start"><span style="font-size:1.3rem">${catOf(x.cat).icon}</span><div class="bd"><b>${esc(x.name)}${x.warn?' ⚠':''}</b><small>${esc(x.area||'')}${x.price?' · '+esc(x.price):''}</small>${legLine(m,x)}${wantTag(x)}${x.says?`<small style="display:block">「${esc(cut(x.says,60))}」</small>`:''}<small style="display:block;color:var(--mute)">${srcLbl(x.src)}</small></div></button>`).join(''):`<div class="empty">${Ti('没有符合的','Nothing matches')}</div>`};
+    $('swList').innerHTML=L.length?L.slice(0,80).map(x=>`<button class="ln" data-swx="${x.id}" style="align-items:flex-start"><span style="font-size:1.3rem">${catOf(x.cat).icon}</span><div class="bd"><b>${esc(x.name)}${x.warn?' ⚠':''}</b><small>${esc(x.area||'')}${x.price?' · '+esc(x.price):''}</small>${hrsLine(x)}${legLine(m,x)}${wantTag(x)}${x.says?`<small style="display:block">「${esc(cut(x.says,60))}」</small>`:''}<small style="display:block;color:var(--mute)">${srcLbl(x.src)}</small></div></button>`).join(''):`<div class="empty">${Ti('没有符合的','Nothing matches')}</div>`};
   openSheet(()=>{if($('swList'))return;SB(`<button class="lnk" id="swBack">${svg('back')} ${Ti('返回','Back')}</button><div class="sh-nm">${near?'📍 '+Ti(`${mealLabel(m)} · 换成下一站附近的店`,'Near the next stop'):isAdd?'➕ '+Ti(`${mealLabel(m)} · 加一个选项（${k}）`,`Add option ${k}`):'🔁 '+Ti(`${mealLabel(m)} · 把 ${k} 换成…`,`Swap ${k} for…`)}</div>${near?'':`<p class="meta">${Ti(`${isAdd?'':`现在 ${k} 是「${esc((m.options.find(o=>o.key===k)||{}).name||'')}」。`}离上一站或下一站最近的排前面。先看详情和来源，按一家就选。人均 ¥100+ 的不能当选项，所以不在这里。`,`Tap a place to swap it in. ¥100+ places aren’t listed.`)}</p>`}<input class="inp" id="swQ" placeholder="${esc(S('搜店名、地区、网友说的…','Search…'))}" autocomplete="off">${(()=>{const l=EXP.map(x=>legsOf(m,x)).find(Boolean);return l?`<button class="bb" id="swNx" style="margin-top:10px;background:var(--field);color:var(--ink)">📍 ${Ti(`只看下一站「${esc(shortNm(l.B))}」附近`,`Near next stop: ${esc(shortNm(l.B))}`)}</button>`:''})()}${nB?`<button class="bb" id="swMap" style="margin-top:8px;background:var(--field);color:var(--ink)">🗺 ${Ti(`地图：「${esc(shortNm(nB))}」和附近的店`,'Map')}</button>`:''}<div class="fl2" id="swC" style="margin-top:10px">${['',...SWAP_CATS].map(c=>`<button data-swc="${c}" aria-pressed="${c===''}">${c?catOf(c).icon+' '+T(catOf(c).zh,catOf(c).en):Ti('推荐','Suggested')}</button>`).join('')}</div><div id="swList" style="margin-top:8px"></div>`);
     $('swBack').onclick=()=>isAdd?openMealSheet(m.id):openOpt(m.id,k);$('swQ').oninput=e=>{q=e.target.value.trim();draw()};$('swC').onclick=e=>{const b=e.target.closest('[data-swc]');if(!b)return;pc=b.dataset.swc;$('swC').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
     const pickIt=id=>(near?nearSave:saveSwap)(m,k,id);
     const smb=$('swMap');if(smb)smb.onclick=()=>{sheetUnderMap=true;$('sheet').classList.remove('on');$('scrim').classList.remove('on');openMap(S(`${shortNm(nB)} 附近`,'Near next stop'),mp=>{const pts=[[nB.lat,nB.lng]];
       L.marker([nB.lat,nB.lng],{icon:pinIcon('📍',true),zIndexOffset:500}).addTo(mp).bindTooltip(esc(shortNm(nB)),{permanent:true,direction:'top',offset:[0,-20]});
-      lastL.slice(0,40).forEach(x=>{pts.push([x.lat,x.lng]);L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:`<div class="pin" style="width:34px;height:34px;background:#fff;border-color:#97453C;font-size:17px">${catOf(x.cat).icon}</div>`,iconSize:[0,0]})}).addTo(mp).on('click',()=>{const l=legsOf(m,x);mcard(`<b>${esc(x.name)}${x.warn?' ⚠':''}</b><small>${x.price?esc(x.price)+' · ':''}${l?Ti('离「'+esc(shortNm(nB))+'」','To ')+howFar(l.kb,x,nB):''}</small><small style="display:block;color:var(--mute)">${srcLbl(x.src)}</small>${x.says?`<small style="display:block">「${esc(cut(x.says,50))}」</small>`:''}<div class="row2"><button class="p" data-swpick="${x.id}">${Ti('换这家','Pick this')}</button></div>`);const pb=$('mcard').querySelector('[data-swpick]');pb.onclick=()=>{closeMap();setTimeout(()=>pickIt(x.id),50)}})});
+      lastL.slice(0,40).forEach(x=>{pts.push([x.lat,x.lng]);L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:`<div class="pin" style="width:34px;height:34px;background:#fff;border-color:#97453C;font-size:17px">${catOf(x.cat).icon}</div>`,iconSize:[0,0]})}).addTo(mp).on('click',()=>{const l=legsOf(m,x);mcard(`<b>${esc(x.name)}${x.warn?' ⚠':''}</b><small>${x.price?esc(x.price)+' · ':''}${l?Ti('离「'+esc(shortNm(nB))+'」','To ')+howFar(l.kb,x,nB):''}</small>${hrsLine(x)}<small style="display:block;color:var(--mute)">${srcLbl(x.src)}</small>${x.says?`<small style="display:block">「${esc(cut(x.says,50))}」</small>`:''}<div class="row2"><button class="p" data-swpick="${x.id}">${Ti('换这家','Pick this')}</button></div>`);const pb=$('mcard').querySelector('[data-swpick]');pb.onclick=()=>{closeMap();setTimeout(()=>pickIt(x.id),50)}})});
       mp.fitBounds(pts,{padding:[50,40],maxZoom:16})})};
     const nb=$('swNx');if(nb&&nx){nb.style.background='var(--ok)';nb.style.color='#fff'}if(nb)nb.onclick=()=>{nx=!nx;nb.style.background=nx?'var(--ok)':'var(--field)';nb.style.color=nx?'#fff':'var(--ink)';draw()};
     $('swList').onclick=e=>{const b=e.target.closest('[data-swx]');if(b)pickIt(b.dataset.swx)};draw()})}

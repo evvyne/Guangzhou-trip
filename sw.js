@@ -3,8 +3,8 @@
    - 地图、程式库、字体：存过就直接用
    - 投票、分账、大家标的（Supabase）和网上搜索：一定要网络，不存
    一般不用改这个文件。 */
-const APP = 'gz-app-v32', LIBS = 'gz-libs-v1', MAP = 'gz-map-v1';
-const APP_FILES = ['./', 'index.html', 'config.js', 'trip-data.js', 'meals-data.js', 'explore-data.js', 'supabase-2.120.1.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const APP = 'gz-app-v33', LIBS = 'gz-libs-v1', MAP = 'gz-map-v1';
+const APP_FILES = ['./', 'index.html', 'config.js', 'trip-data.js', 'meals-data.js', 'explore-data.js', 'supabase-2.120.1.js', 'leaflet-1.9.4.js', 'leaflet-1.9.4.css', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 const LIB_FILES = [
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
@@ -14,7 +14,7 @@ const LIB_FILES = [
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'
 ];
 const LIB_HOSTS = ['unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
-const MAP_HOSTS = ['tiles.openfreemap.org', 'tile.openstreetmap.org'];
+const MAP_HOSTS = ['tiles.openfreemap.org', 'tile.openstreetmap.org', 'is.autonavi.com'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const a = await caches.open(APP);

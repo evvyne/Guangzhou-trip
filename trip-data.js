@@ -32,7 +32,7 @@ const TRIP = {
     "liuhua":   {"short": "流花湖公园", "en": "Liuhua Lake", "name": "流花湖公园", "lat": 23.13618, "lng": 113.24982, "amap": "流花湖公园", "city": "广州"},
     "bjl":      {"short": "北京路", "en": "Beijing Road", "name": "北京路步行街", "lat": 23.127168, "lng": 113.268742, "amap": "北京路步行街主入口（中山路口）", "city": "广州", "navfix": true, "navtip": "老巷岔路多，主入口牌坊进去就是千年古道和老街"},
     "tianzi":   {"short": "天字码头", "en": "Tianzi Pier", "name": "天字码头", "lat": 23.1147692, "lng": 113.2710021, "amap": "天字码头", "city": "广州"},
-    "chenjia":  {"short": "陈家祠", "station": "陈家祠", "en": "Chen Clan Academy", "name": "陈家祠", "lat": 23.1298714, "lng": 113.2401119, "amap": "陈家祠正门（中山七路）", "city": "广州", "navfix": true, "navtip": "直接搜容易导到侧巷或停车场；地铁 1 号线陈家祠站 D 口出来直达"},
+    "chenjia":  {"short": "陈家祠", "station": "陈家祠", "en": "Chen Clan Academy", "name": "陈家祠", "lat": 23.1262, "lng": 113.2453, "amap": "陈家祠正门（中山七路）", "city": "广州", "navfix": true, "navtip": "直接搜容易导到侧巷或停车场；地铁 1 号线陈家祠站 D 口出来直达"},
     "sxj":      {"short": "上下九", "en": "Shangxiajiu", "name": "上下九步行街", "lat": 23.11395, "lng": 113.24668, "amap": "上下九步行街", "city": "广州"},
     "ssh":      {"short": "十三行", "en": "Shisanhang", "name": "十三行服装批发（新中国大厦一带）", "lat": 23.1112, "lng": 113.2515, "amap": "十三行新中国大厦", "city": "广州", "approx": true},
     "shamian":  {"short": "沙面", "en": "Shamian Island", "name": "沙面", "lat": 23.1067982, "lng": 113.2447706, "amap": "沙面岛东入口（黄沙站）", "city": "广州", "navfix": true, "navtip": "沙面范围很长，容易导到桥对面；地铁 1/6 号线黄沙站 E/F 口出来过桥就是"},
