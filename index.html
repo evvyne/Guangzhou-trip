@@ -289,6 +289,7 @@ html[data-uilang=both] .legacy .en.inl,html[data-uilang=en] .legacy .en.inl{disp
 .bkd{display:grid;grid-template-columns:22px 1fr;gap:4px 6px;margin:8px 0 6px;font-size:.88rem}.bkd dt{margin:0}.bkd dd{margin:0}
 .lg{display:block;color:var(--mute);line-height:1.45;margin-top:3px}.rk{min-width:26px;height:26px;border-radius:13px;background:var(--cream);color:var(--red);font-weight:900;display:inline-flex;align-items:center;justify-content:center}
 .bkc,.bkc b,.bkc dd,.bkc dt{color:#2A1A16!important}.bkc .meta{color:#5B4A44!important}
+.ordr{display:flex;align-items:center;gap:8px;padding:10px 6px;border-bottom:1px solid var(--line,#eee);background:var(--card)}.ordr .tm{width:46px;font-weight:800;color:var(--mute);flex:none}.ordr b{flex:1;min-width:0}.ordr button{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:var(--field);color:var(--ink);font-size:1.1rem;font-weight:800}.ordr button:disabled{opacity:.3}.ordh{flex:none;font-size:1.5rem;padding:0 6px;touch-action:none;cursor:grab;color:var(--mute)}.ordr.drg{box-shadow:0 6px 20px rgba(0,0,0,.25);position:relative;z-index:2}
 </style>
 </head>
 <body>
@@ -397,7 +398,7 @@ const hrsLine=x=>{const st=x.hours?openState(x.hours):null;return `<small style=
 const SWAP_CATS=['dimsum','meal','claypot','noodle','dessert','snack','late','drink'];
 function exToOpt(x,k){return {key:k,name:x.name,en:x.en,vibe:x.vibe,price:x.price||'',dishes:x.order||'',dishes_en:x.order_en||'',addr:x.area||'',addr_en:x.area_en||'',note:x.says||'',note_en:x.says_en||'',amap:x.kw||x.name,city:x.city,lat:x.lat,lng:x.lng,approx:x.approx,src:x.src,hours:x.hours,ecat:x.cat,cat:x.cat==='dessert'?'dessert':x.cat==='drink'?'drink':'eat',swapped:x.id,nonear:true}}
 function applySwap(){MEALS_.forEach(m=>{const sw=mealSwap[m.id]||{};m.options=m._orig.map(o=>{const x=sw[o.key]&&EXP.find(e=>e.id===sw[o.key]);return x?exToOpt(x,o.key):Object.assign({},o)});
-  Object.keys(sw).sort().forEach(k=>{if(m._orig.some(o=>o.key===k))return;const x=EXP.find(e=>e.id===sw[k]);if(x){const o=exToOpt(x,k);o.added=true;m.options.push(o)}});if(m._decRaw!==undefined){const k=m._decRaw&&slotOf(m,m._decRaw);if(k)m.decided=k;else delete m.decided}})}
+  Object.keys(sw).sort().forEach(k=>{if(m._orig.some(o=>o.key===k))return;const x=EXP.find(e=>e.id===sw[k]);if(x){const o=exToOpt(x,k);o.added=true;m.options.push(o)}});if(m._decRaw!==undefined){const k=m._decRaw&&decSlot(m,m._decRaw);if(k)m.decided=k;else delete m.decided}})}
 const nextKey=m=>'ABCDEFGHIJKLMN'.split('').find(c=>!m.options.some(o=>o.key===c)&&!m._orig.some(o=>o.key===c));
 applySwap();
 /* 双击不要放大（两只手指放大还可以）No double-tap zoom; pinch still works */
@@ -529,6 +530,8 @@ function leader(m){if(m.decided)return {done:true,o:m.options.find(o=>o.key===m.
 /* 票跟着店走：换进来的店存 x:店id，原本的店存字母 */
 const vkey=(m,k)=>{const o=m.options.find(x=>x.key===k);return o&&o.swapped?'x:'+o.swapped:k};
 const slotOf=(m,op)=>{if(!op)return null;if(op.startsWith('x:')){const o=m.options.find(x=>x.swapped===op.slice(2));return o?o.key:null}const o=m.options.find(x=>x.key===op);return o&&!o.swapped?op:null};
+/* 定了哪家：资料库那一栏最多 4 个字，所以存字母（旧的 x:店id 也看得懂） */
+const decSlot=(m,v)=>String(v).startsWith('x:')?slotOf(m,v):(m.options.some(o=>o.key===v)?v:null);
 const myVote=m=>slotOf(m,(votes.find(v=>v.meal_id===m.id&&v.voter===voter)||{}).option);
 function pickOf(m){ // which restaurant goes into the plan
   if(!m||!isFam())return null;const l=leader(m);
@@ -548,7 +551,7 @@ async function loadVotes(){
   if(!sb||!isFam()||loading)return;loading=true;
   try{const [{data,error},dq]=await Promise.all([sb.from('votes').select('meal_id,option,voter'),sb.from('meal_decisions').select('meal_id,option')]);
     if(!error&&Array.isArray(data))votes=data;
-    if(!dq.error&&Array.isArray(dq.data)){decOk=true;const dm={};dq.data.forEach(r=>dm[r.meal_id]=r.option);MEALS_.forEach(m=>{const v=dm[m.id]||m._fd;m._decRaw=v||null;const k=v&&slotOf(m,v);if(k)m.decided=k;else delete m.decided})}
+    if(!dq.error&&Array.isArray(dq.data)){decOk=true;const dm={};dq.data.forEach(r=>dm[r.meal_id]=r.option);MEALS_.forEach(m=>{const v=dm[m.id]||m._fd;m._decRaw=v||null;const k=v&&decSlot(m,v);if(k)m.decided=k;else delete m.decided})}
   }catch(e){}
   loading=false;rerender(true);
 }
@@ -599,7 +602,7 @@ $('lockform').addEventListener('submit',e=>{e.preventDefault();let v=$('lockin')
 {const c=LS.get('gz_role','');if(['admin','family','friend'].includes(c)&&!/(^#|&)k=/.test(location.hash)){role=c;rolePages=c==='friend'?LS.get('gz_pages','plan').split(','):['plan','eat','near','money','tips'];}}
 
 /* ---------- stops: what each itinerary line means ---------- */
-const mealFor=(d,it)=>MEALS_.find(m=>m.day===d.id&&m.time===it.time&&(it.eat||it.vote));
+const mealFor=(d,it)=>MEALS_.find(m=>m.day===d.id&&(m._t0||m.time)===(it._t0||it.time)&&(it.eat||it.vote));
 function kindOf(it,m){
   const z=it.zh||'';
   if(m&&m.kind!=='go')return 'food';
@@ -622,7 +625,37 @@ function meetOf(d){if(d.priv||d.meet===false||!P.hotel||!P.hotel2)return null;
 const meetName=h=>h===P.hotel2?S('波普格酒店','PLOG Hotel'):S('宜致酒店','Yizhi Hotel');
 function meetBox(d){const mt=meetOf(d);if(!mt)return'';const nm=x=>x===P.hotel2?'PLOG':S('宜致','Yizhi');
   return `<div class="pp" style="margin:0 0 4px">🏨 ${esc(mt.time)} ${Ti('前','before')}：${nm(mt.other)} → <b>${nm(mt.pl)}</b></div>`}
-function stopsOf(d){
+/* ---------- 调整顺序（只有你能改；存在 trip_settings 的 day_order，全家跟着变） ----------
+   时间格子不动，店/景点换位置；换了位置的那几站，路线自动重新算 */
+let dayOrder={};try{dayOrder=JSON.parse(localStorage.getItem('gz_dorder')||'{}')||{}}catch(e){}
+MEALS_.forEach(m=>{m._t0=m.time});
+function ordDay(d){if(!d)return;if(!d._items0){d._items0=d.items.slice();d._items0.forEach((it,i)=>{it._i=i;it._t0=it.time})}
+  const o=dayOrder[d.id],sig=JSON.stringify(o||null);if(d._sig===sig&&d.items.length===d._items0.length)return;d._sig=sig;
+  const b=d._items0,ok=Array.isArray(o)&&o.length===b.length&&o.slice().sort((x,y)=>x-y).every((v,i)=>v===i);
+  d.items=ok?o.map(i=>b[i]):b.slice();
+  d.items.forEach((it,p)=>{it.time=b[p]._t0;it._moved=ok&&d.items[p-1]!==b[it._i-1];const m=MEALS_.find(x=>x.day===d.id&&x._t0===it._t0&&(it.eat||it.vote));if(m)m.time=it.time})}
+const ordAll=()=>D.forEach(ordDay);
+function orderSheet(d){ordDay(d);let ord=d.items.map(it=>it._i);const b=d._items0;
+  const nm=i=>{const it=b[i],m=mealFor(d,it),pk=m&&m.kind!=='go'?pickOf(m):null;return pk&&pk.o?`${(it.zh||'').split('：')[0].slice(0,4)} · ${pk.o.name}`:it.zh||''};
+  const draw=()=>{$('ordL').innerHTML=ord.map((i,p)=>`<div class="ordr" data-p="${p}"><span class="ordh" data-h="${p}">≡</span><span class="tm">${esc(b[p]._t0||'')}</span><b>${esc(nm(i))}</b><button data-up="${p}" ${p?'':'disabled'}>↑</button><button data-dn="${p}" ${p<ord.length-1?'':'disabled'}>↓</button></div>`).join('')};
+  openSheet(()=>{SB(`<div class="sh-t">${esc(dLabel(d))}</div><div class="sh-nm">↕️ ${Ti('调整顺序','Reorder')}</div><p class="meta">${Ti('按住 ≡ 拖，或按 ↑ ↓。时间不动，地方换位置，路线会自动重新算。','Drag ≡ or use ↑ ↓. Times stay; places move.')}</p>
+    <div id="ordL"></div><button class="bb" id="ordSave">${Ti('保存（全家都会看到）','Save (everyone sees it)')}</button>${dayOrder[d.id]?`<button class="bb" id="ordReset" style="background:var(--field);color:var(--ink)">↩︎ ${Ti('换回原本的顺序','Restore original order')}</button>`:''}`);draw();
+    const L_=$('ordL');
+    L_.onclick=e=>{const u=e.target.closest('[data-up]'),w=e.target.closest('[data-dn]');const p=u?+u.dataset.up:w?+w.dataset.dn:-1;if(p<0)return;const q=u?p-1:p+1;[ord[p],ord[q]]=[ord[q],ord[p]];draw()};
+    let drag=null;
+    L_.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');if(!h)return;e.preventDefault();const row=h.closest('.ordr');drag={row,y:e.clientY};row.classList.add('drg');h.setPointerCapture(e.pointerId)});
+    L_.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const r=drag.row,y=e.clientY;
+      const nx=r.nextElementSibling,pv=r.previousElementSibling;
+      if(nx&&y>nx.getBoundingClientRect().top+nx.offsetHeight/2)L_.insertBefore(nx,r);
+      else if(pv&&y<pv.getBoundingClientRect().top+pv.offsetHeight/2)L_.insertBefore(pv,r.nextElementSibling)});
+    const end=()=>{if(!drag)return;drag.row.classList.remove('drg');ord=[...L_.querySelectorAll('.ordr')].map(x=>ord[+x.dataset.p]);drag=null;draw()};
+    L_.addEventListener('pointerup',end);L_.addEventListener('pointercancel',end);
+    const save=async v=>{const nx=JSON.parse(JSON.stringify(dayOrder));if(v)nx[d.id]=v;else delete nx[d.id];
+      if(sb){const {error}=await sb.from('trip_settings').upsert({key:'day_order',value:nx});if(error){toast(S('没保存成功：'+(error.message||''),'Could not save'),5000);return}}
+      dayOrder=nx;localStorage.setItem('gz_dorder',JSON.stringify(nx));ordDay(d);toast(S('✅ 改好了','✅ Saved'));closeSheet();rerender(true)};
+    $('ordSave').onclick=()=>save(ord.every((v,i)=>v===i)?null:ord.slice());const rs=$('ordReset');if(rs)rs.onclick=()=>save(null)})}
+
+function stopsOf(d){ordDay(d);
   const st=d.items.map((it,i)=>{
     const m=mealFor(d,it),pk=m&&m.kind!=='go'?pickOf(m):null;
     let pl=it.place&&P[it.place]?P[it.place]:null;
@@ -641,10 +674,11 @@ function stopsOf(d){
     let a=null,b=null;
     if(moved(s)&&pv&&pv.pl&&pv.pl.lat!=null){a=pv.pl;b=s.pl}
     else if(s.pl&&s.pl.lat!=null&&pv&&moved(pv)&&(s.it.go_zh||distKm(pv.pl,s.pl)>0.08)){a=pv.pl;b=s.pl}
-    if(!a)return;const km=distKm(a,b);if(km<0.08)return;
+    if(!a&&s.it._moved){if(s.pl&&s.pl.lat!=null&&pv&&pv.pl&&pv.pl.lat!=null){a=pv.pl;b=s.pl}else{s.go=null;return}}
+    if(!a)return;const km=distKm(a,b);if(km<0.08){if(s.it._moved)s.go=null;return}
     const z=km<1.5?`🚶 ${shortNm(a)} → ${shortNm(b)} · 走路约 ${walkMin(km)} 分钟（${Math.round(km*1000)} 米）`:(r=>r?`🚇 ${shortNm(a)} → ${shortNm(b)} · 地铁约 ${r.t} 分钟，打车约 ${taxiMin(km)} 分钟`:`🚕 ${shortNm(a)} → ${shortNm(b)} · ${km.toFixed(1)} km，打车约 ${taxiMin(km)} 分钟`)(metroRoute(a,b));
     const e=km<1.5?`🚶 ${a.en||shortNm(a)} → ${b.en||shortNm(b)} · ${walkMin(km)} min walk`:(r=>`${r?'🚇':'🚕'} ${a.en||shortNm(a)} → ${b.en||shortNm(b)} · ${r?`metro ~${r.t} min, `:''}taxi ~${taxiMin(km)} min`)(metroRoute(a,b));
-    s.go={zh:z,en:e,auto:true,km,from:a,orig:s.it.go_zh?{zh:s.it.go_zh,en:s.it.go_en}:null}});
+    s.go={zh:z,en:e,auto:true,km,from:a,orig:s.it.go_zh&&!s.it._moved?{zh:s.it.go_zh,en:s.it.go_en}:null}});
   return st;
 }
 /* 睡觉、回酒店、休息这些不用按完成 */
@@ -653,7 +687,7 @@ const restIt=(it,d)=>{const m=d?mealFor(d,it):null,z=it.zh||'';if(m&&m.kind==='g
   if(/^(坐地铁)?回(到)?酒店(?!附近)|睡|休息|收拾行李|退房|check.?in/i.test(z))return true;
   if(/^(叫|坐|去|回广州|回到|抵达|到机场|起飞|起床|全家去|酒店门口|餐厅门口)/.test(z))return true;
   return !m&&/^(hotel|hotel2|aphotel)$/.test(it.place||'')&&!/附近/.test(z)};
-function todayIdx(d){const open=j=>!isDone(d.id+':'+j);
+function todayIdx(d){ordDay(d);const open=j=>!isDone(d.id+':'+j);
   const i=d.items.findIndex((it,j)=>open(j)&&(!restIt(it,d)||!d.items.some((x,k)=>k>j&&!restIt(x,d)&&open(k))));return i<0?d.items.length:i}
 const curDay=()=>D.find(d=>d.ymd===cnYmd());
 function nextWithPlace(st,i){for(let j=i+1;j<st.length;j++)if(st[j].pl&&st[j].pl.lat!=null)return st[j];return null}
@@ -731,10 +765,12 @@ let marks={};try{marks=JSON.parse(LS.get('gz_marks','{}'))||{}}catch(e){}
 const isAdmin=()=>role==='admin';
 /* 完成 done stops：要你自己按「完成」才算去过（存在这部手机里） */
 let doneS={};try{doneS=JSON.parse(LS.get('gz_doneset','{}'))||{}}catch(e){}
-const isDone=k=>!!doneS[k];
+/* 完成用原本的位置记，换了顺序也不会乱 */
+const stK=k=>{const [id,j]=String(k).split(':'),d=D.find(x=>x.id===id),it=d&&d.items[+j];return it&&it._i!=null?id+':'+it._i:k};
+const isDone=k=>!!doneS[stK(k)];
 /* 完成：只有你（管理员）按；存到 trip_settings 的 done_stops，家人的手机跟着显示进度 */
 let doneT=null;
-function setDone(k,on){if(on)doneS[k]=1;else delete doneS[k];LS.set('gz_doneset',JSON.stringify(doneS));
+function setDone(k,on){k=stK(k);if(on)doneS[k]=1;else delete doneS[k];LS.set('gz_doneset',JSON.stringify(doneS));
   if(role==='admin'&&sb){clearTimeout(doneT);doneT=setTimeout(()=>{sb.from('trip_settings').upsert({key:'done_stops',value:doneS}).then(()=>{},()=>{})},600)}}
 const canDone=()=>role==='admin';
 const isPastStop=(d,it)=>{const t=cnYmd();if(d.ymd<t)return true;if(d.ymd>t)return false;const m=toMin(it.time);return m!==null&&m<cnNow()-30};
@@ -882,7 +918,7 @@ function renderPlan(){
     const ph=it.priv&&!privShown?(privShown=true,`<div class="privtag">🔒 ${T(d.priv_hd_zh||'家人走了之后（只有你们看得到）',d.priv_hd_en||'After the family leaves (only you two)')}</div>`):'';
     return ph+`<button class="tr ${cls}" data-stop="${d.id}:${s.i}"><span class="tm">${esc(it.time||'')}</span><span class="lnr"><i></i></span><div class="tx"><b>${it.priv?'🔒 ':''}${T(s.name,s.nameEn)}${restIt(it,d)||!canDone()?'':isDone(d.id+':'+s.i)?` <span style="color:var(--ok);font-size:.8em">✅</span>`:isPastStop(d,it)&&s.i!==ti?` <span style="color:var(--warn);font-size:.8em">⏳ ${Ti('还没按完成','not done')}</span>`:''}</b>${sub?`<small>${sub}</small>`:''}${s.go?`<span class="gol${s.go.auto?' auto':''}">${T(s.go.zh,s.go.en)}</span>`:''}</div></button>`};
   const secs=[['am','上午','Morning'],['pm','下午','Afternoon'],['ev','晚上','Evening']].filter(([k])=>grp[k].length);
-  box.innerHTML=hdr(esc(dLabel(d)),T(d.title,d.title_en),chips,{back:'plan-all',backL:Ti('全部行程','Whole trip'),side:`<button class="pillbtn" data-act="daymap" style="height:38px">${svg('map')} ${Ti('地图','Map')}</button>`})+`<div class="body">
+  box.innerHTML=hdr(esc(dLabel(d)),T(d.title,d.title_en),chips,{back:'plan-all',backL:Ti('全部行程','Whole trip'),side:`${role==='admin'?`<button class="pillbtn" data-act="dayord" style="height:38px">↕️ ${Ti('顺序','Order')}</button>`:''}<button class="pillbtn" data-act="daymap" style="height:38px">${svg('map')} ${Ti('地图','Map')}</button>`})+`<div class="body">
     ${meetBox(d)}${d.passport_zh?`<div class="pp" style="margin:0 0 4px">🛂 ${T(d.passport_zh,d.passport_en)}</div>`:''}${d.sub?`<p class="meta" style="margin:8px 4px 0">${T(d.sub,d.sub_en)}</p>`:''}
     ${secs.map(([k,z,e])=>`<div class="sec">${Ti(z,e)}</div><div class="tlc">${grp[k].map(row).join('')}</div>`).join('')}</div>`;
   const c=box.querySelector('.chips [aria-pressed=true]');if(c)c.scrollIntoView({inline:'center',block:'nearest'});
@@ -996,14 +1032,15 @@ function openOpt(mid,k){openSheet(()=>{
   const swb=$('swapBtn');if(swb)swb.onclick=()=>swapPicker(m,k);
   const usb=$('unswapBtn');if(usb)usb.onclick=()=>saveSwap(m,k,null);
   const db=$('decBtn');if(db)db.onclick=async()=>{if(!confirm(S(`这一餐定「${o.name}」？全家都会看到，投票会关掉。`,`Book "${o.name}"? Everyone will see it and voting closes.`)))return;
-    const {error}=await sb.from('meal_decisions').upsert({meal_id:m.id,option:vkey(m,o.key),decided_at:new Date().toISOString()});if(error)toast(S('没定成功，请检查网络','Could not save'));await loadVotes()};
+    const {error}=await sb.from('meal_decisions').upsert({meal_id:m.id,option:o.key,decided_at:new Date().toISOString()});if(error)toast(S('没定成功，请检查网络','Could not save'));await loadVotes()};
 })}
 async function saveSwap(m,k,xid){const n=(votes||[]).filter(v=>v.meal_id===m.id&&slotOf(m,v.option)===k).length;
   const x=xid&&EXP.find(e=>e.id===xid),name=x?x.name:(m._orig.find(o=>o.key===k)||{}).name,isAdd=!m._orig.some(o=>o.key===k);
   if(!confirm(isAdd?(xid?S(`加「${name}」做选项 ${k}？全家都会看到。`,`Add "${name}" as option ${k}?`):S(`拿掉选项 ${k}？`,`Remove option ${k}?`)+(n?S(`\n这个选项有 ${n} 票，会不见。`,`\nIts ${n} vote(s) will be dropped.`):'')):S(`${k} 换成「${name}」？全家都会看到。`,`Make ${k} "${name}"? Everyone will see it.`)+(n?S(`\n注意：${k} 现在有 ${n} 票，换了以后这些票会算在新的店。`,`\n${k} already has ${n} vote(s); they will count for the new place.`):'')))return;
   const nx=JSON.parse(JSON.stringify(mealSwap));nx[m.id]=nx[m.id]||{};if(xid)nx[m.id][k]=xid;else delete nx[m.id][k];if(!Object.keys(nx[m.id]).length)delete nx[m.id];
-  if(sb){const {error}=await sb.from('trip_settings').upsert({key:'meal_swap',value:nx});if(error){toast(S('没换成功，请检查网络','Could not save'),3000);return}}
-  mealSwap=nx;localStorage.setItem('gz_mswap',JSON.stringify(nx));applySwap();toast(S('✅ 好了','✅ Done'));if(m.options.some(o=>o.key===k))openOpt(m.id,k);else openMealSheet(m.id);rerender(true)}
+  if(sb){const {error}=await sb.from('trip_settings').upsert({key:'meal_swap',value:nx});if(error){toast(S('没换成功，请检查网络','Could not save'),3000);return}
+    if(m.decided===k)await sb.from('meal_decisions').delete().eq('meal_id',m.id)}
+  mealSwap=nx;localStorage.setItem('gz_mswap',JSON.stringify(nx));applySwap();if(m.decided===k)await loadVotes();toast(S('✅ 好了','✅ Done'));if(m.options.some(o=>o.key===k))openOpt(m.id,k);else openMealSheet(m.id);rerender(true)}
 const CATS_FOR={b:['dimsum','noodle','snack'],t:['dessert','snack','drink','dimsum'],s:['dessert','snack','drink','dimsum'],l:['meal','claypot','noodle','dimsum','snack'],d:['meal','claypot','noodle','dimsum'],n:['late','snack','dessert','drink']};
 function swapPicker(m,k,near){let q='',pc='',nx=!!near,lastL=[];const nB=(EXP.map(x=>legsOf(m,x)).find(Boolean)||{}).B;const city=(m._orig[0]&&m._orig[0].city)||'广州',used=m.options.map(o=>o.swapped).concat(m.options.map(o=>o.name)).filter(Boolean),cats=CATS_FOR[m.id.slice(-1)]||SWAP_CATS,isAdd=!m.options.some(o=>o.key===k);
   const draw=()=>{const L=EXP.filter(x=>(pc?[pc]:q?SWAP_CATS:cats).includes(x.cat)&&!x.pricey&&!(+((String(x.price||'').match(/\d+/)||[0])[0])>=100)&&(x.city||'广州')===city&&!used.includes(x.id)&&!used.includes(x.name)&&(!q||(x.name+(x.area||'')+(x.says||'')).includes(q)));
@@ -1019,11 +1056,11 @@ function swapPicker(m,k,near){let q='',pc='',nx=!!near,lastL=[];const nB=(EXP.ma
     const nb=$('swNx');if(nb&&nx){nb.style.background='var(--ok)';nb.style.color='#fff'}if(nb)nb.onclick=()=>{nx=!nx;nb.style.background=nx?'var(--ok)':'var(--field)';nb.style.color=nx?'#fff':'var(--ink)';draw()};
     $('swList').onclick=e=>{const b=e.target.closest('[data-swx]');if(b)pickIt(b.dataset.swx)};draw()})}
 /* 换成下一站附近的店：原本的留着，新的加成选项，直接定这家 */
-function nearSwap(m){const k=nextKey(m);if(!k){toast(S('选项满了，先拿掉一个','Too many options'));return}swapPicker(m,k,true)}
+function nearSwap(m){const d=m.decided&&m.options.find(o=>o.key===m.decided&&o.added),k=d?d.key:nextKey(m);if(!k){toast(S('选项满了，先拿掉一个','Too many options'));return}swapPicker(m,k,true)}
 async function nearSave(m,k,xid){const x=EXP.find(e=>e.id===xid);if(!x||!confirm(S(`${mealLabel(m)}换成「${x.name}」？全家都会看到。原本的还在选项里。`,`Switch to "${x.name}"? Everyone will see it.`)))return;
   const nx=JSON.parse(JSON.stringify(mealSwap));nx[m.id]=nx[m.id]||{};nx[m.id][k]=xid;
   if(sb){const {error}=await sb.from('trip_settings').upsert({key:'meal_swap',value:nx});if(error){toast(S('没换成功，请检查网络','Could not save'),3000);return}
-    const r=await sb.from('meal_decisions').upsert({meal_id:m.id,option:'x:'+xid,decided_at:new Date().toISOString()});if(r.error)toast(S('加好了，但没定成功','Added, but could not set'),3000)}
+    const r=await sb.from('meal_decisions').upsert({meal_id:m.id,option:k,decided_at:new Date().toISOString()});if(r.error){toast(S('没换成功：'+(r.error.message||''),'Could not switch'),5000);mealSwap=nx;localStorage.setItem('gz_mswap',JSON.stringify(nx));applySwap();await loadVotes();rerender(true);return}}
   mealSwap=nx;localStorage.setItem('gz_mswap',JSON.stringify(nx));applySwap();await loadVotes();toast(S('✅ 换好了','✅ Done'));closeSheet();rerender(true)}
 $('sheet').addEventListener('click',async e=>{const u=e.target.closest('[data-undec]');if(!u)return;
   if(!confirm(S('取消这一餐的决定，重新投票？','Undo and reopen voting?')))return;const {error}=await sb.from('meal_decisions').delete().eq('meal_id',u.dataset.undec);if(error)toast(S('没成功，请检查网络','Could not undo'));loadVotes()});
@@ -1054,7 +1091,7 @@ async function loadMoney(){if(!isFam())return;if(!sb){moneyErr=S('连不上服�
   if(!a.error&&a.data)LS.set('gz_people',JSON.stringify(a.data.map(p=>({name:p.name,rate:p.rate}))));
   if(a.error||b.error){moneyErr=S('读不到分账资料，请检查网络。','Could not load bills.');}else{moneyErr='';people=a.data||[];expenses=b.data||[];peopleLoaded=true}
   if(tab==='money'&&!typing('pg-money')&&!$('sheet').classList.contains('on'))renderMoney();checkWho()}
-async function loadSettings(){if(!sb||!isFam())return;try{const {data,error}=await sb.from('trip_settings').select('key,value');if(!error&&data){const r=data.find(x=>x.key==='rm_mode');rmMode=r?r.value:null;const ds=data.find(x=>x.key==='done_stops');if(ds&&ds.value&&typeof ds.value==='object'&&JSON.stringify(ds.value)!==JSON.stringify(doneS)){doneS=ds.value;LS.set('gz_doneset',JSON.stringify(doneS));rerender(true)}const bk=data.find(x=>x.key==='bookings');if(bk&&bk.value&&typeof bk.value==='object'){bookSt=bk.value;localStorage.setItem('gz_books',JSON.stringify(bookSt));if(tab==='more'&&moreView==='book')renderBook()}const ms=data.find(x=>x.key==='meal_swap');if(ms&&ms.value&&typeof ms.value==='object'){const was=JSON.stringify(mealSwap);mealSwap=ms.value;localStorage.setItem('gz_mswap',JSON.stringify(mealSwap));if(was!==JSON.stringify(mealSwap)){applySwap();rerender(true)}}if(tab==='money')renderMoney()}}catch(e){}}
+async function loadSettings(){if(!sb||!isFam())return;try{const {data,error}=await sb.from('trip_settings').select('key,value');if(!error&&data){const r=data.find(x=>x.key==='rm_mode');rmMode=r?r.value:null;const ds=data.find(x=>x.key==='done_stops');if(ds&&ds.value&&typeof ds.value==='object'&&JSON.stringify(ds.value)!==JSON.stringify(doneS)){doneS=ds.value;LS.set('gz_doneset',JSON.stringify(doneS));rerender(true)}const bk=data.find(x=>x.key==='bookings');if(bk&&bk.value&&typeof bk.value==='object'){bookSt=bk.value;localStorage.setItem('gz_books',JSON.stringify(bookSt));if(tab==='more'&&moreView==='book')renderBook()}const dor=data.find(x=>x.key==='day_order');if(dor&&dor.value&&typeof dor.value==='object'&&JSON.stringify(dor.value)!==JSON.stringify(dayOrder)){dayOrder=dor.value;localStorage.setItem('gz_dorder',JSON.stringify(dayOrder));ordAll();rerender(true)}const ms=data.find(x=>x.key==='meal_swap');if(ms&&ms.value&&typeof ms.value==='object'){const was=JSON.stringify(mealSwap);mealSwap=ms.value;localStorage.setItem('gz_mswap',JSON.stringify(mealSwap));if(was!==JSON.stringify(mealSwap)){applySwap();rerender(true)}}if(tab==='money')renderMoney()}}catch(e){}}
 const rateOf=n=>{const p=people.find(x=>x.name===n);return p&&p.rate?Number(p.rate):null};
 const myRate=()=>rateOf(voter)||parseFloat(LS.get('gz_rate','0.62'))||0.62;
 function splitCents(total,names){const n=names.length,base=Math.floor(total/n),r=total-base*n;return names.map((p,i)=>[p,base+(i<r?1:0)])}
@@ -1420,7 +1457,7 @@ document.addEventListener('click',e=>{
   const act=t.closest('[data-act]');
   if(act){const a=act.dataset.act;closeMenu();
     if(a==='search')openSearch();else if(a==='menu')openMenu();else if(a==='conv')converter();else if(a==='addx')addExpense();else if(a==='rates')editRates();
-    else if(a==='daymap'){const d=D.find(x=>x.id===planDay);if(d)dayMap(d)}else if(a==='allmap')allMap();else if(a==='pos')getPos();else if(a==='nopos'){LS.set('gz_pos','no');posAsked='no';rerender()}
+    else if(a==='dayord'){const d=D.find(x=>x.id===planDay);if(d)orderSheet(d)}else if(a==='daymap'){const d=D.find(x=>x.id===planDay);if(d)dayMap(d)}else if(a==='allmap')allMap();else if(a==='pos')getPos();else if(a==='nopos'){LS.set('gz_pos','no');posAsked='no';rerender()}
     else if(a==='offsave'){if(offJob)return;saveOffline(false)}else if(a==='addspot')addSpot();else if(a==='who'){voter='';LS.set('gz_voter',null);checkWho()}
     else if(a==='install'){if(deferredInstall){deferredInstall.prompt();deferredInstall=null}else toast(S('iPhone：按分享 ⬆️ →「添加到主屏幕」。Android：按 ⋮ →「安装应用」','iPhone: Share → Add to Home Screen. Android: ⋮ → Install app'),6000)}
     return}
