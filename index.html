@@ -1098,10 +1098,11 @@ async function loadSettings(){if(!sb||!isFam())return;try{const {data,error}=awa
 const rateOf=n=>{const p=people.find(x=>x.name===n);return p&&p.rate?Number(p.rate):null};
 const myRate=()=>rateOf(voter)||parseFloat(LS.get('gz_rate','0.62'))||0.62;
 function splitCents(total,names){const n=names.length,base=Math.floor(total/n),r=total-base*n;return names.map((p,i)=>[p,base+(i<r?1:0)])}
-function settle(list,unit){const bal={};list.forEach(x=>{const sh=Array.isArray(x.shares)?x.shares:[];if(!sh.length)return;const c=Math.round(Number(x.amount)*(unit==='rm'?Number(x.rm_rate):1)*100);if(!c)return;
-  bal[x.payer]=(bal[x.payer]||0)+c;splitCents(c,sh).forEach(([p,v])=>bal[p]=(bal[p]||0)-v)});
-  const cr=[],db=[];Object.entries(bal).forEach(([p,v])=>{if(v>0)cr.push([p,v]);else if(v<0)db.push([p,-v])});cr.sort((a,b)=>b[1]-a[1]);db.sort((a,b)=>b[1]-a[1]);
-  const out=[];let i=0,j=0;while(i<db.length&&j<cr.length){const v=Math.min(db[i][1],cr[j][1]);if(v>0)out.push([db[i][0],cr[j][0],v]);db[i][1]-=v;cr[j][1]-=v;if(!db[i][1])i++;if(!cr[j][1])j++}return out}
+function settle(list,unit){const ow={},k=(a,b)=>a+'\u0001'+b;
+  list.forEach(x=>{const sh=Array.isArray(x.shares)?x.shares:[];if(!sh.length)return;const c=Math.round(Number(x.amount)*(unit==='rm'?Number(x.rm_rate):1)*100);if(!c)return;
+    if(x.kind==='repay'){sh.forEach(p=>{ow[k(x.payer,p)]=(ow[k(x.payer,p)]||0)-Math.round(c/sh.length)});return}
+    splitCents(c,sh).forEach(([p,v])=>{if(p!==x.payer)ow[k(p,x.payer)]=(ow[k(p,x.payer)]||0)+v})});
+  return Object.entries(ow).filter(([,v])=>v>0).map(([kk,v])=>{const [a,b]=kk.split('\u0001');return [a,b,v]}).sort((p,q)=>p[1].localeCompare(q[1])||q[2]-p[2])}
 const money=(c,u)=>(u==='rm'?'RM ':'¥')+(c/100).toFixed(2);
 function renderMoney(){const box=$('pg-money');
   const cvb=`<button class="pillbtn" data-act="conv">¥ ⇄ RM</button>`;
