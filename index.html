@@ -1110,7 +1110,7 @@ function renderMoney(){const box=$('pg-money');
   const tdy=expenses.filter(x=>x.kind!=='repay'&&cnYmdOf(x.created_at)===today).reduce((a,x)=>a+Number(x.amount),0);
   const cny=expenses.filter(x=>!x.rm_rate),rmx=expenses.filter(x=>x.rm_rate);
   const s1=settle(cny,'cny'),s2=settle(rmx,'rm');const on=!!(rmMode&&rmMode.on);
-  const owe=(arr,u)=>arr.map(([a,b,v])=>`<div class="ow"><b>${esc(a)}</b>${Ti('给','→')}<b>${esc(b)}</b><span class="am">${money(v,u)}</span></div>`).join('');
+  const owe=(arr,u)=>arr.map(([a,b,v])=>`<div class="ow"><b>${esc(a)}</b>${Ti('给','→')}<b>${esc(b)}</b><span class="am">${money(v,u)}</span><button data-repay="${esc(a)}|${esc(b)}|${v}|${u}" style="margin-left:8px;padding:6px 12px;border-radius:14px;background:#B3261E;color:#fff;font-weight:800;font-size:.8rem">${Ti('已给','Paid')}</button></div>`).join('');
   box.innerHTML=hdr('',Ti('分账','Bills'),`<div class="tot"><div><small>${Ti('一共花了','Total')}</small><b>¥${tot.toFixed(0)}</b></div><div><small>${Ti('今天','Today')}</small><b>¥${tdy.toFixed(0)}</b></div></div>`,{pre:cvb})+`<div class="body">
   ${moneyErr?`<div class="banner">${esc(moneyErr)}</div>`:''}
   <button class="addb" data-act="addx">＋ ${Ti('记一笔','Add an expense')}</button>
@@ -1130,10 +1130,20 @@ function renderMoney(){const box=$('pg-money');
 }
 const cnYmdOf=t=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t))}catch(e){return ''}};
 $('pg-money').addEventListener('click',async e=>{
+  const rp=e.target.closest('[data-repay]');if(rp){repaySheet(...rp.dataset.repay.split('|'));return}
   if(!e.target.closest('[data-delx],[data-photo],[data-delp]')){const xr=e.target.closest('[data-xid]');if(xr){openExpense(xr.dataset.xid);return}}
   const dx=e.target.closest('[data-delx]');if(dx){if(!confirm(S('删除这一笔？','Delete this expense?')))return;const ex0=expenses.find(x=>String(x.id)===dx.dataset.delx);if(ex0&&ex0.photo_key)sb.from('expense_photos').delete().eq('key',ex0.photo_key);const {error}=await sb.from('expenses').delete().eq('id',dx.dataset.delx);if(error)toast(S('删不到','Could not delete'));loadMoney();return}
   const dp=e.target.closest('[data-delp]');if(dp){const n=dp.dataset.delp;if(!confirm(S(`从名单删除 ${n}？`,`Remove ${n}?`)))return;await sb.from('trip_people').delete().eq('name',n);loadMoney();return}
 });
+function repaySheet(a,b,c,u){const full=(Number(c)/100).toFixed(2),cur=u==='rm'?'RM':'¥';let err='';
+  const draw=()=>{SB(`<div class="sh-nm">💸 ${esc(a)} ${Ti('给','→')} ${esc(b)}</div><p class="meta">${Ti(`要给 ${cur}${full}。只给了一部分的话，改成给了多少。`,`Owes ${cur}${full}. If only part was paid, change the amount.`)}</p>
+    <div class="fld"><small>${Ti('给了多少','Amount paid')} (${cur})</small><input class="inp" id="rpA" type="number" inputmode="decimal" value="${full}"></div>
+    <div class="err">${esc(err)}</div><button class="bb" id="rpSave">${Ti('记下来','Save')}</button>`);
+    $('rpSave').onclick=async()=>{const v=parseFloat($('rpA').value);if(!(v>0)){err=S('请写金额','Enter the amount');draw();return}
+      const row={title:`${a} ${S('还给','paid')} ${b}`.slice(0,60),amount:v.toFixed(2),payer:a,shares:[b],kind:'repay'};if(u==='rm')row.rm_rate=1;
+      $('rpSave').disabled=true;const {error}=await sb.from('expenses').insert(row);if(error){err=S('记不到，请检查网络','Could not save');draw();return}
+      closeSheet();toast(S('记好了','Saved'));loadMoney()}};
+  openSheet(draw)}
 function addExpense(){let payer=voter&&people.some(p=>p.name===voter)?voter:'',share=new Set(people.map(p=>p.name)),err='',photo=null,thumb=null;
   const on=!!(rmMode&&rmMode.on);
   const draw=()=>{SB(`<div class="sh-nm">${Ti('记一笔','Add an expense')}</div>
