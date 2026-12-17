@@ -854,7 +854,7 @@ function rerender(bg){if($('spFab'))$('spFab').hidden=!isFam()||tab==='money';co
   const pgId='pg-'+(tab==='today'||tab==='plan'||tab==='eat'||tab==='money'?tab:'more');
   const hold=bg&&(typing(pgId)||(tab==='more'&&moreView==='codes')||$('sheet').classList.contains('on'));
   if(!hold){if(tab==='today')renderToday();else if(tab==='plan')renderPlan();else if(tab==='eat')renderEat();else if(tab==='money')renderMoney();else renderMore();}
-  if(sheetFn&&$('sheet').classList.contains('on'))sheetFn();
+  if(sheetFn&&$('sheet').classList.contains('on')&&!(bg&&$('sheet').querySelector('input,textarea,select')))sheetFn();
   checkWho();if(mEl&&mEl.scrollTop!==y)mEl.scrollTop=y;
 }
 
